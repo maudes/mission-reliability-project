@@ -17,6 +17,7 @@ How the command center screens work together, screen by screen, and why they are
 | 3 | Verification queue | `verification.html` | Is this alert real, and what do I do? | Follow-up action, decision log |
 | 3b | Reliability metrics (tab) | `verification.html` | Is detection itself getting worse? | Retune detection or review habits |
 | 3c | Decision log (tab) | `verification.html` | Who decided what, and why? | Audit |
+| 4 | Urgent broadcast panel (button on every page) | `mr-broadcast.js` | Has everyone seen it, and who is going? | Remind, enough units, close |
 
 `group-detail.html` is Group B. `group-detail-a/c/d/e.html` are the other groups, same layout.
 
@@ -106,6 +107,21 @@ A rising manual-catch fraction has two possible causes: detection is missing fai
 
 Each entry comes from the shared record, so a report filed on the phone and a decision made here appear as one history.
 
+### 4.6 Urgent broadcast
+**Purpose.** Make sure every officer in a group sees an urgent message and answers it, and show the operator who has not. Emergencies themselves are triggered on radios and cameras, not here.
+
+- A red "Urgent broadcast" button sits on every command center page. It opens a side panel.
+- **Send:** pick the group and optionally an area, choose Needs responders or Information only, write the message (two presets provided), send.
+- **Roster:** every officer in the group with one of four states: Going with ETA, Received, Not nearby, No response. Each row has a **Radio…** menu: if an officer answers on the radio, the operator logs it there (going with ETA, not nearby, received) and the officer's phone updates by itself. The roster tags those answers "radio".
+- **Actions:** Remind those who have not answered, mark Enough units, Close.
+- The phone side is described in [field-app-flow.md](field-app-flow.md) 5.8.
+
+**Trade-offs.**
+- The roster shows *who has not answered*, because silence is the dangerous state, not "not nearby".
+- Enough units does not lock out other officers. In an officer-down situation one responder is rarely enough, so the operator decides when to stand others down.
+- Radio is the fastest reply, so the operator can log it on the officer's behalf instead of asking the officer to tap twice.
+- No free-text reply from officers. Three answers keep it one tap and keep the roster readable at a glance.
+
 ## 5. How the field app connects
 
 | Command center | Field app |
@@ -115,6 +131,7 @@ Each entry comes from the shared record, so a report filed on the phone and a de
 | Decision plus required note | Status and reason shown back to the officer |
 | Follow-up: swap, resync, escalate | Request card and guided steps on the phone |
 | Audit log | Every app action is stamped with the officer as actor |
+| Urgent broadcast and roster | Full-screen takeover and one-tap answer |
 
 ## 6. Open questions
 

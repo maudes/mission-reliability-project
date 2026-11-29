@@ -249,6 +249,29 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
   .side{display:none}
 }
 @media (max-width:1100px) and (min-width:761px){ .side{width:280px} }
+/* urgent broadcast: full-screen takeover and pinned status bar */
+.urgent{position:absolute;inset:0;z-index:40;background:#C62222;color:#fff;display:none;flex-direction:column;padding:22px 20px 20px;overflow-y:auto}
+.urgent.show{display:flex}
+.urgent .u-top{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
+.urgent .u-tag{background:#fff;color:#C62222;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:4px 10px;font-size:13px}
+.urgent .u-from{margin-top:14px;font-size:14px;opacity:.92}
+.urgent .u-text{font-size:27px;line-height:1.22;font-weight:700;margin:8px 0 12px}
+.urgent .u-loc{display:inline-flex;align-self:flex-start;background:rgba(255,255,255,.18);border-radius:9px;padding:7px 12px;font-size:15px;font-weight:600;margin-bottom:14px}
+.urgent .u-stat{background:rgba(0,0,0,.2);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;margin-bottom:12px}
+.urgent .u-stat b{display:block;font-size:15px;margin-bottom:2px}
+.urgent .u-note{background:rgba(255,255,255,.16);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.45;margin-bottom:12px}
+.urgent .u-sp{flex:1;min-height:12px}
+.urgent .ub{width:100%;border:0;border-radius:14px;min-height:56px;font-size:17px;font-weight:700;cursor:pointer;margin-top:10px;font-family:inherit}
+.urgent .ub.p{background:#fff;color:#C62222}
+.urgent .ub.s{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.urgent .ub.g{background:transparent;color:#fff;min-height:44px;font-size:15px;text-decoration:underline}
+.urgent .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.urgent .chips button{background:#fff;color:#C62222;border:0;border-radius:12px;min-height:58px;font-size:20px;font-weight:800;cursor:pointer;font-family:inherit}
+.urgent .chips small{display:block;font-size:11px;font-weight:600}
+.ubar{position:absolute;left:12px;right:12px;bottom:84px;z-index:22;display:none}
+.ubar.show{display:block}
+.ubar button{width:100%;background:#C62222;color:#fff;border:0;border-radius:14px;min-height:50px;padding:8px 14px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(198,34,34,.35);font-family:inherit}
+.ubar b{display:block;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -258,6 +281,8 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
   <nav class="tabbar" id="tabbar"></nav>
   <div class="toast" id="toast"></div>
   <div class="overlay" id="overlay"></div>
+  <div class="ubar" id="ubar"></div>
+  <div class="urgent" id="urgent"></div>
 </div>
 
 <aside class="side" id="side">
@@ -269,7 +294,11 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
   <button data-demo="unres">Mark unresolved, check back in 15 min</button>
   <button data-demo="false">Mark false alarm</button>
   <button data-demo="cmsg">Operator replies in the chat<small>Adds a message from your paired operator</small></button>
-  <button data-demo="broadcast">Broadcast urgent group message<small>“Officer down · 2F OB · Blue code” → ticker on the phone</small></button>
+  <button data-demo="broadcast">Broadcast urgent message<small>“Officer down · 2F OB” → full-screen takeover on the phone</small></button>
+  <button data-demo="mate">A teammate says “going”<small>Marcus Webb, ETA 2 min</small></button>
+  <button data-demo="bcradio">You answer on the radio instead<small>Control center logs it; the phone updates itself</small></button>
+  <button data-demo="bcenough">Control center: enough units<small>Others see “stand by”</small></button>
+  <button data-demo="bcclose">Control center: close broadcast<small>Takeover and bar disappear</small></button>
   <h4>Phone conditions</h4>
   <button data-demo="offline" id="offlineBtn">Go offline</button>
   <button data-demo="nomission" id="nomBtn">Officer has no active mission</button>
@@ -286,7 +315,7 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
   <p style="margin:14px 0 0">Prototype scope: QR scanning is simulated with sample codes. The production app will use the real camera.</p>
 </aside>
 
-<script src="mr-store.js?v=15"></script>
+<script src="mr-store.js?v=18"></script>
 <script>
 (function(){
 'use strict';
@@ -296,7 +325,7 @@ var KEY = 'mr_field_v1';
 function fresh(){ return {v:1, user:null, lock:{}, holders:{}, cards:[], seen:{}, notes:[], outbox:[], offline:false, swap:null, resync:{}, pre:null, rep:null, out:{},
   logins:{}, bio:null, noMission:false, chat:[], chatSeeded:{}, rec:{}, hw:{}, adds:[], amend:[], am:null, add:null, pz:null,
   chan:[
-    {id:'g1', group:'GROUP B', level:'urgent', text:'Officer down · 2F OB · Blue code. Nearest units respond.', from:'Tanya Sipowitz (CC)', at:Date.UTC(2026,6,5,6,23,0), ack:{}},
+    {id:'g1', group:'GROUP B', level:'info', text:'Radio check at the top of the hour.', from:'Tanya Sipowitz (CC)', at:Date.UTC(2026,6,5,6,23,0), ack:{}},
     {id:'g2', group:'GROUP B', level:'info', text:'C03 coverage is thin, watch the ER cams.', from:'Sammy Leung (CC)', at:Date.UTC(2026,6,5,6,4,0), ack:{}}
   ]}; }
 var FS = (function(){ try { var r = JSON.parse(localStorage.getItem(KEY)); if (r && r.v === 1) return r; } catch(e) {} return fresh(); })();
@@ -587,10 +616,50 @@ function vPause(){
 }
 
 function chanFor(){ var g = me().group; return FS.chan.filter(function(m){ return m.group === g; }).sort(function(a, b){ return b.at - a.at; }); }
-function unackedUrgent(){ return chanFor().filter(function(m){ return m.level === 'urgent' && !(m.ack && m.ack[FS.user]); }); }
+/* ---- urgent broadcasts: full-screen takeover, answered with one tap ---- */
+var UG = {show:false, eta:false}, ugLast = ['', ''];
+function myBcs(){ var u = me(); return u ? MR.broadcasts().filter(function(b){ return b.group === u.group; }) : []; }
+function openBcs(){ return myBcs().filter(function(b){ return b.status === 'open'; }); }
+function myResp(b){ return b.resp && b.resp[meName()]; }
+function unackedUrgent(){ return openBcs().filter(function(b){ return !myResp(b); }); }
+function agoMin(t){ var m = Math.max(0, Math.round((MR.now() - t) / 60000)); return m < 1 ? 'just now' : m + ' min ago'; }
+function respLabel(r){ return r.state === 'going' ? 'Going · ETA ' + r.eta + ' min' : r.state === 'cant' ? 'Not nearby' : 'Received'; }
+function urgentHTML(b){
+  var r = myResp(b), names = Object.keys(b.resp || {}), going = names.filter(function(n){ return b.resp[n].state === 'going'; });
+  var h = '<div class="u-top"><span class="u-tag">URGENT</span><span>' + T(b.at) + ' · ' + agoMin(b.at) + '</span></div>' +
+    '<div class="u-from">From ' + esc(b.from) + '</div><div class="u-text">' + esc(b.text) + '</div>' +
+    (b.area ? '<div class="u-loc">Location · ' + esc(b.area) + '</div>' : '');
+  if (b.kind === 'respond') h += '<div class="u-stat"><b>' + (going.length ? going.length + ' going' : 'No one has said they are going yet') + '</b>' + (going.length ? going.map(function(n){ return esc(n) + ' · ETA ' + b.resp[n].eta + ' min'; }).join('<br>') : 'Nearest units: say if you can go.') + '</div>';
+  if (b.enough) h += '<div class="u-note"><b>Control center: enough units are responding.</b> Stand by unless you are already on your way.</div>';
+  if (!r && b.reminds) h += '<div class="u-note">Reminder ' + b.reminds + ' · the control center is waiting for your answer.</div>';
+  h += '<div class="u-sp"></div>';
+  if (r) {
+    h += '<div class="u-stat"><b>Your answer: ' + esc(respLabel(r)) + '</b>' + (r.src === 'radio' ? 'Heard on the radio and logged by the control center at ' : 'Sent ') + T(r.at) + '. The control center can see it.</div>' +
+      '<button class="ub p" data-act="ug_hide">Close</button><button class="ub g" data-act="ug_change" data-id="' + b.id + '">Change my answer</button>';
+  } else if (b.kind === 'info') {
+    h += '<button class="ub p" data-act="ug_ack" data-id="' + b.id + '">Received</button>';
+  } else if (UG.eta) {
+    h += '<div class="u-note"><b>How soon can you be there?</b></div><div class="chips">' + [1, 2, 5, 10].map(function(m){ return '<button data-act="ug_eta" data-id="' + b.id + '" data-m="' + m + '">' + m + '<small>min</small></button>'; }).join('') + '</div><button class="ub g" data-act="ug_back">Back</button>';
+  } else {
+    h += '<button class="ub p" data-act="ug_go" data-id="' + b.id + '">I am going</button><button class="ub s" data-act="ug_no" data-id="' + b.id + '">I am not nearby</button><button class="ub s" data-act="ug_ack" data-id="' + b.id + '">Received only</button>';
+  }
+  return h;
+}
+function paintUrgent(){
+  var o = $('urgent'), bar = $('ubar'); if (!o || !bar) return;
+  var oh = '', bh = '';
+  if (FS.user) {
+    var need = unackedUrgent()[0], mine = openBcs().filter(function(b){ return myResp(b); })[0];
+    if (need) oh = urgentHTML(need);
+    else if (mine && UG.show) oh = urgentHTML(mine);
+    else if (mine) bh = '<button data-act="ug_view"><span style="width:20px;height:20px;flex-shrink:0">' + ic('mega') + '</span><span style="flex:1"><b>URGENT · ' + esc(mine.text) + '</b>' + esc(respLabel(myResp(mine))) + (myResp(mine).src === 'radio' ? ' · logged from radio' : '') + (mine.enough ? ' · enough units responding' : '') + '</span>' + ic('chev').replace('<svg', '<svg width="18" height="18"') + '</button>';
+  }
+  if (oh !== ugLast[0]) { o.innerHTML = oh; ugLast[0] = oh; }
+  if (bh !== ugLast[1]) { bar.innerHTML = bh; ugLast[1] = bh; }
+  o.className = 'urgent' + (oh ? ' show' : ''); bar.className = 'ubar' + (bh ? ' show' : '');
+}
+function ugRespond(id, state, eta){ MR.respondBroadcast(id, meName(), {state:state, eta:eta || null}); UG.eta = false; UG.show = false; paintUrgent(); render(); }
 function ticker(){
-  var ur = unackedUrgent();
-  if (ur.length) { var m = ur[0]; return '<div class="tick red"><span class="ti">' + ic('mega') + '</span><div class="mq"><span>URGENT · ' + esc(m.text) + ' · ' + esc(m.from) + ' · ' + T(m.at) + '</span></div><button class="ack" data-act="ack" data-id="' + m.id + '">ACK</button></div>'; }
   var info = chanFor().filter(function(m){ return m.level === 'info'; })[0];
   if (info) return '<button class="tick blue" data-act="channel"><span class="ti">' + ic('mega') + '</span><span class="tx">Group: ' + esc(info.text) + '</span>' + ic('chev').replace('<svg', '<svg width="18" height="18" style="margin-right:10px"') + '</button>';
   return '';
@@ -780,7 +849,7 @@ function vInbox(){
   out += '<h2>Group channel</h2><button class="row" data-act="channel"><span class="ico" style="' + (ur ? 'background:var(--alert);color:#fff' : '') + '">' + ic('mega') + '</span><span class="b"><b>' + esc(u.group) + ' channel</b><small>' + (ch.length ? esc(ch[0].text) : 'No group messages') + '</small></span>' + (ur ? '<span class="pill red">' + ur + ' urgent</span>' : '') + '</button>';
   var info = myCards().filter(function(c){ return c.kind !== 'ask'; });
   if (info.length) out += '<h2>Updates on your reports</h2>' + info.slice().reverse().map(cardHTML).join('');
-  return out + '<p class="hint">Emergencies go through your radio, not this app.</p>';
+  return out + '<p class="hint">Emergencies are triggered on your radio or camera. This app makes sure urgent messages reach you and lets you answer.</p>';
 }
 function vThread(){
   var c = contact(V.p.w), l = myChat(c.id);
@@ -797,8 +866,10 @@ function vThread(){
 function vChannel(){
   var u = me(), ch = chanFor();
   var out = topbar(u.group + ' channel', 'Read-only · reply to your operator', {back:true}) + '<div style="height:14px"></div>';
-  if (!ch.length) return out + '<div class="empty"><div class="eic">' + ic('mega') + '</div><b>No group messages</b><p>Important team messages from the control center show up here and in a banner on your On duty page.</p></div>';
-  return out + ch.map(function(m){
+  var bl = myBcs();
+  var bh = bl.map(function(b){ var r = myResp(b); return '<div class="msg ' + (b.status === 'open' && !r ? 'open' : '') + '"><div class="h"><b><span style="color:var(--alert-dark)">URGENT</span> · ' + esc(b.from) + '</b><span>' + T(b.at) + '</span></div><p>' + esc(b.text) + '</p><div class="ans">' + (b.status === 'closed' ? 'Closed' : 'Open') + ' · ' + (r ? 'You: ' + esc(respLabel(r)) : 'No answer from you yet') + '</div></div>'; }).join('');
+  if (!ch.length && !bl.length) return out + '<div class="empty"><div class="eic">' + ic('mega') + '</div><b>No group messages</b><p>Important team messages from the control center show up here and in a banner on your On duty page.</p></div>';
+  return out + bh + ch.map(function(m){
     var acked = m.ack && m.ack[FS.user], ur = m.level === 'urgent';
     return '<div class="msg ' + (ur && !acked ? 'open' : '') + '" style="' + (ur && !acked ? 'border-color:var(--alert);box-shadow:0 0 0 3px var(--alert-tint)' : '') + '"><div class="h"><b>' + (ur ? '<span style="color:var(--alert-dark)">URGENT</span> · ' : '') + esc(m.from) + '</b><span>' + T(m.at) + '</span></div><p>' + esc(m.text) + '</p>' +
       (ur ? (acked ? '<div class="ans">✓ You acknowledged at ' + T(acked) + '</div>' : '<div class="opts"><button class="p" style="background:var(--alert);border-color:var(--alert)" data-act="ack" data-id="' + m.id + '">Acknowledge</button></div>') : '') + '</div>'; }).join('');
@@ -902,6 +973,7 @@ function render(){
   $('hwBtn').classList.toggle('on', !!(lockedId() && hwState(lockedId()) === 'off'));
   if (V.name === 'check' && lockedId() && (V.p.step == null || V.p.step < 5)) { var c0 = V.p.step == null ? 0 : V.p.step; V.p.step = c0; clearTimeout(render._ct); render._ct = setTimeout(function(){ if (V.name === 'check') { V.p.step = c0 + 1; if (V.p.step >= 5) logCheck(); render(); } }, 800); }
   $('offlineBtn').classList.toggle('on', FS.offline);
+  paintUrgent();
   if (V.name === 'pre' && (V.p.step == null || V.p.step < 3)) { var s0 = V.p.step == null ? 0 : V.p.step; clearTimeout(render._pt); render._pt = setTimeout(function(){ if (V.name === 'pre') { V.p.step = s0 + 1; render(); } }, 900); V.p.step = s0; }
   if (V.name === 'swap' && FS.swap && FS.swap.step === 'check') { clearTimeout(render._st); render._st = setTimeout(function(){ if (V.name !== 'swap' || !FS.swap || FS.swap.step !== 'check') return; FS.swap.pre = (FS.swap.pre || 0) + 1; if (FS.swap.pre >= 3) finishSwap(); else { save(); render(); } }, 900); }
 }
@@ -940,7 +1012,7 @@ function syncCards(){
   return changed;
 }
 function sigOf(){
-  return JSON.stringify([FS.user, FS.chan.length, FS.chan.filter(function(m){ return m.ack && m.ack[FS.user]; }).length, FS.chat.length, FS.noMission, JSON.stringify(FS.amend.map(function(a){ return [a.id, a.status, a.chain.map(function(c){ return c.st; })]; })), JSON.stringify(FS.rec), JSON.stringify(FS.hw), myCards().length, myCards().filter(function(c){ return c.answered; }).length, FS.outbox.length, FS.swap && FS.swap.step,
+  return JSON.stringify([FS.user, FS.chan.length, FS.chan.filter(function(m){ return m.ack && m.ack[FS.user]; }).length, FS.chat.length, JSON.stringify(MR.broadcasts().map(function(b){ return [b.id, b.status, b.enough, Object.keys(b.resp).length]; })), FS.noMission, JSON.stringify(FS.amend.map(function(a){ return [a.id, a.status, a.chain.map(function(c){ return c.st; })]; })), JSON.stringify(FS.rec), JSON.stringify(FS.hw), myCards().length, myCards().filter(function(c){ return c.answered; }).length, FS.outbox.length, FS.swap && FS.swap.step,
     myEvents().map(function(e){ return [e.id, e.status, e.followup && e.followup.status]; }), lockedId() ? health(lockedId()) : null]);
 }
 
@@ -1107,6 +1179,14 @@ document.addEventListener('click', function(ev){
       if (hwState(did3) === 'off') { toast('The camera switch is OFF. Flip it on the camera first.'); break; }
       var mins = Math.round((MR.now() - rp3.since) / 60000); delete FS.rec[did3]; log('Recording resumed — ' + did3, 'success', 'Paused ' + mins + ' min'); save(); render(); toast('Recording resumed.'); break; }
     case 'ack': { var gm = FS.chan.filter(function(x){ return x.id === id; })[0]; if (gm) { gm.ack = gm.ack || {}; gm.ack[FS.user] = MR.now(); log('Acknowledged group message: ' + gm.text, 'success'); save(); toast('Acknowledged. The control center can see it.'); render(); } break; }
+    case 'ug_go': UG.eta = true; paintUrgent(); break;
+    case 'ug_back': UG.eta = false; paintUrgent(); break;
+    case 'ug_eta': ugRespond(id, 'going', +g('m')); break;
+    case 'ug_no': ugRespond(id, 'cant'); break;
+    case 'ug_ack': ugRespond(id, 'ack'); break;
+    case 'ug_view': UG.show = true; paintUrgent(); break;
+    case 'ug_hide': UG.show = false; paintUrgent(); break;
+    case 'ug_change': MR.respondBroadcast(id, meName(), null); UG.show = false; UG.eta = false; paintUrgent(); render(); break;
     case 'thread': nav('thread', {w:g('w')}); break;
     case 'call': startCall(g('w')); break;
     case 'endcall': endCall(); break;
@@ -1161,7 +1241,10 @@ function demo(k){
     if (k === 'sign') { sg.st = 'approved'; sg.at = MR.now(); MR.log(sg.who, 'Signed amendment ' + am.id + ' (' + sg.role + ')', 'success', ''); if (!am.chain.some(function(c){ return c.st === 'pending'; })) { am.status = 'approved'; MR.log('System (Auto)', 'Amendment ' + am.id + ' approved and attached to the record', 'success', ''); } toast(sg.role + ' signed.'); }
     else { sg.st = 'rejected'; sg.at = MR.now(); sg.note = 'Please add more detail.'; am.status = 'rejected'; MR.log(sg.who, 'Rejected amendment ' + am.id + ' (' + sg.role + ')', 'failed', sg.note); toast(sg.role + ' rejected it.'); }
     save(); render(); return; }
-  if (k === 'broadcast') { FS.chan.push({id:'g' + Date.now(), group:me().group, level:'urgent', text:'Officer down · 2F OB · Blue code. Nearest units respond.', from:'Tanya Sipowitz (CC)', at:MR.now(), ack:{}}); save(); render(); toast('Urgent group message sent. Look at the top of the phone.'); return; }
+  if (k === 'broadcast') { MR.sendBroadcast({group:me().group, area:'L3 – OB', text:'Officer down · 2F OB · Blue code. Nearest units respond.', from:'Tanya Sipowitz (CC)', kind:'respond'}); UG.show = false; UG.eta = false; paintUrgent(); render(); toast('Urgent broadcast sent. The phone is taken over.'); return; }
+  if (k === 'mate') { var bo = openBcs()[0]; if (!bo) { toast('Send a broadcast first.'); return; } MR.respondBroadcast(bo.id, 'Marcus Webb', {state:'going', eta:2}); paintUrgent(); toast('Marcus Webb says he is going, ETA 2 min.'); return; }
+  if (k === 'bcradio') { var br = openBcs()[0]; if (!br) { toast('Send a broadcast first.'); return; } MR.respondBroadcast(br.id, meName(), {state:'going', eta:2, src:'radio', by:'Tanya Sipowitz (CC)'}); UG.show = false; paintUrgent(); render(); toast('Control center logged your radio reply. The takeover closed by itself.'); return; }
+  if (k === 'bcenough' || k === 'bcclose') { var bc = openBcs()[0]; if (!bc) { toast('No open broadcast.'); return; } MR.broadcastAction(bc.id, 'Tanya Sipowitz (CC)', k === 'bcenough' ? 'enough' : 'close'); paintUrgent(); render(); toast(k === 'bcenough' ? 'Marked: enough units.' : 'Broadcast closed.'); return; }
   if (k === 'chclear') { FS.chan = FS.chan.filter(function(m){ return m.group !== me().group; }); save(); render(); toast('Group channel cleared.'); return; }
   if (k === 'chatclear') { FS.chat = FS.chat.filter(function(c){ return c.user !== FS.user; }); FS.chatSeeded[FS.user] = 1; save(); render(); toast('Your chats cleared.'); return; }
   if (k === 'cmsg') { var w = (V.name === 'thread' && V.p.w) || (myChat().slice(-1)[0] || {}).with || 'op'; FS.chat.push({user:FS.user, with:w, from:'cc', text:'Got it. We’re looking at it now. Stay on this channel.', at:MR.now(), st:'delivered'}); save(); render(); if (V.name === 'thread') $('screen').scrollTop = 1e6; toast(contact(w).name + ' replied.'); return; }
@@ -1182,6 +1265,7 @@ function demo(k){
 /* ================= live updates ================= */
 var lastSig = '';
 setInterval(function(){
+  paintUrgent();
   if (!FS.user) return;
   MR.tickFollowups();
   var c1 = syncCards(), c2 = swapAdvance(), s = sigOf();

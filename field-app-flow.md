@@ -32,7 +32,7 @@ Group membership comes from `DIRECTORY` (officer → device → group → area),
 5. **Never block the mission.** Notifications from the control center are interrupting only when they need action. Everything else is silent. A quiet mode suppresses non-urgent items during a declared incident.
 6. **Honest status.** The app shows "Control center is checking" rather than a fake "OK". It never tells the officer a device is fine when the system is unsure.
 7. **Minimal data, on purpose.** The phone shows only key action points: what the officer must act on or check. Everything else (signal history, frame counters, channel, confidence, logs) lives on the web dashboard and the command center. If a number would not change what the officer does next, it does not belong on the phone.
-8. **Hardware stays the emergency channel.** The app has no SOS / duress button (too slow on a phone). Emergencies are triggered on the radio or camera. The app relays urgent group messages in the ticker and requires acknowledgement.
+8. **Hardware stays the emergency channel.** The app has no SOS / duress button (too slow on a phone). Emergencies are triggered on the radio or camera. The app makes sure every officer sees an urgent broadcast full-screen and answers it (see 5.8).
 
 ## 4. Screen map
 
@@ -295,6 +295,23 @@ The home screen carries only key action points: what the officer must act on or 
 
 The snapshot that is auto-attached to a report (battery, channel, last upload) still goes to the command center in the background. The officer just does not have to read it.
 
+### 5.8 Urgent broadcast (full-screen takeover)
+
+The control center sends an urgent broadcast to a group (and optionally an area). It replaces the old ticker, which could not show the whole message.
+
+| Moment | What the officer sees |
+|---|---|
+| Broadcast arrives | The whole screen turns red, over every page. Full message, sender, time, location and who is already going. It cannot be dismissed without an answer. |
+| Needs responders | **I am going** (then pick ETA: 1, 2, 5 or 10 min), **I am not nearby**, or **Received only** |
+| Information only | One button: **Received** |
+| Answered on the radio instead | Nothing to tap. The operator hears it and logs the reply from the roster, and the takeover closes by itself with "Heard on the radio and logged by the control center". |
+| After answering | The takeover shrinks to a red bar above the tab bar (your answer, plus "enough units responding" when set). Tap it to see details or change the answer. |
+| Enough units | The control center marks it. Others see "Stand by unless you are already on your way". Nobody is locked out. |
+| Not answered | The control center can remind. The takeover shows "Reminder n". |
+| Closed | The takeover and bar disappear. The broadcast stays in the group channel history. |
+
+Every answer is stored in the shared record, so the command center sees who has answered (see [command-center-flow.md](command-center-flow.md) 4.6). All of it is written to the audit log.
+
 ## 6. How this connects to what already exists
 
 | Existing piece | Field app counterpart |
@@ -323,9 +340,11 @@ The snapshot that is auto-attached to a report (battery, channel, last upload) s
 
 1. **Platform:** the prototype is a **PWA** (fast to build, runs on any phone, no store review). The **production product should be a native app**: faster to operate, and more reliable background push and offline behaviour.
 2. **Telemetry on the phone:** only key action points, meaning what the officer must act on or check (recording, data sync, battery, local save), not only the swap decision. Detail stays on the web dashboard and the command center. See 5.7.
-3. **No SOS / duress button in the app:** emergencies are triggered on hardware (radio, camera), because a phone button is too slow. The app's job is to make sure everyone hears about it: urgent group messages run in the on-duty ticker and every member must acknowledge them.
+3. **No SOS / duress button in the app:** emergencies are triggered on hardware (radio, camera), because a phone button is too slow. The app's job is to make sure everyone hears about it: urgent broadcasts take over the whole screen and every member must answer them (see 5.8).
 
 **Still open**
+
+3b. **Voice reply on the phone?** Not built. The radio is already the fastest voice channel, so a second one in the app adds little. The better answer is the radio-to-control-center link above: the operator logs what they hear. In a real product, push-to-talk metadata or a transcript could do that automatically.
 
 4. **Free-text chat vs structured only?** Recommend structured cards plus short free text. Open chat is a distraction risk and harder to audit.
 5. **Privacy:** location is area-level only (from `DIRECTORY`), not GPS tracking, unless the customer asks for more.

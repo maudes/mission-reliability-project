@@ -39,7 +39,7 @@ Three surfaces share one event record, so a decision made in one place shows up 
 
 | Surface | Who | What it does |
 |---|---|---|
-| **Group dashboard** (`index.html`, `group-detail*.html`) | Command center operator | Group status by colour, list and map views, audit log |
+| **Group dashboard** (`index.html`, `group-detail*.html`) | Command center operator | Group status by colour, list and map views, audit log, urgent broadcast with live roster |
 | **Verification queue** (`verification.html`) | Command center operator | Alerts that need a human call, with a required note and a follow-up action |
 | **Field app** (`field.html`, PWA prototype) | Field officer, on a phone | Reports, control-center requests and chat, swap, battery and resync, on-duty device health |
 
@@ -49,6 +49,7 @@ Three surfaces share one event record, so a decision made in one place shows up 
 - **No dead ends.** Each alert ends as Confirmed, Unresolved or False alarm. Unresolved comes back at a set time instead of disappearing.
 - **A note is required on every decision.** It costs the operator a few seconds and makes the audit log explain why, not just what.
 - **Failed follow-ups escalate.** A confirmed issue runs retry, then escalate, so a failed fix is never silent either.
+- **Urgent broadcasts show who has not answered.** The operator sends a message to a group and sees a live roster: going with ETA, received, not nearby, no response. Silence is the state that matters most.
 
 Screen-by-screen analysis and swimlane: **[command-center-flow.md](command-center-flow.md)**
 
@@ -58,7 +59,7 @@ Screen-by-screen analysis and swimlane: **[command-center-flow.md](command-cente
 - **One event record, two views.** A report from the phone is the same record the operator verifies, and its status mirrors back to the officer.
 - **The camera's physical switch always wins** over the app's record control.
 - **Append-only records.** Officers add to a mission record for 24 hours, then it locks and changes need a formal amendment with sign-off. The window itself is a customer or regulatory choice, so the UI does not expose it.
-- **Emergencies are triggered on hardware, not in the app.** A phone button is too slow when it matters. What the app does is make sure everyone hears about it: urgent group messages (for example "officer down, 2F") run in the on-duty ticker, and every member has to acknowledge them.
+- **Emergencies are triggered on hardware, not in the app.** A phone button is too slow when it matters. What the app does is make sure everyone hears about it: an urgent broadcast (for example "officer down, 2F") takes over the whole screen, and every member answers in one tap: going with an ETA, not nearby, or received. Answering on the radio is faster, so the operator can log it from the roster and the officer's phone updates itself. Other officers see who is already going, and nobody is locked out when enough units respond.
 
 Screen-by-screen flows and analysis: **[field-app-flow.md](field-app-flow.md)**
 

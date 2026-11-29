@@ -533,10 +533,61 @@ function inject(count){
   return made;
 }
 
+/* ---------- urgent broadcasts (command center to field) ----------
+   One record per broadcast. resp is keyed by officer name: {state:'going'|'cant'|'ack', eta, src:'radio'|null, at}. src is 'radio' when the control center logged a reply heard on the radio. */
+function bcList(){ if (!S.broadcasts) S.broadcasts = []; return S.broadcasts; }
+function broadcasts(){ return bcList(); }
+function bcById(id){ return bcList().filter(function(b){ return b.id === id; })[0]; }
+function roster(group){
+  var seen = {}, out = [];
+  Object.keys(DIRECTORY).forEach(function(d){
+    var o = DIRECTORY[d];
+    if (o.group === group && o.officer && o.officer !== 'Unknown' && !seen[o.officer]) { seen[o.officer] = 1; out.push({officer: o.officer, area: o.area, device: d}); }
+  });
+  return out;
+}
+function sendBroadcast(o){
+  var b = {id: 'BC-' + (1001 + bcList().length), group: o.group, area: o.area || '', text: o.text, from: o.from,
+           kind: o.kind === 'info' ? 'info' : 'respond', at: now(), status: 'open', enough: false, reminds: 0, resp: {}};
+  bcList().unshift(b);
+  log(o.from, 'Urgent broadcast to ' + b.group + ': ' + b.text, 'success', (b.kind === 'respond' ? 'Needs responders' : 'Information only') + (b.area ? ' · ' + b.area : ''));
+  save();
+  return b;
+}
+function respondBroadcast(id, who, r){
+  var b = bcById(id); if (!b || b.status !== 'open') return null;
+  if (!r) { delete b.resp[who]; save(); return b; }
+  var prev = b.resp[who];
+  var changed = !prev || prev.state !== r.state || prev.eta !== (r.eta || null);
+  b.resp[who] = {state: r.state, eta: r.eta || null, src: r.src || null, at: now()};
+  var word = {going: 'going', cant: 'not nearby', ack: 'received'}[r.state];
+  if (changed) {
+    if (r.src === 'radio') log(r.by || 'Control center', 'Logged radio reply from ' + who + ' on ' + b.id + ': ' + word, 'success', r.state === 'going' ? 'ETA ' + r.eta + ' min' : '');
+    else log(who + ' (Field)', ({going: 'Responding to ', cant: 'Not nearby for ', ack: 'Received '}[r.state]) + b.id + ': ' + b.text, 'success', r.state === 'going' ? 'ETA ' + r.eta + ' min' : '');
+  }
+  save();
+  return b;
+}
+function broadcastAction(id, by, act){
+  var b = bcById(id); if (!b) return null;
+  var names = Object.keys(b.resp);
+  if (act === 'enough') { b.enough = true; log(by, 'Marked enough units responding on ' + b.id, 'success', names.filter(function(n){ return b.resp[n].state === 'going'; }).length + ' going'); }
+  if (act === 'remind') { b.reminds = (b.reminds || 0) + 1; b.remindAt = now(); log(by, 'Reminded non-responders on ' + b.id, 'success', 'Reminder ' + b.reminds); }
+  if (act === 'close') { b.status = 'closed'; b.closedAt = now(); log(by, 'Closed broadcast ' + b.id, 'success', names.length + ' of ' + roster(b.group).length + ' responded'); }
+  save();
+  return b;
+}
+
 function reset(){ try { localStorage.removeItem(KEY); } catch(e) {} S = seed(); save(); }
 
 load();
-setInterval(save, 5000);
+/* Periodic save keeps the sim clock moving. If another page has written since, take its data instead of overwriting it with ours. */
+setInterval(function(){
+  var raw = null;
+  try { raw = localStorage.getItem(KEY); } catch(e) {}
+  if (raw) { try { var p = JSON.parse(raw); if (p.v === VERSION && p.lastSeen > S.lastSeen) { reload(); return; } } catch(e) {} }
+  save();
+}, 5000);
 window.addEventListener('beforeunload', save);
 window.addEventListener('storage', function(){ reload(); });
 
@@ -547,6 +598,7 @@ window.MR = {
   pendingCount: pendingCount, openCount: openCount, groupSummary: groupSummary,
   metrics: metrics, trend: trend, phase: phase, fatigue: fatigue,
   registerDevice: registerDevice, tickFollowups: tickFollowups, retryFollowup: retryFollowup, adjustedAbnormal: adjustedAbnormal, signalHTML: signalHTML, bindSignal: bindSignal, signals: signals, deviceSnapshot: deviceSnapshot, latestEvent: latestEvent, DEVICE_INFO: DEVICE_INFO,
+  broadcasts: broadcasts, roster: roster, sendBroadcast: sendBroadcast, respondBroadcast: respondBroadcast, broadcastAction: broadcastAction,
   decide: decide, addManualReport: addManualReport, addMemo: addMemo, log: log, reopenAsMissed: reopenAsMissed, inject: inject, reset: reset,
   audit: function(){ return S.audit; }, reload: reload, save: save
 };
