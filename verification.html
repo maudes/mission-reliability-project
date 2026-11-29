@@ -319,7 +319,7 @@
     <div class="card" style="margin-top:14px">
       <h3>How these two axes fail differently</h3>
       <table class="defs">
-        <tr><td>Speed degradation</td><td>Gradual and recoverable. Median detection time can slip from 4 min to about 8 min with no revenue impact; the loss starts (−27%) only when it passes the +30% red line (5.2 min) and Phase 1 triggers.</td></tr>
+        <tr><td>Speed degradation</td><td>Gradual and recoverable. Median detection time can slip from 4 min to about 8 min with no revenue impact; the loss starts (−27%) only when more than 30% of detections are slow (over 10 min) and Phase 1 triggers.</td></tr>
         <tr><td>Accuracy degradation</td><td>A cliff. Auto-detection falling from 90% to 85% doubles the manual-catch share (10% → 15%), which triggers Phase 2 and a −67% revenue hit. Frequent silent failures that humans have to catch deny the product's core value.</td></tr>
         <tr><td>Auto-detection rate</td><td>Share of confirmed failures that the system found itself. Rolling 4 h. Target ≥ 90%, red line &lt; 85%.</td></tr>
         <tr><td>Manual-catch fraction</td><td>Share of confirmed failures first caught by a human report. Baseline 10%, red line 15%. This is the failure-monitoring metric for this screen.</td></tr>
@@ -354,7 +354,7 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="mr-store.js?v=14"></script>
+<script src="mr-store.js?v=15"></script>
 <script>
 (function(){
 'use strict';
@@ -430,7 +430,8 @@ function renderKpis(){
   var auto = m.autoRate, man = m.manualFrac;
   var toneAuto = auto == null ? 'green' : auto < 0.85 ? 'red' : auto < 0.9 ? 'amber' : 'green';
   var toneMan = man == null ? 'green' : man > 0.15 ? 'red' : man > 0.12 ? 'amber' : 'green';
-  var toneDet = m.medianDetect == null ? 'green' : m.medianDetect > 5.2 ? 'amber' : 'green';
+  var slow = m.slowFrac;
+  var toneDet = slow == null ? 'green' : slow > 0.30 ? 'amber' : 'green';
   var open = liveEvents().filter(function(e){ return MR.isOpen(e); });
   var oldest = open.length ? Math.max.apply(null, open.map(function(e){ return MR.now() - e.detectedAt; })) : 0;
   var pend = MR.pendingCount();
@@ -443,7 +444,7 @@ function renderKpis(){
   $('kpis').innerHTML =
     kpi('Auto-detection rate', pct(auto), 'target ≥ 90% · red line < 85%', toneAuto) +
     kpi('Manual-catch fraction', pct(man), 'baseline 10% · red line > 15%', toneMan) +
-    kpi('Median detection time', m.medianDetect == null ? '—' : m.medianDetect.toFixed(1) + ' min', 'baseline 4 min · red line 5.2 min', toneDet) +
+    kpi('Slow detections', pct(slow), 'over 10 min · median ' + (m.medianDetect == null ? '—' : m.medianDetect.toFixed(1) + ' min') + ' · red line > 30%', toneDet) +
     kpi('Open in queue', String(open.length), pend + ' need a decision now', open.length ? 'blue' : 'green');
   $('phaseRow').innerHTML =
     '<span class="phase-pill" data-tone="' + ph.tone + '"><i></i>' + esc(ph.label) + '</span>' +
@@ -747,9 +748,9 @@ function renderMetrics(){
     '<div class="card"><div class="chart-title">Manual-catch fraction</div><div class="chart-sub">Share of confirmed failures first caught by a human, per 2 h. Rising means silent failures are slipping past the system, or past review.</div>' +
     lineChart({label:'Manual-catch fraction by 2 hour bucket', data: tr.map(function(t){ return {label:t.label, v:t.manualFrac}; }), min:0, max:0.3, base:0.10, red:0.15, fmt:function(v){ return Math.round(v * 100) + '%'; }}) +
     '<div class="chart-cap"><span class="base">baseline 10%</span><span class="red">red line 15%</span></div></div>' +
-    '<div class="card"><div class="chart-title">Median detection time</div><div class="chart-sub">Minutes from failure onset to detection, per 2 h. Slipping here is gradual and recoverable; it only hurts past the red line.</div>' +
-    lineChart({label:'Median detection time by 2 hour bucket', data: tr.map(function(t){ return {label:t.label, v:t.medianDetect}; }), min:0, max:9, base:4, red:5.2, fmt:function(v){ return v.toFixed(0) + 'm'; }}) +
-    '<div class="chart-cap"><span class="base">baseline 4 min</span><span class="red">red line 5.2 min</span></div></div>';
+    '<div class="card"><div class="chart-title">Slow detections</div><div class="chart-sub">Share of detections that took over 10 min from failure onset, per 2 h. Slipping here is gradual and recoverable; it only hurts once more than 30% of cases are slow.</div>' +
+    lineChart({label:'Slow detections by 2 hour bucket', data: tr.map(function(t){ return {label:t.label, v:t.slowFrac}; }), min:0, max:0.5, base:0.05, red:0.30, fmt:function(v){ return Math.round(v * 100) + '%'; }}) +
+    '<div class="chart-cap"><span class="base">baseline about 5%</span><span class="red">red line 30%</span></div></div>';
 }
 
 /* ---------- log ---------- */

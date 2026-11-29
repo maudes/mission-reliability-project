@@ -375,6 +375,12 @@ function groupSummary(group){
   return c;
 }
 
+/* A detection counts as slow when onset to detection takes longer than this (simulation: cases over 10 min). */
+var SLOW_MIN = 10;
+function slowShare(win){
+  return win.length ? win.filter(function(e){ return e.lagMin > SLOW_MIN; }).length / win.length : null;
+}
+
 function median(a){
   if (!a.length) return null;
   var s = a.slice().sort(function(x, y){ return x - y; });
@@ -395,6 +401,7 @@ function metrics(windowMin){
     autoRate: conf.length ? (conf.length - manual) / conf.length : null,
     manualFrac: conf.length ? manual / conf.length : null,
     medianDetect: median(win.map(function(e){ return e.lagMin; })),
+    slowFrac: slowShare(win),
     medianReview: median(decided.map(function(e){ return e.decision.reviewSec; })),
     falseAlarms: win.filter(function(e){ return e.status === 'false_alarm'; }).length,
     reopened: win.filter(function(e){ return e.reopenedFrom; }).length,
@@ -414,6 +421,7 @@ function trend(){
       label: k === 0 ? 'Last 2h' : '−' + (k * 2) + 'h',
       manualFrac: conf.length ? man / conf.length : null,
       medianDetect: median(win.map(function(e){ return e.lagMin; })),
+      slowFrac: slowShare(win),
       n: conf.length
     });
   }
@@ -423,7 +431,7 @@ function trend(){
 /* Failure-mode status from the sensitivity test thresholds. */
 function phase(m){
   if ((m.manualFrac != null && m.manualFrac > 0.15) || (m.autoRate != null && m.autoRate < 0.85)) return {n:2, label:'Phase 2 · accuracy degrading', tone:'red'};
-  if (m.medianDetect != null && m.medianDetect > 5.2) return {n:1, label:'Phase 1 · speed degrading', tone:'amber'};
+  if (m.slowFrac != null && m.slowFrac > 0.30) return {n:1, label:'Phase 1 · speed degrading', tone:'amber'};
   if (m.manualFrac != null && m.manualFrac > 0.12) return {n:0, label:'Watch · manual catches rising', tone:'amber'};
   return {n:0, label:'Healthy', tone:'green'};
 }

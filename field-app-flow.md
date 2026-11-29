@@ -10,7 +10,7 @@ The data already tells us the gap. In the seed events, the officer "cannot see o
 |---|---|---|
 | **Field → Control** (proactive) | Officer reports a problem, requests a swap or a battery, or marks an intentional pause | A **manual report** in the verification queue, with the officer as `reportedBy` |
 | **Control → Field** (reactive) | Operator asks the officer to check something, dispatches a swap, or asks them to retry a resync | A **request card** in the officer's inbox, tied to the same event ID (VQ-xxxx) |
-| **Field ← System** (visibility) | Officer sees their own device's real health, not just "online" | Only the 3 signals that decide "do I need a swap?": recording, connection / sync, battery. Full detail stays on the web and the command center |
+| **Field ← System** (visibility) | Officer sees their own device's real health, not just "online" | Only key action points: recording, data sync, battery, local save. Full detail stays on the web and the command center |
 
 Design rule: **one event record, two views.** The officer and the operator are looking at the same VQ record and the same audit trail. Nothing in the app creates a side channel that the command center cannot see.
 
@@ -31,8 +31,8 @@ Group membership comes from `DIRECTORY` (officer → device → group → area),
 4. **Offline-tolerant.** Reports queue locally and show "Queued, will send when connected". When the device is offline *because* of the problem, the app prompts a radio fallback.
 5. **Never block the mission.** Notifications from the control center are interrupting only when they need action. Everything else is silent. A quiet mode suppresses non-urgent items during a declared incident.
 6. **Honest status.** The app shows "Control center is checking" rather than a fake "OK". It never tells the officer a device is fine when the system is unsure.
-7. **Minimal data, on purpose.** The phone shows only what answers "do I need to swap my device?". Everything else (signal history, frame counters, channel, confidence, logs) lives on the web dashboard and the command center. If a number would not change what the officer does next, it does not belong on the phone.
-8. **Radio stays the emergency channel.** The app does not replace the radio and has no SOS / duress button. Urgent help-now situations go through the radio the team already uses.
+7. **Minimal data, on purpose.** The phone shows only key action points: what the officer must act on or check. Everything else (signal history, frame counters, channel, confidence, logs) lives on the web dashboard and the command center. If a number would not change what the officer does next, it does not belong on the phone.
+8. **Hardware stays the emergency channel.** The app has no SOS / duress button (too slow on a phone). Emergencies are triggered on the radio or camera. The app relays urgent group messages in the ticker and requires acknowledgement.
 
 ## 4. Screen map
 
@@ -67,7 +67,7 @@ flowchart TD
 |---|---|---|---|
 | F0 | **Sign in** | Prove the user is a valid in-field member | Account + password. Account must exist as an authorised field member / officer, tied to a team, role and missions. Session is remembered on the device (biometric re-unlock on native). Wrong or disabled account shows a clear message, and the attempt is logged |
 | F0b | **My missions** | Show everything this officer is assigned to | List of assigned missions with status (Active · Upcoming · Completed). **Default: opens straight into the current Active mission**, with a back arrow to the full list |
-| F1 | **Home: this mission** | Answer "am I good?" for the current mission | Mission name and shift, status banner (Normal · Watch · Action needed), three swap-relevant indicators (Recording, Connection, Battery) for my locked device, pending request banner, big buttons: **Report issue**, **Message control**, **Swap / battery**, **Scan device** |
+| F1 | **Home: this mission** | Answer "am I good?" for the current mission | Mission name and shift, status banner (Normal · Watch · Action needed), four device indicators (Recording, Data sync, Battery, Local save) for my locked device, pending request banner, big buttons: **Report issue**, **Message control**, **Swap / battery**, **Scan device** |
 | F8 | **Scan device QR** | Lock onto one specific device | Camera scan (or type device ID as fallback), resolves to a device record |
 | F8b | **Device card** | Everything about the locked device, as identity not telemetry | Device ID, MAC address, serial, model, firmware, assigned mission / group, current holder, check-out time. Actions: **Check out to me**, **Report issue**, **Swap**, **Return** |
 | F2 | **Control center inbox** | Conversation with the operator | Thread per event, structured request cards, canned replies, free text, voice note, read receipts |
@@ -276,13 +276,14 @@ flowchart TD
 
 ### 5.7 What the phone shows vs. what stays on the web
 
-The home screen carries only the three signals that decide whether the officer needs a new device.
+The home screen carries only key action points: what the officer must act on or check (swap, request a battery pack, or run a manual device check). Detail stays in the command center.
 
-| Shown on the phone (F1) | Display | Why it matters for a swap |
+| Shown on the phone (F1) | Display | Why it matters |
 |---|---|---|
 | **Recording** | ✓ Recording / ✕ Not recording | Not recording means evidence is being lost, swap now |
-| **Connection** | ✓ Synced / ⚠ Not syncing | Not syncing for a long time means the device cannot be trusted |
+| **Data sync** | ✓ Synced / ⚠ Not syncing | Not syncing for a long time means the device cannot be trusted |
 | **Battery** | % plus "lasts until HH:MM" vs. shift end | If it will not last the shift, request a swap or battery pack |
+| **Local save** | ✓ Saving on device / ⚠ Not saving | Footage is still safe if the upload stalls; if not, run the manual device check |
 
 | Stays on the web / command center only | Why not on the phone |
 |---|---|
@@ -299,7 +300,7 @@ The snapshot that is auto-attached to a report (battery, channel, last upload) s
 | Existing piece | Field app counterpart |
 |---|---|
 | Dashboard group status | Home banner uses the same Normal / Watch / Action thresholds, per device |
-| Group page: Swap / Resync / memo | F5 flows and the F2 memo card, so quick actions finally have a field end (this also resolves the v3.0 "not synced with verification record" gap) |
+| Group page: Swap / Resync / memo | F5 flows and the F2 memo card, so quick actions finally have a field end (the group page itself is still not synced with the verification record; that is the v4.0 consolidation) |
 | Verification queue: manual report form ("Something look wrong?") | F3 is the field-side author of the same record, with `reportedBy` = officer |
 | Decision: Confirmed / Unresolved / False alarm + required note | F4 states, and the note becomes the officer-visible reason |
 | Follow-up action + retry / escalate | F5 progress states |
@@ -321,8 +322,8 @@ The snapshot that is auto-attached to a report (battery, channel, last upload) s
 0. **Sign-in and mission model:** officers sign in with an account and password that proves they are a valid in-field member. After sign-in they see all missions assigned to them, and the app **opens on the current Active mission by default**. Any device interaction starts by **scanning the device QR**, which locks onto that unit and loads its metadata (MAC address and other identity data). Reports and actions then bind to that device automatically.
 
 1. **Platform:** the prototype is a **PWA** (fast to build, runs on any phone, no store review). The **production product should be a native app**: faster to operate, and more reliable background push and offline behaviour.
-2. **Telemetry on the phone:** only what relates directly to "do I need a swap?" (recording, connection, battery). All detail stays on the web dashboard and the command center. See 5.7.
-3. **No SOS / duress button:** the team's existing radio already covers emergencies. The app stays a device-reliability tool.
+2. **Telemetry on the phone:** only key action points, meaning what the officer must act on or check (recording, data sync, battery, local save), not only the swap decision. Detail stays on the web dashboard and the command center. See 5.7.
+3. **No SOS / duress button in the app:** emergencies are triggered on hardware (radio, camera), because a phone button is too slow. The app's job is to make sure everyone hears about it: urgent group messages run in the on-duty ticker and every member must acknowledge them.
 
 **Still open**
 
@@ -355,4 +356,4 @@ Build the clickable PWA prototype as `field.html` (390 px wide, same visual lang
 
 > Officer taps *Report issue* on the phone → the item appears at the top of the verification queue → the operator decides *Confirmed* with *Dispatch swap* → the officer's phone shows the swap card → the swap completes → the audit log shows both sides.
 
-Release-note slot, if you adopt it: **v4.0 (planning): field app.** The mobile line for officers: proactive reports, control-center requests, guided swap / battery / resync, all on the same event record.
+Release-note slot, now adopted as **v3.0: field app.** The mobile line for officers: proactive reports, control-center requests, guided swap / battery / resync, all on the same event record.

@@ -5,459 +5,110 @@
 > Connected devices should not only appear online.  
 > They should be trustworthy when they matter most.
 
-### Why I'm Doing This?
-
-My work with million-scale connected devices taught me how complex IoT architectures can be. However, my EMT training and volunteer work wearing body cameras during a high-conflict mass recall movement changed how I view reliability.
-
-Facing potential violence and high-pressure emergencies made one truth clear. Equipment must be completely trustworthy. A device that shows an online status while silently failing puts field personnel at risk.
-
-I decided to redirect my connected product background toward meaningful, high-impact applications.
-The Mission Reliability Project bridges this gap by making mission-critical devices genuinely reliable at the moments that count most.
-
----
 [![Google Slides](https://img.shields.io/badge/Google_Slides-Presentation-yellow?logo=google-slides)](https://docs.google.com/presentation/d/1OGXcHpSyM5nTwTitZ5yXQvQ0uoZkcpfTF5sR_sCxuRk/edit?usp=sharing)
-[View Google Slides Presentation](https://docs.google.com/presentation/d/1OGXcHpSyM5nTwTitZ5yXQvQ0uoZkcpfTF5sR_sCxuRk/edit?usp=sharing)
----
 
-## Versions
-
-Live Prototype:
-
-https://maudes.github.io/mission-reliability-project/index.html
-
-### Release notes
-
-**v1.0: group status overview.** Trade-off: all analytics were removed so the product could focus on the call center's operating flow. Groups are colour-coded by status, each with a list and map view and an audit log that records who did what and why.
-
-**v2.0: manual verification, no dead ends.** Adds the verification queue (Screen 3) for alerts that need a human decision: Confirmed, Unresolved or False alarm, each with a required note. Confirmed runs a follow-up action (retry or escalate on failure), Unresolved comes back at a set time, and every decision updates the dashboard, decision log and metrics.
-
-**v3.0 (planning): consolidate.** The group page's quick actions (swap, resync, memo, audit report) are not yet synced with the verification record. Planned: one shared device panel, one follow-up and audit trail.
-
-### Flow
-
-Dashboard (`index.html`) → group page (`group-detail*.html`, list or map) → verification (`verification.html`).
-
-Test data lives in `mr-store.js` (browser localStorage). Bump its `?v=` number in every page when it changes.
+**Try it:** [Command center](https://maudes.github.io/mission-reliability-project/index.html) · [Field app (open on a phone or narrow window)](https://maudes.github.io/mission-reliability-project/field.html)
 
 ---
 
-## Product Vision
+## Why I'm doing this
 
-### Beyond After-Action Reviews: Predicting and Preventing Failures Before They Happen
+I have worked on million-scale connected devices, so I know how complex IoT architectures get. My EMT training, and volunteering with a body camera during a high-conflict mass recall movement, changed how I think about reliability. A device that shows "online" while silently failing puts field personnel at risk.
 
-In high-risk environments, a connected device being **online** does not always mean it is reliable.
+I am redirecting my connected-product background toward high-impact, public-safety use cases.
 
-A body camera may show online status but silently freeze.  
-A sensor may remain connected but stop reporting meaningful data.  
-A device may appear operational while failing to capture critical evidence.
+## The problem and the idea
 
-In these situations, the failure is not simply technical.
+Monitoring tools answer "is the device connected?" High-risk operations need a different question: **"will this device work when the mission depends on it?"**
 
-It becomes a:
+A body camera can show online while frozen (a "ghost device"), stop recording, lose sync or fail to upload. The failure is then a trust, liability and evidence-integrity problem, not just a technical one.
 
-- Trust problem
-- Liability problem
-- Evidence integrity problem
-- Operational continuity problem
+The **Mission Reliability Layer** closes that gap: **Detection + Verification + Recovery + Audit**, in one workflow shared by the command center and the people in the field.
 
-Mission-critical devices are no longer just tools.
+## Overall flow
 
-They are essential components of:
+From device signal to audit record. Detection is assumed: the prototype feeds it simulated alerts. Everything in the command center and the field app is what I designed.
 
-- Evidence collection
-- Compliance auditing
-- Emergency response
-- Field operations
-- Mission success
+![Mission Reliability overall flow](overall-flow.svg)
 
-This project introduces the **Mission Reliability Layer**:
+Failures are caught from two directions, the system and the officer, and both land in the same verification record. In the field app the officer can **report proactively** or **respond when the command center asks**, plus the day-to-day operations. Every action goes to the audit record, and the officer can add missing detail within 24 hours. That window depends on regulation and is adjustable.
 
-A reliability intelligence layer that ensures every deployed device is:
+## What's in the prototype
 
-- Functional
-- Traceable
-- Verifiable
-- Recoverable
+Three surfaces share one event record, so a decision made in one place shows up in the others.
 
-throughout a mission.
+| Surface | Who | What it does |
+|---|---|---|
+| **Group dashboard** (`index.html`, `group-detail*.html`) | Command center operator | Group status by colour, list and map views, audit log |
+| **Verification queue** (`verification.html`) | Command center operator | Alerts that need a human call, with a required note and a follow-up action |
+| **Field app** (`field.html`, PWA prototype) | Field officer, on a phone | Reports, control-center requests and chat, swap, battery and resync, on-duty device health |
 
----
+### Design decisions: command center
 
-## The Problem
+- **Operating flow first, analytics removed.** v1.0 dropped all analytics from the dashboard so the screen answers one question: which group needs me now.
+- **No dead ends.** Each alert ends as Confirmed, Unresolved or False alarm. Unresolved comes back at a set time instead of disappearing.
+- **A note is required on every decision.** It costs the operator a few seconds and makes the audit log explain why, not just what.
+- **Failed follow-ups escalate.** A confirmed issue runs retry, then escalate, so a failed fix is never silent either.
 
-### The Hidden Failure Behind "Online"
+Screen-by-screen analysis and swimlane: **[command-center-flow.md](command-center-flow.md)**
 
-Traditional monitoring systems answer:
+### Design decisions: field app
 
-> "Is the device connected?"
+- **Key action points only.** The phone shows what the officer must act on or check (recording, data sync, battery, local save). Diagnostic detail stays in the command center.
+- **One event record, two views.** A report from the phone is the same record the operator verifies, and its status mirrors back to the officer.
+- **The camera's physical switch always wins** over the app's record control.
+- **Append-only records.** Officers add to a mission record for 24 hours, then it locks and changes need a formal amendment with sign-off. The window itself is a customer or regulatory choice, so the UI does not expose it.
+- **Emergencies are triggered on hardware, not in the app.** A phone button is too slow when it matters. What the app does is make sure everyone hears about it: urgent group messages (for example "officer down, 2F") run in the on-duty ticker, and every member has to acknowledge them.
 
-But high-risk operations require a different question:
+Screen-by-screen flows and analysis: **[field-app-flow.md](field-app-flow.md)**
 
-> "Will this device work when the mission depends on it?"
+## Release notes
 
-Connected devices can still:
+| Version | Focus | Status |
+|---|---|---|
+| v1.0 | Group status overview, list and map, audit log | Done |
+| v2.0 | Verification queue: Confirmed, Unresolved, False alarm | Done |
+| v3.0 | Field app prototype: sign-in, device QR lock, reports, swap, chat, past missions | Done |
+| v4.0 | Group page Swap, Resync and Memo write to the same record as the queue (Report and Override already do) | Planning |
 
-- Freeze silently
-- Stop recording
-- Lose synchronization
-- Fail to trigger
-- Fail to upload critical data
+## How I used AI to do the product analysis
 
-while reporting a healthy online state.
+I treated AI as a team of reviewers, not a writer. I made the product calls.
 
-The real vulnerability is not device availability.
+| Step | What I had AI do | What came out |
+|---|---|---|
+| Sharpen the idea | Take different stakeholder roles and question the concept | A sharper problem statement: device integrity at the critical moment, not uptime |
+| Challenge | Push back on assumptions instead of agreeing | Weak points found early, e.g. whether a failure is a device defect or a "fake online" event |
+| Research | Compare how existing products handle the same problem | Checked how existing body-cam products handle emergency alerting before deciding what belongs in the app |
+| Simulate | Run a business-case model from angles I chose, to test whether my positioning holds | The finding below |
+| Prototype | Build the clickable dashboard, queue and field app | Three connected surfaces on one data model |
 
-It is:
+**What the simulation said.** I set the detection speed and accuracy assumptions and asked whether the positioning survives a business case.
 
-> **Device integrity at the critical moment.**
-
----
-
-## Product Concept
-
-### Mission Reliability = Detection + Verification + Recovery + Audit
-
-Unlike traditional monitoring platforms that focus on:
-
-- Device uptime
-- Basic health status
-- Post-incident debugging
-
-Mission Reliability proactively identifies operational risks before failure occurs.
-
-The platform connects:
-
-- Command center operators
-- Frontline personnel
-- Connected devices
-
-to create a closed reliability workflow:
-
-```mermaid
-flowchart LR
-
-A[Device Signals] --> B[Risk Detection]
-
-B --> C[Verification]
-
-C --> D[Response Action]
-
-D --> E[Audit Trail]
-
-E --> F[Mission Reliability Improvement]
-```
-
----
-
-## Users
-
-### Command Center Crew
-
-#### Goal
-
-Identify mission risks and prevent failures before critical operations begin.
-
-#### They use:
-
-- Mission dashboard
-- Risk prioritization
-- Device health overview
-- Verification workflow
-- Response coordination
-
----
-
-### In-Field Personnel
-
-#### Goal
-
-Ensure equipment readiness and preserve mission integrity.
-
-#### They use:
-
-- Mobile application
-- Connected devices / body cameras
-- Automated pre-check workflows
-- Evidence reliability verification
-
----
-
-## Core Insight
-
-### The Problem Is Not Whether a Device Exists
-
-The real question is:
-
-> Whether the device is actually functional when it matters.
-
-A successful reliability system should:
-
-- Expose risks before failure occurs
-- Protect mission continuity
-- Preserve evidence integrity
-- Provide recovery workflows when anomalies happen
-
----
-
-# User Flow
-
-## Command Center Reliability Workflow
-
-| Screen | User Goal | User Actions | System Outcome |
-|---|---|---|---|
-| Mission Group Dashboard | Understand overall mission health | View active groups, trust status, risk severity, affected missions, recent actions, filter and sort missions | Opens group detail or updates dashboard view |
-| Group Detail / Risk Overview | Identify the source of risk | Review device signals, flagged events, action logs, team notes, select device/event | Opens device detail, event detail, verification panel, or response panel |
-| Manual Verification Panel | Confirm whether the issue is real | Run device checks, contact field officer, review logs, check history, mark status | Updates risk status as confirmed, unresolved, or false alarm |
-| Response Action Panel | Recover mission readiness | Swap device, reassign personnel, restart recording, switch channel, escalate support | Executes recovery action and records audit trail |
-| Retired Mission History | Learn from previous operations | Review archived missions, incidents, reports, and historical actions | Supports future reliability improvement |
-
----
-
-## User Flow Diagram
-
-```mermaid
-flowchart TD
-
-A[Mission Dashboard]
-
-A --> B[Risk Overview]
-
-B --> C[Device / Event Detail]
-
-C --> D[Manual Verification]
-
-D --> E{Issue Confirmed?}
-
-E -->|Yes| F[Response Action]
-
-E -->|No| G[False Alarm Logged]
-
-F --> H[Audit Trail]
-
-G --> H
-
-H --> I[Mission History]
-```
-
----
-
-## Reliability Simulation
-
-### Objective
-
-Validate how device reliability affects:
-
-- Customer trust
-- Adoption probability
-- Commercial impact
-
----
-
-## Simulation Assumptions
-
-### Core User Behavior
-
-- 70% of flagged risks complete the full workflow:
-  - Verify
-  - Respond
-  - Log
-
-- Closure rate stabilizes at 59.5% after operational habits mature.
-
----
-
-### Detection Time Distribution
-
-Detection time follows a realistic fleet distribution.
-
-Assumptions:
-
-- Median detection time: 4 minutes
-- P90 detection time: 8.1 minutes
-
-The model evaluates fleet-level reliability instead of assuming every device behaves identically.
-
----
-
-### Failure Risk Model
-
-Assumptions:
-
-- 8% of devices experience fake-online events annually
-- 25% are genuine hardware defects
-- Hardware defects are excluded from trust calculation
-- Baseline auto-detection rate: 92%
-
----
-
-## Base Case Results
-
-| Metric | Value |
+| Metric (base case) | Value |
 |---|---:|
-| Median detection time | 4.0 min |
-| P90 detection time | 8.1 min |
-| Cases over 10 min | 4.8% |
-| Active Phase | Healthy |
+| Median / P90 detection time | 4.0 / 8.1 min |
 | Trust score | 85% |
 | Conversion rate | 75% |
-| Pilot-year revenue | $5.75M |
-| Enterprise-year revenue | $5.625M |
+
+**Accuracy matters more than speed.** Slow detection cost about 27% of revenue, and only once more than 30% of cases were slow. Dropping auto-detection from 90% to 85% pushed manual catches from 10% to 15% and revenue down about 67%. A slow system creates frustration. One that silently fails destroys trust. That is why the product centres on verification and recovery, not faster alerts.
+
+Assumptions and the full sensitivity analysis: [simulation.md](simulation.md).
+
+**Where I decided, not AI:** native app for production while the prototype is a PWA, minimal data on the phone, the 24-hour edit window as a customer decision, and who signs an amendment.
+
+## Principles
+
+1. **Prevent silent failures before users notice.**
+2. **Guide operators through recovery.** Detection alone is not enough.
+3. **Make every recovery auditable.**
+
+## About me
+
+I work across IoT hardware, network infrastructure, cloud platforms and user-facing apps. I have led million-scale smart device products, Google Home, Amazon Alexa and Apple Home integrations, European Tier-1 telecom partnerships and networking ODM collaborations.
+
+Most teams treat network diagnostics (L3) and user experience (L7) as separate problems. I connect them, turning hidden failures into observable, diagnosable and recoverable workflows.
 
 ---
 
-## Sensitivity Analysis
-
-### Detection Speed Degradation
-
-| Scenario | Impact |
-|---|---|
-| 4 min median detection | Healthy |
-| 8 min median detection | Still stable |
-| >30% slow cases | Warning phase triggered |
-| Revenue impact | -27% |
-
-### Insight
-
-Speed affects operational efficiency.
-
-However, trust remains stable until fleet behavior crosses a meaningful threshold.
-
----
-
-### Detection Accuracy Degradation
-
-| Auto Detection Rate | Result |
-|---|---|
-| 90% | Healthy |
-| 85% | Critical phase triggered |
-
-A small change:
-
-```
-90% → 85%
-```
-
-creates:
-
-```
-Manual catch rate:
-10% → 15%
-```
-
-Result:
-
-- Trust collapse
-- Lower conversion
-- Revenue decreases by 67%
-
----
-
-## Key Product Insight
-
-### Accuracy Matters More Than Speed
-
-A slow system creates frustration.
-
-A system that silently fails destroys trust.
-
-The most dangerous failure mode is:
-
-> Humans discovering failures during incidents instead of the system detecting them beforehand.
-
-This directly violates the product promise:
-
-> "Failure caught before it mattered."
-
----
-
-## Product Principles
-
-### Principle 1: Prevent Silent Failures Before Users Notice
-
-Reliability starts before incidents happen.
-
----
-
-### Principle 2: Guide Operators Through Recovery
-
-Detection alone is insufficient.
-
-Operators need clear next actions.
-
----
-
-### Principle 3: Make Every Recovery Auditable
-
-Every verification and response action becomes part of the mission record.
-
----
-
-## Why Me
-
-### Asymmetric Advantage
-
-My advantage comes from operating at the intersection of:
-
-- IoT hardware
-- Network infrastructure
-- Cloud platforms
-- User-facing applications
-
-I have led:
-
-- Million-scale smart device products
-- Google Home ecosystem integrations
-- Amazon Alexa integrations
-- Apple Home integrations
-- European Tier-1 telecom operator partnerships
-- Networking ODM collaborations
-
----
-
-## Unique Perspective
-
-Most teams treat these as separate problems:
-
-### Layer 3 Network Diagnostics
-
-and
-
-### Layer 7 User Experience
-
-My approach connects both.
-
-I design reliability systems that transform hidden failures into:
-
-- Observable problems
-- Diagnosable signals
-- Recoverable workflows
-
----
-
-## Why This Matters Now
-
-Connected devices are becoming mission-critical across:
-
-- Government
-- Public safety
-- Healthcare
-- Manufacturing
-- Enterprise infrastructure
-
-The next generation of IoT products will not compete only on connectivity.
-
-They will compete on:
-
-## Trust.
-
----
-
-## Closing
-
-Mission Reliability is not another monitoring dashboard.
-
-It is a new reliability layer for high-risk connected operations.
-
-Because being online is not enough.
-
-Devices must be reliable when they matter most.
+*Maintainer note: test data lives in `mr-store.js` (browser localStorage). Bump its `?v=` number in every page when it changes.*
