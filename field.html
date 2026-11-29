@@ -70,7 +70,7 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .banner.none{background:var(--primary-tint)} .banner.none .dot{background:var(--primary)} .banner.none b{color:var(--primary-dark)}
 
 /* indicators */
-.ind{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 16px 12px}
+.ind{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 16px 12px}
 .tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 10px;text-align:center;position:relative;overflow:hidden}
 .tile::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--green)}
 .tile.warn::before{background:var(--amber)} .tile.bad::before{background:var(--alert)}
@@ -272,6 +272,20 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .ubar.show{display:block}
 .ubar button{width:100%;background:#C62222;color:#fff;border:0;border-radius:14px;min-height:50px;padding:8px 14px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(198,34,34,.35);font-family:inherit}
 .ubar b{display:block;font-size:14px;font-weight:700}
+/* On duty: compact status and action group */
+.devcard{margin:0 16px 12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.devhead{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;background:none;border:0;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px;text-align:left;font-family:inherit;color:var(--text)}
+.devhead .mono{font-weight:700}.devhead small{color:var(--muted);flex:1;font-size:12px}.devhead .go{color:var(--primary);font-size:12.5px;font-weight:600}
+.mini4{display:grid;grid-template-columns:repeat(4,1fr)}
+.mc{padding:9px 4px 10px;text-align:center;border-right:1px solid var(--border)}.mc:last-child{border-right:0}
+.mc svg{width:18px;height:18px;color:var(--green)}.mc.warn svg,.mc.warn .v{color:var(--amber)}.mc.bad svg,.mc.bad .v{color:var(--alert-dark)}
+.mc .k{font-size:9.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-top:3px}
+.mc .v{font-size:12.5px;font-weight:700;margin-top:1px;line-height:1.15}
+.hact{margin:0 16px 12px;display:flex;flex-direction:column;gap:10px}
+.hact .btn{min-height:58px;font-size:17px;font-weight:700}
+.h3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.a3{background:var(--surface);border:1px solid var(--border-strong);border-radius:12px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text);font-family:inherit}
+.a3 svg{width:22px;height:22px;color:var(--primary)}.a3.warn svg{color:var(--alert)}
 </style>
 </head>
 <body>
@@ -323,7 +337,7 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 /* ================= state ================= */
 var KEY = 'mr_field_v1';
 function fresh(){ return {v:1, user:null, lock:{}, holders:{}, cards:[], seen:{}, notes:[], outbox:[], offline:false, swap:null, resync:{}, pre:null, rep:null, out:{},
-  logins:{}, bio:null, noMission:false, chat:[], chatSeeded:{}, rec:{}, hw:{}, adds:[], amend:[], am:null, add:null, pz:null,
+  logins:{}, bio:null, bioM:{}, pw:{}, noMission:false, chat:[], chatSeeded:{}, rec:{}, hw:{}, adds:[], amend:[], am:null, add:null, pz:null,
   chan:[
     {id:'g1', group:'GROUP B', level:'info', text:'Radio check at the top of the hour.', from:'Tanya Sipowitz (CC)', at:Date.UTC(2026,6,5,6,23,0), ack:{}},
     {id:'g2', group:'GROUP B', level:'info', text:'C03 coverage is thin, watch the ER cams.', from:'Sammy Leung (CC)', at:Date.UTC(2026,6,5,6,4,0), ack:{}}
@@ -392,7 +406,8 @@ var QUICK = ['Radio check', 'All good here', 'Need a swap', 'Camera looks off', 
 var TYPES = [
   {k:'rec',   label:'Not recording or lens blocked', short:'Not recording / lens blocked', ic:'cam',   notes:['Light is off','Lens covered','Looks frozen']},
   {k:'bat',   label:'Battery low or won’t charge',   short:'Battery low',                  ic:'bat',   notes:['Under 15%','Won’t hold charge','Won’t charge']},
-  {k:'conn',  label:'No connection or not syncing',  short:'No connection / not syncing',  ic:'wifi',  notes:['Shows offline','Won’t sync']},
+  {k:'conn',  label:'No connection',                 short:'No connection',                ic:'wifi',  notes:['Shows offline','Signal keeps dropping']},
+  {k:'sync',  label:'Not syncing to the cloud',      short:'Not syncing',                  ic:'cloud', notes:['Upload stalled','Cloud not confirming']},
   {k:'dmg',   label:'Damaged or lost',               short:'Device damaged or lost',       ic:'warn',  notes:['Dropped / cracked','Missing']},
   {k:'other', label:'Something else',                short:'Other',                        ic:'dots',  notes:['Other']}
 ];
@@ -406,6 +421,9 @@ var P = {
   dots:'M5 12h.01M12 12h.01M19 12h.01',
   cam:'M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   bat:'M3 8h15a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM21 11v2M6 11v2M9 11v2',
+  finger:'M12 11v4M8 12a4 4 0 0 1 8 0v3M5 12a7 7 0 0 1 14 0v2M12 5a7 7 0 0 0-7 7v3M19 17c-.5 2-1.5 3-3 3',
+  gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+  cloud:'M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18.2 9.6 4.4 4.4 0 0 1 17.5 18H7z',
   wifi:'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01',
   warn:'M12 3l10 18H2zM12 10v5M12 18h.01',
   pause:'M8 5v14M16 5v14',
@@ -469,22 +487,23 @@ function health(id){
   var d = new Date(MR.now()); d.setUTCHours(14, 0, 0, 0);
   var until = MR.now() + (bat / DRAIN) * 60000;
   var R = rec.s === 'ok' ? {t:'ok', v:'Recording', s:'30 fps'} : rec.s === 'bad' ? {t:'bad', v:'Not recording', s:'frozen'} : {t:'bad', v:'Unknown', s:'no signal'};
-  var C = hb.s === 'bad' ? {t:'bad', v:'Offline', s:'no signal'} : up.s === 'bad' ? {t:'warn', v:'Not syncing', s:'upload stalled'} : {t:'ok', v:'Synced', s:'up to date'};
+  var C = hb.s === 'bad' ? {t:'bad', v:'Offline', s:'no network'} : {t:'ok', v:'Online', s:'connected'};
+  var D = hb.s === 'bad' ? {t:'warn', v:'Waiting', s:'no connection'} : up.s === 'bad' ? {t:'warn', v:'Not syncing', s:'cloud not confirming'} : {t:'ok', v:'Synced', s:'cloud confirmed'};
   var Sv = rec.s === 'ok' ? {t:'ok', v:'Saving', s:(40 + hsh(id) % 50) + '% free'} : {t:'bad', v:'Not saving', s:'no frames written'};
   if (hwState(id) === 'off') { R = {t:'bad', v:'Switch OFF', s:'camera switch is off'}; Sv = {t:'bad', v:'Off', s:'switch is off'}; }
   else if (recState(id)) { R = {t:'warn', v:'Paused', s:'by you'}; Sv = {t:'warn', v:'Paused', s:'not writing'}; }
   var B = {t: bat < 15 ? 'bad' : until < d.getTime() ? 'warn' : 'ok', v: bat + '%', s: until < d.getTime() ? 'lasts to ' + MR.fmtTime(until) : 'lasts the shift', bat: bat, until: until};
-  return {rec:R, conn:C, bat:B, save:Sv};
+  return {rec:R, conn:C, sync:D, bat:B, save:Sv};
 }
 function overall(id){
-  var h = health(id), tiles = [h.rec, h.conn, h.bat];
+  var h = health(id), tiles = [h.rec, h.conn, h.sync, h.bat];
   var unanswered = myCards().filter(function(c){ return c.kind === 'ask' && !c.answered; }).length;
   var rp = recState(id);
   if (hwState(id) === 'off') return {k:'action', title:'Camera switch is OFF', sub:'Flip the physical switch on the camera to record.'};
   if (rp && (MR.now() - rp.since) >= rp.remind * 60000) return {k:'action', title:'Still paused', sub:'Recording has been paused for ' + Math.round((MR.now() - rp.since) / 60000) + ' min. Resume when you can.'};
   if (tiles.some(function(t){ return t.t === 'bad'; }) || unanswered) return {k:'action', title:'Action needed', sub: unanswered ? 'Control center is waiting for your answer.' : h.rec.t === 'bad' ? 'Your camera is not recording. Request a swap.' : h.conn.t === 'bad' ? 'Your device is offline.' : 'Battery is very low. Request a swap or battery pack.'};
-  if (tiles.some(function(t){ return t.t === 'warn'; }) || openEvents().length) return {k:'watch', title:'Watch', sub: rp ? 'Recording is paused: ' + rp.reason + '.' : openEvents().length ? 'Control center is checking your device.' : h.conn.t === 'warn' ? 'Your device is not syncing.' : 'Battery may not last the shift.'};
-  return {k:'normal', title:'All good', sub:'Recording, synced, battery OK.'};
+  if (tiles.some(function(t){ return t.t === 'warn'; }) || openEvents().length) return {k:'watch', title:'Watch', sub: rp ? 'Recording is paused: ' + rp.reason + '.' : openEvents().length ? 'Control center is checking your device.' : h.sync.t === 'warn' ? 'Your device is not syncing to the cloud.' : 'Battery may not last the shift.'};
+  return {k:'normal', title:'All good', sub:'Recording, connected, synced, battery OK.'};
 }
 function stageOf(e){
   var d = e.decision, f = e.followup;
@@ -520,8 +539,8 @@ function vLogin(){
     '<div class="field"><label>Account</label><input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="first.last"></div>' +
     '<div class="field"><label>Password</label><input id="lp" type="password" autocomplete="current-password" placeholder="Password"></div>' +
     '<div class="err" id="lerr"></div>' +
-    '<div class="btns"><button class="btn primary" data-act="login">Sign in</button><button class="btn" data-act="face">' + ic('face') + 'Sign in with Face ID</button></div>' +
-    '<p class="hint">Face unlock needs a first password sign-in, then turn it on in More. The password always works as a backup.</p>' +
+    '<div class="btns"><button class="btn primary" data-act="login">Sign in</button><button class="btn" data-act="face">' + ic(bioOf() ? bioOf().ic : 'face') + 'Sign in with ' + (bioOf() ? bioOf().label : 'biometrics') + '</button></div>' +
+    '<p class="hint">Biometric sign-in (face or fingerprint) is required. Set it up after your first password sign-in, in More → Settings. The password always works as a backup.</p>' +
     '<div class="demo">Demo accounts (tap to fill). Shared test password for the prototype.<div class="chips">' +
     DEMO_USERS.map(function(u){ return '<button class="chip" data-act="fill" data-u="' + u[0] + '">' + u[1] + ' · ' + u[2] + '</button>'; }).join('') + '</div></div></div>';
 }
@@ -667,12 +686,44 @@ function ticker(){
 function areaMap(){
   var u = me(), areas = [], seen = {};
   Object.keys(MR.DIRECTORY).forEach(function(d){ var o = MR.DIRECTORY[d]; if (o.group === u.group && !SPARES[d] && o.area && o.area !== '—' && !seen[o.area]) { seen[o.area] = 1; areas.push(o.area); } });
-  return '<div class="card"><div class="mh"><b>My area</b><span class="pill blue">' + esc(u.area) + '</span></div><div class="zones">' + areas.map(function(a){
+  return '<div class="card"><div class="mh"><b>Where I am</b><span class="pill blue">' + esc(u.area) + '</span></div><div class="zones">' + areas.map(function(a){
     var dots = Object.keys(MR.DIRECTORY).filter(function(d){ return !SPARES[d] && MR.DIRECTORY[d].area === a && MR.DIRECTORY[d].group === u.group; }).map(function(d){
       var isMe = MR.DIRECTORY[d].officer === u.name, ev = MR.latestEvent(d), bad = ev && (ev.status === 'pending' || ev.status === 'unresolved');
       return '<i class="od' + (isMe ? ' me' : '') + (bad ? ' bad' : '') + '"></i>'; }).join('');
     return '<div class="zone' + (a === u.area ? ' mine' : '') + '"><span>' + esc(a) + '</span><div>' + dots + '</div></div>'; }).join('') + '</div>' +
-    '<div class="legend">Ringed dot is you. Red = a teammate’s device needs attention. Simplified from the command center map view.</div></div>';
+    '<div class="legend">Today’s area map. Ringed dot is you. Red = a teammate’s device needs attention.</div></div>';
+}
+
+/* ---- On duty: compact status, one action group ---- */
+var SHORTV = {'Not recording':'Stopped','Unknown':'No signal','Switch OFF':'Switch off','Not syncing':'Behind'};
+function miniCell(label, ico, x){ return '<div class="mc ' + (x.t === 'ok' ? '' : x.t) + '">' + ic(ico) + '<div class="k">' + label + '</div><div class="v">' + esc(SHORTV[x.v] || x.v) + '</div></div>'; }
+function devCard(id){
+  var h = health(id);
+  return '<div class="devcard"><button class="devhead" data-act="device" data-id="' + id + '"><span class="mono">' + id + '</span><small>My device</small><span class="go">Details ›</span></button>' +
+    '<div class="mini4">' + miniCell('Recording', 'cam', h.rec) + miniCell('Connection', 'wifi', h.conn) + miniCell('Data sync', 'cloud', h.sync) + miniCell('Battery', 'bat', h.bat) + '</div></div>';
+}
+function primaryAction(id){
+  var h = health(id);
+  if (hwState(id) !== 'off' && (h.rec.t === 'bad' || h.conn.t === 'bad')) return {k:'swap', cls:'danger', ic:'swap', label:'Request a swap', act:'to', v:'actions'};
+  if (h.bat.t === 'bad') return {k:'swap', cls:'danger', ic:'bat', label:'Request battery pack or swap', act:'to', v:'actions'};
+  return {k:'check', cls:'primary', ic:'chip', label:'Check my device now', act:'to', v:'check'};
+}
+function homeActions(id){
+  var pa = id ? primaryAction(id) : null, out = '<div class="hact">';
+  if (pa) out += '<button class="btn ' + pa.cls + '" data-act="' + pa.act + '" data-v="' + pa.v + '">' + ic(pa.ic) + pa.label + '</button>';
+  var t = [(pa && pa.k === 'check') || !pa ? ['to', 'actions', 'swap', 'Swap / battery', ''] : ['to', 'check', 'chip', 'Check device', ''], ['report', '', 'warn', 'Report issue', 'warn'], ['tab', 'inbox', 'inbox', 'Control center', '']];
+  out += '<div class="h3">' + t.map(function(x){ return '<button class="a3 ' + x[4] + '" data-act="' + x[0] + '" data-v="' + x[1] + '">' + ic(x[2]) + x[3] + '</button>'; }).join('') + '</div></div>';
+  return out;
+}
+function recCtl(id){
+  var rp = recState(id), hw = hwState(id), h = health(id);
+  if (rp) return '<div class="btns"><button class="btn sm primary" data-act="resume" ' + (hw === 'off' ? 'disabled' : '') + '>Resume recording</button></div>';
+  if (hw !== 'off' && h.rec.t === 'ok') return '<div class="btns"><button class="btn sm" style="color:var(--amber);border-color:var(--amber-border)" data-act="recpause">Pause recording</button></div>';
+  return '';
+}
+function clipsFor(id){
+  var h = health(id), t = MR.now(), M = 60000;
+  return [[10, 14], [52, 31], [118, 47]].map(function(x, i){ var end = t - x[0] * M; return {start: end - x[1] * M, end: end, dur: x[1], up: !(i === 0 && h.sync.t !== 'ok')}; });
 }
 
 function vHome(){
@@ -683,36 +734,33 @@ function vHome(){
   out += '<div style="height:12px"></div>' + ticker();
   var pend = myCards().filter(function(c){ return c.kind === 'ask' && !c.answered; });
   if (!id) {
-    out += '<div class="banner none" style="margin-top:0"><div class="dot">' + ic('scan') + '</div><div><b>Scan your device</b><small>Scan the QR on your body camera to check it out and start your pre-check.</small></div></div>' +
-      '<div class="btns"><button class="btn primary" data-act="scan">' + ic('scan') + 'Scan device QR</button></div>';
+    out += '<div class="banner none" style="margin-top:0"><div class="dot">' + ic('scan') + '</div><div><b>Find your device</b><small>Scan the QR on your body camera to check it out and start your pre-check.</small></div></div>' +
+      '<div class="btns"><button class="btn primary" data-act="scan">' + ic('scan') + 'Find my device</button></div>';
   } else {
     var o = overall(id), h = health(id);
     out += '<div class="banner ' + o.k + '" style="margin-top:0"><div class="dot">' + ic(o.k === 'normal' ? 'check' : 'warn') + '</div><div><b>' + o.title + '</b><small>' + esc(o.sub) + '</small></div></div>';
-    out += '<div class="ind">' + [['Recording','cam',h.rec],['Data sync','wifi',h.conn],['Battery','bat',h.bat]].map(function(x){
-      return '<div class="tile ' + (x[2].t === 'ok' ? '' : x[2].t) + '">' + ic(x[1]) + '<div class="k">' + x[0] + '</div><div class="v">' + esc(x[2].v) + '</div><div class="s">' + esc(x[2].s) + '</div></div>'; }).join('') + '</div>';
-    out += recCard(id);
-    out += '<div class="btns" style="margin-bottom:10px"><button class="btn sm" data-act="to" data-v="check">' + ic('chip') + 'Check my device now</button></div>';
-    out += '<button class="row" data-act="device" data-id="' + id + '" style="margin-bottom:12px"><span class="ico">' + ic('cam') + '</span><span class="b"><b class="mono">' + id + '</b><small>My device · tap for details</small></span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>';
+        out += devCard(id);
   }
   if (pend.length) out += '<button class="row" data-act="tab" data-v="inbox" style="border-color:var(--alert);background:var(--alert-tint)"><span class="ico" style="background:#fff;color:var(--alert-dark)">' + ic('inbox') + '</span><span class="b"><b>Control center is asking you</b><small>' + esc(pend[0].title) + '</small></span><span class="pill red">Answer</span></button>';
-  out += areaMap();
-  out += '<div class="btns"><button class="btn danger" data-act="report">' + ic('warn') + 'Report an issue</button>' +
-    '<div class="btns h" style="margin:0"><button class="btn" data-act="tab" data-v="inbox">' + ic('inbox') + 'Control center</button><button class="btn" data-act="to" data-v="actions">' + ic('swap') + 'Swap / battery</button></div></div>';
+  out += homeActions(id);
+  if (id) out += recCtl(id);
   var ev = openEvents(); if (ev.length) { var s = stageOf(ev[0]); out += '<h2>Latest report</h2><button class="row" data-act="track" data-id="' + ev[0].id + '"><span class="b"><b>' + esc(s.title) + '</b><small>' + esc(ev[0].kind) + ' · ' + ev[0].id + '</small></span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>'; }
+  out += areaMap();
   return out;
 }
 
 function vCheck(){
-  var id = lockedId(); if (!id) return topbar('Check my device', '', {back:true}) + '<div class="btns" style="margin-top:20px"><button class="btn primary" data-act="scan">Scan device QR</button></div>';
+  var id = lockedId(); if (!id) return topbar('Check my device', '', {back:true}) + '<div class="btns" style="margin-top:20px"><button class="btn primary" data-act="scan">Find my device</button></div>';
   var h = health(id), st = V.p.step == null ? 0 : V.p.step, snap = MR.deviceSnapshot(id);
   var items = [
     ['Local link to camera', 'ok', 'Bluetooth · strong signal'],
     ['Recording', h.rec.t, h.rec.v + (h.rec.t === 'ok' ? ' · 30 fps' : '')],
     ['Local save', h.save.t, h.save.v + ' · ' + h.save.s],
     ['Battery', h.bat.t, h.bat.v + ' · ' + h.bat.s],
-    ['Data sync to cloud', h.conn.t, h.conn.v + ' · last upload ' + snap.lastUpload]
+    ['Connection', h.conn.t, h.conn.v + ' · ' + h.conn.s],
+    ['Data sync to cloud', h.sync.t, h.sync.v + ' · last upload ' + snap.lastUpload]
   ];
-  var done = st >= 5, bad = items.some(function(i){ return i[1] === 'bad'; }), warn = items.some(function(i){ return i[1] === 'warn'; }), paused = !!recState(id);
+  var done = st >= 6, bad = items.some(function(i){ return i[1] === 'bad'; }), warn = items.some(function(i){ return i[1] === 'warn'; }), paused = !!recState(id);
   var safe = h.save.t === 'ok' && h.rec.t === 'ok';
   var out = topbar('Check my device', id + ' · via local link', {back:true});
   out += '<p class="hint" style="margin-top:12px">Checked directly with your camera over the local link, so it still works when the cloud connection is down.</p>';
@@ -732,10 +780,10 @@ function scanWidget(purpose){
   if (purpose === 'lock') {
     var mine = u.device, mate = Object.keys(MR.DIRECTORY).filter(function(d){ return d !== mine && groupOf(d) === u.group && !SPARES[d]; })[0];
     var other = Object.keys(MR.DIRECTORY).filter(function(d){ return groupOf(d) !== u.group && !SPARES[d]; })[0];
-    samples = [[mine, 'My assigned device'], [mate, 'A teammate’s device'], [other, 'A device from another group'], ['QR-0000', 'An unknown code']];
+    samples = [[mine, 'My assigned device'], [mate, 'A device already registered'], [other, 'A device from another group'], ['QR-0000', 'An unknown code']];
   } else if (purpose === 'old') {
     var mate2 = Object.keys(MR.DIRECTORY).filter(function(d){ return d !== (FS.swap && FS.swap.old) && groupOf(d) === u.group && !SPARES[d]; })[0];
-    samples = [[FS.swap.old, 'My current device (to hand back)'], [mate2, 'A teammate’s device']];
+    samples = [[FS.swap.old, 'My current device (to hand back)'], [mate2, 'A device already registered']];
   } else {
     samples = [['BWC-B21', 'Spare device #1'], ['BWC-B22', 'Spare device #2'], [FS.swap.old, 'The old device again']];
   }
@@ -745,17 +793,21 @@ function scanWidget(purpose){
       return '<button class="qr" data-act="scanres" data-p="' + purpose + '" data-id="' + s[0] + '">' + ic('scan') + '<span><b class="mono">' + s[0] + '</b><small>' + s[1] + '</small></span></button>'; }).join('') +
     '<div class="manual"><input id="mid" placeholder="Or type device ID" autocapitalize="characters"><button data-act="scanres" data-p="' + purpose + '" data-id="__input">Look up</button></div>';
 }
-function vScan(){ return topbar('Scan device QR', 'Locks onto one specific device', {back:true}) + scanWidget('lock'); }
+function vScan(){ return topbar('Find a device', 'Scan the QR on the camera', {back:true}) + scanWidget('lock'); }
 
 function vDevice(){
   var id = V.p.id, mt = meta(id), holder = holderOf(id), mine = holder === meName(), co = FS.out[id] === meName(), isLock = lockedId() === id;
   var h = health(id), recent = MR.events().filter(function(e){ return e.device === id; }).slice(0, 3);
   var out = topbar('Device card', isLock ? 'Locked on this device' : 'Scanned', {back:true, right: isLock ? '<span class="pill green">Locked</span>' : ''});
   out += '<div class="card" style="margin-top:14px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="ico" style="width:46px;height:46px;border-radius:12px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center">' + ic('cam') + '</span><div><b class="mono" style="font-size:20px">' + id + '</b><div style="font-size:12.5px;color:var(--muted)">' + mt.model + ' · ' + (mt.group || '—') + '</div></div></div>' +
-    '<dl class="kv"><dt>MAC address</dt><dd class="mono">' + mt.mac + '</dd><dt>Serial</dt><dd class="mono">' + mt.serial + '</dd><dt>Firmware</dt><dd class="mono">' + mt.firmware + '</dd><dt>Mission / group</dt><dd>' + esc(MISSION_BY_GROUP[mt.group] || '—') + ' · ' + esc(mt.group || '—') + '</dd><dt>' + (co ? 'Checked out to' : 'Assigned to') + '</dt><dd>' + esc(holder || 'Nobody (in stock)') + '</dd></dl></div>';
-  out += '<div class="ind">' + [['Recording','cam',h.rec],['Data sync','wifi',h.conn],['Battery','bat',h.bat]].map(function(x){
-    return '<div class="tile ' + (x[2].t === 'ok' ? '' : x[2].t) + '">' + ic(x[1]) + '<div class="k">' + x[0] + '</div><div class="v">' + esc(x[2].v) + '</div></div>'; }).join('') + '</div>';
-  out += '<h2>Recent issues</h2>' + (recent.length ? recent.map(function(e){ return '<div class="card" style="margin-bottom:8px;padding:10px 14px"><b style="font-size:14px">' + esc(e.kind) + '</b><div style="font-size:12px;color:var(--muted)">' + e.id + ' · ' + esc(e.status.replace('_', ' ')) + '</div></div>'; }).join('') : '<p class="hint">No recent issues on this device.</p>');
+    '<dl class="kv"><dt>MAC address</dt><dd class="mono">' + mt.mac + '</dd><dt>Serial</dt><dd class="mono">' + mt.serial + '</dd><dt>Firmware</dt><dd class="mono">' + mt.firmware + '</dd><dt>Model</dt><dd>' + esc(mt.model) + '</dd><dt>Camera switch</dt><dd>' + (hwState(id) === 'off' ? 'OFF' : 'ON') + ' · always wins over the app</dd><dt>Mission / group</dt><dd>' + esc(MISSION_BY_GROUP[mt.group] || '—') + ' · ' + esc(mt.group || '—') + '</dd><dt>' + (co ? 'Checked out to' : 'Assigned to') + '</dt><dd>' + esc(holder || 'Nobody (in stock)') + '</dd></dl></div>';
+  /* device detail shows details, recordings and history, not the status tiles again */
+  var evs = MR.events().filter(function(e){ return e.device === id; }).sort(function(a, b){ return b.detectedAt - a.detectedAt; }).slice(0, 6);
+  out += '<h2>Recent recordings</h2><p class="hint" style="margin:-4px 16px 8px">Recorded clips from this device, not live view. Sample data in this prototype.</p>' + clipsFor(id).map(function(c){
+    return '<button class="row" data-act="clip"><span class="ico">' + ic('cam') + '</span><span class="b"><b>' + MR.fmtTime(c.start) + '–' + MR.fmtTime(c.end) + ' UTC</b><small>' + c.dur + ' min · ' + (c.up ? 'Uploaded' : 'Saved on the camera, waiting to upload') + '</small></span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>'; }).join('');
+  out += '<h2>Issue history</h2>' + (evs.length ? evs.map(function(e){
+    return '<button class="row" data-act="track" data-id="' + e.id + '"><span class="b"><b>' + esc(e.kind) + '</b><small>' + e.id + ' · ' + esc(MR.STATUS_LABEL[e.status] || e.status.replace('_', ' ')) + ' · ' + MR.fmtTime(e.detectedAt) + ' UTC</small></span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>'; }).join('') : '<p class="hint">No issues on this device.</p>') +
+    '<button class="row" data-act="to" data-v="activity"><span class="ico">' + ic('doc') + '</span><span class="b"><b>Open activity log</b><small>Everything done on this device, with who and when</small></span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>';
   out += '<div class="btns" style="margin-top:12px">';
   if (!co) out += '<button class="btn primary" data-act="checkout" data-id="' + id + '">Check out to me</button>';
   else { if (!isLock) out += '<button class="btn primary" data-act="lockit" data-id="' + id + '">Use this device</button>';
@@ -765,7 +817,7 @@ function vDevice(){
 
 function vPre(){
   var id = V.p.id, h = health(id), step = V.p.step == null ? 0 : V.p.step;
-  var items = [['Battery', h.bat.t, h.bat.v + (h.bat.t === 'ok' ? ' · lasts the shift' : ' · ' + h.bat.s)], ['Recording test', h.rec.t, h.rec.v], ['Upload test', h.conn.t, h.conn.v]];
+  var items = [['Battery', h.bat.t, h.bat.v + (h.bat.t === 'ok' ? ' · lasts the shift' : ' · ' + h.bat.s)], ['Recording test', h.rec.t, h.rec.v], ['Upload test', h.sync.t, h.sync.v]];
   var done = step >= 3, fail = items.some(function(i){ return i[1] === 'bad'; }), warn = items.some(function(i){ return i[1] === 'warn'; });
   var out = topbar('Pre-check', id, {back:false});
   out += '<div class="card" style="margin-top:14px">' + items.map(function(it, i){
@@ -778,7 +830,7 @@ function vPre(){
 
 function vReport(){
   var R = FS.rep || (FS.rep = {step:1, type:null, notes:[], urgent:false, text:''}), id = V.p.id || lockedId();
-  if (!id) return topbar('Report an issue', '', {back:true}) + '<div class="banner none"><div class="dot">' + ic('scan') + '</div><div><b>Scan your device first</b><small>Reports attach to the device you have scanned.</small></div></div><div class="btns"><button class="btn primary" data-act="scan">Scan device QR</button></div>';
+  if (!id) return topbar('Report an issue', '', {back:true}) + '<div class="banner none"><div class="dot">' + ic('scan') + '</div><div><b>Scan your device first</b><small>Reports attach to the device you have scanned.</small></div></div><div class="btns"><button class="btn primary" data-act="scan">Find my device</button></div>';
   var ty = TYPES.filter(function(t){ return t.k === R.type; })[0];
   var out = topbar('Report an issue', id + ' · locked', {back:true});
   if (R.step === 1) {
@@ -884,7 +936,7 @@ function vActions(){
 }
 
 function vBattery(){
-  var id = lockedId(); if (!id) return topbar('Battery check', '', {back:true}) + '<div class="btns" style="margin-top:20px"><button class="btn primary" data-act="scan">Scan device QR</button></div>';
+  var id = lockedId(); if (!id) return topbar('Battery check', '', {back:true}) + '<div class="btns" style="margin-top:20px"><button class="btn primary" data-act="scan">Find my device</button></div>';
   var h = health(id), b = h.bat;
   return topbar('Battery check', id, {back:true}) +
     '<div class="banner ' + (b.t === 'ok' ? 'normal' : b.t === 'warn' ? 'watch' : 'action') + '"><div class="dot">' + ic('bat') + '</div><div><b>' + b.bat + '%</b><small>' + (b.t === 'ok' ? 'Should last until the end of your shift (' + SHIFT.end + ' UTC).' : 'Expected to last until about ' + MR.fmtTime(b.until) + ' UTC. Your shift ends at ' + SHIFT.end + ' UTC.') + '</small></div></div>' +
@@ -892,7 +944,7 @@ function vBattery(){
 }
 
 function vResync(){
-  var id = lockedId(); if (!id) return topbar('Resync', '', {back:true}) + '<div class="btns" style="margin-top:20px"><button class="btn primary" data-act="scan">Scan device QR</button></div>';
+  var id = lockedId(); if (!id) return topbar('Resync', '', {back:true}) + '<div class="btns" style="margin-top:20px"><button class="btn primary" data-act="scan">Find my device</button></div>';
   var r = FS.resync[id] || {state:'idle', tries:0};
   var out = topbar('Resync', id, {back:true}) + '<div class="card" style="margin-top:14px">';
   if (r.state === 'idle') out += '<b>Restart upload from this device</b><p class="hint" style="margin:6px 0 0">Takes about 6 seconds. Keep the device powered on.</p>';
@@ -924,7 +976,7 @@ function vSwap(){
   if (S.step === 'scanOld') out += '<h2>Scan the OLD device</h2>' + scanWidget('old');
   if (S.step === 'scanNew') out += '<h2>Scan the NEW device</h2>' + scanWidget('new');
   if (S.step === 'check') {
-    var h = health(S.new), items = [['Battery', h.bat.t, h.bat.v], ['Recording test', h.rec.t, h.rec.v], ['Upload test', h.conn.t, h.conn.v]], st = S.pre || 0;
+    var h = health(S.new), items = [['Battery', h.bat.t, h.bat.v], ['Recording test', h.rec.t, h.rec.v], ['Upload test', h.sync.t, h.sync.v]], st = S.pre || 0;
     out += '<div class="card">' + items.map(function(it, i){ var cls = i < st ? (it[1] === 'bad' ? 'bad' : 'ok') : i === st ? 'run' : '';
       return '<div class="step ' + cls + '"><span class="m">' + (i < st ? ic(it[1] === 'bad' ? 'x' : 'check') : i === st ? '<span class="spin"></span>' : '') + '</span><div><b>' + it[0] + '</b><div style="font-size:12.5px;color:var(--muted)">' + (i < st ? esc(it[2]) : 'Checking…') + '</div></div></div>'; }).join('') + '</div>';
   }
@@ -932,15 +984,31 @@ function vSwap(){
   return out;
 }
 
+var BIO = {face:{label:'Face ID', ic:'face', verb:'Look at your phone…', sub:'Recognise your face to sign in'}, finger:{label:'Fingerprint', ic:'finger', verb:'Touch the sensor…', sub:'Touch the fingerprint sensor to sign in'}};
+function bioOf(){ return FS.bio && USERS[FS.bio] && BIO[FS.bioM[FS.bio]] ? BIO[FS.bioM[FS.bio]] : null; }
 function vMore(){
   var u = me(), lg = FS.logins[FS.user] || {};
   return topbar('More', u.name, {}) + '<div style="height:14px"></div>' +
     '<button class="row" data-act="to" data-v="missions"><span class="ico">' + ic('list') + '</span><span class="b"><b>My missions</b><small>All missions assigned to you</small></span></button>' +
-    '<button class="row" data-act="to" data-v="actions"><span class="ico">' + ic('swap') + '</span><span class="b"><b>Device actions</b><small>Swap, battery, resync</small></span></button>' +
+    '<button class="row" data-act="to" data-v="scan"><span class="ico">' + ic('scan') + '</span><span class="b"><b>Find a device</b><small>Scan the QR on a camera that was not assigned to you</small></span></button>' +
     '<button class="row" data-act="to" data-v="activity"><span class="ico">' + ic('doc') + '</span><span class="b"><b>My activity</b><small>Check-outs, reports, swaps</small></span></button>' +
-    '<button class="row" data-act="bio"><span class="ico">' + ic('face') + '</span><span class="b"><b>Face unlock</b><small>Sign in with your phone’s Face ID. Password stays as backup.</small></span><span class="pill ' + (FS.bio === FS.user ? 'green' : '') + '">' + (FS.bio === FS.user ? 'On' : 'Off') + '</span></button>' +
+    '<button class="row" data-act="to" data-v="settings"><span class="ico">' + ic('gear') + '</span><span class="b"><b>Settings</b><small>Biometric sign-in, password</small></span>' + (FS.bio === FS.user && bioOf() ? '' : '<span class="pill red">Set up</span>') + ic('chev').replace('<svg', '<svg class="chev"') + '</button>' +
     '<div class="card"><dl class="kv"><dt>Signed in as</dt><dd>' + esc(u.name) + '</dd><dt>Last login</dt><dd>' + (lg.prev ? MR.fmtStamp(lg.prev) : 'First sign-in on this phone') + '</dd><dt>This session</dt><dd>' + (lg.cur ? MR.fmtStamp(lg.cur) : '—') + '</dd><dt>Role</dt><dd>Field officer · ' + esc(u.group) + '</dd><dt>Device</dt><dd class="mono">' + (lockedId() || 'none') + '</dd></dl></div>' +
     '<div class="btns"><button class="btn" data-act="logout">Sign out</button></div>';
+}
+function vSettings(){
+  var cur = FS.bio === FS.user ? FS.bioM[FS.user] : null;
+  return topbar('Settings', 'Sign-in and security', {back:true}) + '<div style="height:14px"></div>' +
+    '<h2>Biometric sign-in</h2><p class="hint" style="margin:-4px 16px 10px">Required. Choose one method. You can switch at any time but cannot turn it off. The password stays as backup. Other methods, such as iris, can be added when the phone supports them.</p>' +
+    ['face', 'finger'].map(function(k){ return '<button class="row" data-act="biom" data-m="' + k + '"><span class="ico">' + ic(BIO[k].ic) + '</span><span class="b"><b>' + BIO[k].label + '</b><small>' + BIO[k].sub + '</small></span>' + (cur === k ? '<span class="pill green">In use</span>' : '') + '</button>'; }).join('') +
+    (cur ? '' : '<div class="err show" style="margin-top:0">Not set up yet. Choose a method to finish setting up your account.</div>') +
+    '<h2>Password</h2>' +
+    '<div class="field"><label>Current password</label><input id="pw0" type="password" autocomplete="current-password"></div>' +
+    '<div class="field"><label>New password</label><input id="pw1" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>' +
+    '<div class="field"><label>Confirm new password</label><input id="pw2" type="password" autocomplete="new-password"></div>' +
+    '<div class="err" id="pwerr"></div>' +
+    '<div class="btns"><button class="btn primary" data-act="pwsave">Change password</button></div>' +
+    '<p class="hint">The change is written to the audit log. The password itself is not.</p>';
 }
 function vActivity(){
   var n = meName(), rows = MR.audit().filter(function(a){ return (a.actor || '').indexOf(n) === 0; }).slice(0, 30);
@@ -948,16 +1016,16 @@ function vActivity(){
     (rows.length ? rows.map(function(a){ return '<div class="card" style="padding:10px 14px;margin-bottom:8px"><b style="font-size:14px">' + esc(a.action) + '</b><div style="font-size:12px;color:var(--muted)">' + T(a.ts) + (a.just ? ' · ' + esc(a.just) : '') + '</div></div>'; }).join('') : '<p class="hint" style="text-align:center">Nothing yet.</p>');
 }
 
-var VIEWS = {login:vLogin, missions:function(){ return vMissions(false); }, home:vHome, check:vCheck, past:vPast, mrec:vMrec, addrec:vAddrec, amend:vAmend, amtrack:vAmtrack, pause:vPause, thread:vThread, channel:vChannel, scan:vScan, device:vDevice, pre:vPre, report:vReport, sent:vSent, reports:vReports, track:vTrack, inbox:vInbox, actions:vActions, battery:vBattery, resync:vResync, swap:vSwap, more:vMore, activity:vActivity};
-var TABVIEW = {home:'home', check:'home', past:'home', mrec:'home', addrec:'home', amend:'home', amtrack:'home', pause:'home', inbox:'inbox', thread:'inbox', channel:'inbox', reports:'reports', track:'reports', more:'more'};
+var VIEWS = {login:vLogin, missions:function(){ return vMissions(false); }, home:vHome, check:vCheck, past:vPast, mrec:vMrec, addrec:vAddrec, amend:vAmend, amtrack:vAmtrack, pause:vPause, thread:vThread, channel:vChannel, scan:vScan, device:vDevice, pre:vPre, report:vReport, sent:vSent, reports:vReports, track:vTrack, inbox:vInbox, actions:vActions, battery:vBattery, resync:vResync, swap:vSwap, more:vMore, settings:vSettings, activity:vActivity};
+var TABVIEW = {home:'home', check:'home', past:'home', mrec:'home', addrec:'home', amend:'home', amtrack:'home', pause:'home', inbox:'inbox', thread:'inbox', channel:'inbox', reports:'reports', track:'reports', more:'more', settings:'more', scan:'more', activity:'more', actions:'home'};
 
 function tabbar(){
   var openAsk = myCards().filter(function(c){ return c.kind === 'ask' && !c.answered; }).length;
-  var cur = TABVIEW[V.name] || (V.name === 'scan' ? 'scan' : '');
+  var cur = TABVIEW[V.name] || '';
   function t(k, ic_, l, b, dot){ return '<button class="tab ' + (cur === k ? 'on' : '') + '" data-act="tab" data-v="' + k + '">' + ic(ic_) + '<span class="l">' + l + '</span>' + (b ? '<span class="bdg">' + b + '</span>' : '') + (dot ? '<i class="dotg"></i>' : '') + '</button>'; }
   var badge = openAsk + unackedUrgent().length + myCards().filter(function(c){ return !c.seenAt && c.kind === 'info'; }).length;
   return t('home', FS.noMission ? 'list' : 'home', FS.noMission ? 'Missions' : 'On duty', 0, !FS.noMission) + t('inbox', 'inbox', 'Control', badge) +
-    '<button class="tab fab" data-act="scan"><span class="c">' + ic('scan') + '</span><span class="l">Scan</span></button>' + t('reports', 'doc', 'Reports') + t('more', 'dots', 'More');
+    t('reports', 'doc', 'Reports') + t('more', 'dots', 'More');
 }
 
 function render(){
@@ -971,7 +1039,7 @@ function render(){
   $('offlineBtn').textContent = FS.offline ? 'Go back online' : 'Go offline';
   $('nomBtn').classList.toggle('on', FS.noMission);
   $('hwBtn').classList.toggle('on', !!(lockedId() && hwState(lockedId()) === 'off'));
-  if (V.name === 'check' && lockedId() && (V.p.step == null || V.p.step < 5)) { var c0 = V.p.step == null ? 0 : V.p.step; V.p.step = c0; clearTimeout(render._ct); render._ct = setTimeout(function(){ if (V.name === 'check') { V.p.step = c0 + 1; if (V.p.step >= 5) logCheck(); render(); } }, 800); }
+  if (V.name === 'check' && lockedId() && (V.p.step == null || V.p.step < 6)) { var c0 = V.p.step == null ? 0 : V.p.step; V.p.step = c0; clearTimeout(render._ct); render._ct = setTimeout(function(){ if (V.name === 'check') { V.p.step = c0 + 1; if (V.p.step >= 5) logCheck(); render(); } }, 800); }
   $('offlineBtn').classList.toggle('on', FS.offline);
   paintUrgent();
   if (V.name === 'pre' && (V.p.step == null || V.p.step < 3)) { var s0 = V.p.step == null ? 0 : V.p.step; clearTimeout(render._pt); render._pt = setTimeout(function(){ if (V.name === 'pre') { V.p.step = s0 + 1; render(); } }, 900); V.p.step = s0; }
@@ -1017,8 +1085,8 @@ function sigOf(){
 }
 
 function logCheck(){
-  var id = lockedId(), h = health(id), bad = h.rec.t === 'bad' || h.save.t === 'bad' || h.bat.t === 'bad', warn = h.conn.t !== 'ok' || h.bat.t === 'warn';
-  log('Manual device check — ' + id + ': ' + (bad ? 'needs attention' : warn ? 'recording safe, sync behind' : 'all good'), bad ? 'failed' : 'success', 'Local link · recording ' + h.rec.v + ' · local save ' + h.save.v + ' · battery ' + h.bat.v + ' · sync ' + h.conn.v);
+  var id = lockedId(), h = health(id), bad = h.rec.t === 'bad' || h.save.t === 'bad' || h.bat.t === 'bad', warn = h.conn.t !== 'ok' || h.sync.t !== 'ok' || h.bat.t === 'warn';
+  log('Manual device check — ' + id + ': ' + (bad ? 'needs attention' : warn ? 'recording safe, sync behind' : 'all good'), bad ? 'failed' : 'success', 'Local link · recording ' + h.rec.v + ' · local save ' + h.save.v + ' · battery ' + h.bat.v + ' · connection ' + h.conn.v + ' · data sync ' + h.sync.v);
 }
 function seedChat(u){
   if (FS.chatSeeded[u]) return; FS.chatSeeded[u] = 1;
@@ -1027,10 +1095,16 @@ function seedChat(u){
 function doLogin(u, how){
   var lg = FS.logins[u] || {};
   FS.logins[u] = {prev: lg.cur || (MR.now() - 15 * 3600000 - 22 * 60000), cur: MR.now()};
-  FS.user = u; seedChat(u); save();
+  FS.user = u; seedChat(u);
+  /* Not an onboarding flow: the device assigned to this officer is already theirs, so skip scan and pre-check. */
+  if (!lockedId()) {
+    var mine = Object.keys(MR.DIRECTORY).filter(function(d){ return MR.DIRECTORY[d].officer === meName() && !SPARES[d]; })[0];
+    if (mine && (!holderOf(mine) || holderOf(mine) === meName())) { FS.holders[mine] = meName(); FS.out[mine] = meName(); FS.lock[u] = mine; log('Device ' + mine + ' ready', 'success', 'Assigned to you at shift start'); }
+  }
+  save();
   log('Signed in (' + how + ')', 'success', FS.noMission ? 'No active mission' : 'Current mission opened');
   stack = []; V = {name:'home', p:{}}; render();
-  toast(FS.noMission ? 'No active mission. Showing your missions.' : 'Opened your current mission.' + (FS.bio === u ? '' : ' Tip: turn on Face unlock in More.'));
+  toast(FS.noMission ? 'No active mission. Showing your missions.' : 'Opened your current mission.' + (FS.bio === u && bioOf() ? '' : ' Set up biometric sign-in in More → Settings.'));
 }
 var callT = null, callWho = null, callStart = null;
 function paintCall(){
@@ -1047,8 +1121,9 @@ function endCall(){
 }
 function startFace(){
   var o = $('overlay'); o.className = 'overlay show';
-  o.innerHTML = '<div class="faceic">' + ic('face') + '</div><b style="font-size:18px;margin-top:16px">Face ID</b><small>Look at your phone…</small>';
-  setTimeout(function(){ o.innerHTML = '<div class="faceic" style="animation:none;border-color:var(--green);color:var(--green)">' + ic('check') + '</div><b style="font-size:18px;margin-top:16px">Recognised</b>'; setTimeout(function(){ o.className = 'overlay'; doLogin(FS.bio, 'Face ID'); }, 600); }, 1300);
+  var bm = bioOf() || BIO.face;
+  o.innerHTML = '<div class="faceic">' + ic(bm.ic) + '</div><b style="font-size:18px;margin-top:16px">' + bm.label + '</b><small>' + bm.verb + '</small>';
+  setTimeout(function(){ o.innerHTML = '<div class="faceic" style="animation:none;border-color:var(--green);color:var(--green)">' + ic('check') + '</div><b style="font-size:18px;margin-top:16px">Recognised</b>'; setTimeout(function(){ o.className = 'overlay'; doLogin(FS.bio, bm.label); }, 600); }, 1300);
 }
 
 function lockDevice(id){ FS.lock[FS.user] = id; save(); }
@@ -1096,17 +1171,22 @@ document.addEventListener('click', function(ev){
     case 'tab': stack = []; nav(g('v'), {}, true); break;
     case 'gohome': stack = []; V = {name:'home', p:{}}; FS.rep = null; render(); break;
     case 'msg': toast(g('m')); break;
-    case 'fill': $('lu').value = g('u'); $('lp').value = PASSWORD; break;
+    case 'fill': $('lu').value = g('u'); $('lp').value = FS.pw[g('u')] || PASSWORD; break;
     case 'login': {
       var u = $('lu').value.trim().toLowerCase(), p = $('lp').value;
-      if (USERS[u] && p === PASSWORD) doLogin(u, 'password');
+      if (USERS[u] && p === (FS.pw[u] || PASSWORD)) doLogin(u, 'password');
       else { var er = $('lerr'); er.textContent = 'This account is not an active field member, or the password is wrong. The attempt was logged.'; er.classList.add('show'); MR.log('System (Auth)', 'Failed field sign-in: ' + (u || 'blank'), 'failed', ''); }
       break; }
+    case 'pwsave': {
+      var a0 = $('pw0').value, a1 = $('pw1').value, a2 = $('pw2').value, pe = $('pwerr'), cur = FS.pw[FS.user] || PASSWORD;
+      var pm = a0 !== cur ? 'Current password is wrong.' : a1.length < 8 ? 'New password needs at least 8 characters.' : a1 === a0 ? 'New password must be different from the current one.' : a1 !== a2 ? 'The two new passwords do not match.' : '';
+      if (pm) { pe.textContent = pm; pe.classList.add('show'); break; }
+      FS.pw[FS.user] = a1; log('Changed password', 'success'); save(); render(); toast('Password changed.'); break; }
     case 'face': {
-      if (FS.bio && USERS[FS.bio]) startFace();
-      else { var er2 = $('lerr'); er2.textContent = 'Face unlock is not set up on this phone yet. Sign in with your password, then turn it on in More.'; er2.classList.add('show'); }
+      if (bioOf()) startFace();
+      else { var er2 = $('lerr'); er2.textContent = 'Biometric sign-in is not set up on this phone yet. Sign in with your password, then set it up in More → Settings.'; er2.classList.add('show'); }
       break; }
-    case 'bio': if (FS.bio === FS.user) { FS.bio = null; log('Face unlock turned off'); toast('Face unlock off.'); } else { FS.bio = FS.user; log('Face unlock turned on'); toast('Face unlock on. Use it next time you sign in.'); } save(); render(); break;
+    case 'biom': { var bk = g('m'); FS.bio = FS.user; FS.bioM[FS.user] = bk; log('Biometric sign-in set to ' + BIO[bk].label, 'success'); save(); render(); toast(BIO[bk].label + ' will be used to sign in next time.'); break; }
     case 'logout': log('Signed out'); FS.user = null; save(); stack = []; V = {name:'login', p:{}}; render(); break;
     case 'openMission': stack = []; V = {name:'home', p:{}}; render(); break;
     case 'scan': nav('scan'); break;
@@ -1114,8 +1194,7 @@ document.addEventListener('click', function(ev){
       var purpose = g('p'), sid = id === '__input' ? ($('mid').value || '') : id, r = resolveScan(sid);
       if (purpose === 'lock') {
         if (r.st === 'unknown') { toast('Unknown code. Reported to the control center.'); log('Scanned unknown QR code: ' + (sid || 'blank'), 'failed'); break; }
-        if (r.st === 'other') { toast(r.id + ' belongs to another mission. You can’t use it here.'); log('Scanned device from another mission: ' + r.id, 'failed'); break; }
-        if (r.st === 'held') { toast(r.id + ' is held by ' + r.by + '. Can’t take it.'); log('Tried to take ' + r.id + ' (held by ' + r.by + ')', 'failed'); break; }
+        if (r.st === 'other' || r.st === 'held') { var owner = r.by || holderOf(r.id) || 'another officer'; toast(r.id + ' is already registered to ' + owner + '.'); log('Scanned ' + r.id + ', already registered to ' + owner, 'failed'); break; }
         stack.pop && 0; V = {name:'device', p:{id:r.id}}; render();
       } else if (purpose === 'old') {
         if (sid.toUpperCase() !== FS.swap.old) { toast('That is not your current device (' + FS.swap.old + ').'); break; }
@@ -1187,6 +1266,7 @@ document.addEventListener('click', function(ev){
     case 'ug_view': UG.show = true; paintUrgent(); break;
     case 'ug_hide': UG.show = false; paintUrgent(); break;
     case 'ug_change': MR.respondBroadcast(id, meName(), null); UG.show = false; UG.eta = false; paintUrgent(); render(); break;
+    case 'clip': toast('Clip playback is not part of this prototype.'); break;
     case 'thread': nav('thread', {w:g('w')}); break;
     case 'call': startCall(g('w')); break;
     case 'endcall': endCall(); break;

@@ -29,7 +29,7 @@ The **Mission Reliability Layer** closes that gap: **Detection + Verification + 
 
 From device signal to audit record. Detection is assumed: the prototype feeds it simulated alerts. Everything in the command center and the field app is what I designed.
 
-![Mission Reliability overall flow](overall-flow.svg)
+<a href="overall-flow.svg"><img src="overall-flow.svg" alt="Mission Reliability overall flow" width="100%"></a>
 
 Failures are caught from two directions, the system and the officer, and both land in the same verification record. In the field app the officer can **report proactively** or **respond when the command center asks**, plus the day-to-day operations. Every action goes to the audit record, and the officer can add missing detail within 24 hours. That window depends on regulation and is adjustable.
 
@@ -55,7 +55,7 @@ Screen-by-screen analysis and swimlane: **[command-center-flow.md](command-cente
 
 ### Design decisions: field app
 
-- **Key action points only.** The phone shows what the officer must act on or check (recording, data sync, battery, local save). Diagnostic detail stays in the command center.
+- **Key action points only.** The phone shows what the officer must act on or check (recording, connection, data sync, battery; local save is checked in the manual device check). Connection means the device is on the network. Data sync means its data reached the cloud and the cloud confirmed it. Diagnostic detail stays in the command center.
 - **One event record, two views.** A report from the phone is the same record the operator verifies, and its status mirrors back to the officer.
 - **The camera's physical switch always wins** over the app's record control.
 - **Append-only records.** Officers add to a mission record for 24 hours, then it locks and changes need a formal amendment with sign-off. The window itself is a customer or regulatory choice, so the UI does not expose it.
@@ -69,7 +69,7 @@ Screen-by-screen flows and analysis: **[field-app-flow.md](field-app-flow.md)**
 |---|---|---|
 | v1.0 | Group status overview, list and map, audit log | Done |
 | v2.0 | Verification queue: Confirmed, Unresolved, False alarm | Done |
-| v3.0 | Field app prototype: sign-in, device QR lock, reports, swap, chat, past missions | Done |
+| v3.0 | Field app prototype, starting after onboarding: sign-in, on-duty status, reports, swap, chat, past missions | Done |
 | v4.0 | Group page Swap, Resync and Memo write to the same record as the queue (Report and Override already do) | Planning |
 
 ## How I used AI to do the product analysis

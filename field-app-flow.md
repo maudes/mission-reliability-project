@@ -10,7 +10,7 @@ The data already tells us the gap. In the seed events, the officer "cannot see o
 |---|---|---|
 | **Field → Control** (proactive) | Officer reports a problem, requests a swap or a battery, or marks an intentional pause | A **manual report** in the verification queue, with the officer as `reportedBy` |
 | **Control → Field** (reactive) | Operator asks the officer to check something, dispatches a swap, or asks them to retry a resync | A **request card** in the officer's inbox, tied to the same event ID (VQ-xxxx) |
-| **Field ← System** (visibility) | Officer sees their own device's real health, not just "online" | Only key action points: recording, data sync, battery, local save. Full detail stays on the web and the command center |
+| **Field ← System** (visibility) | Officer sees their own device's real health, not just "online" | Only key action points: recording, connection, data sync, battery (local save in the manual check). Full detail stays on the web and the command center |
 
 Design rule: **one event record, two views.** The officer and the operator are looking at the same VQ record and the same audit trail. Nothing in the app creates a side channel that the command center cannot see.
 
@@ -43,7 +43,7 @@ flowchart TD
   L[F0 Sign in<br/>account + password] --> M[F0b My missions<br/>default: current active mission]
   M --> H[F1 Home<br/>this mission · my device status]
 
-  Q[F8 Scan device QR<br/>from anywhere in the app] --> C[F8b Device card<br/>locked device + metadata]
+  Q[F8 Find a device<br/>More tab, or the banner when no device is assigned] --> C[F8b Device card<br/>locked device + metadata]
   H --> Q
   C --> R[F3 Report an issue<br/>pre-bound to this device]
   C --> D[F5 Device actions<br/>swap · battery · resync]
@@ -67,13 +67,13 @@ flowchart TD
 |---|---|---|---|
 | F0 | **Sign in** | Prove the user is a valid in-field member | Account + password. Account must exist as an authorised field member / officer, tied to a team, role and missions. Session is remembered on the device (biometric re-unlock on native). Wrong or disabled account shows a clear message, and the attempt is logged |
 | F0b | **My missions** | Show everything this officer is assigned to | List of assigned missions with status (Active · Upcoming · Completed). **Default: opens straight into the current Active mission**, with a back arrow to the full list |
-| F1 | **Home: this mission** | Answer "am I good?" for the current mission | Mission name and shift, status banner (Normal · Watch · Action needed), four device indicators (Recording, Data sync, Battery, Local save) for my locked device, pending request banner, big buttons: **Report issue**, **Message control**, **Swap / battery**, **Scan device** |
-| F8 | **Scan device QR** | Lock onto one specific device | Camera scan (or type device ID as fallback), resolves to a device record |
+| F1 | **Home: this mission** | Answer "am I good?" for the current mission | Mission name and shift, status banner (Normal · Watch · Action needed), four device indicators (Recording, Connection, Data sync, Battery) for my device (the demo starts after onboarding, see decision 0), pending request banner, then one action group (see 5.7b) |
+| F8 | **Find a device** (More tab) | Attach a device that was not assigned at sign-in | Camera scan (or type device ID as fallback), resolves to a device record |
 | F8b | **Device card** | Everything about the locked device, as identity not telemetry | Device ID, MAC address, serial, model, firmware, assigned mission / group, current holder, check-out time. Actions: **Check out to me**, **Report issue**, **Swap**, **Return** |
 | F2 | **Control center inbox** | Conversation with the operator | Thread per event, structured request cards, canned replies, free text, voice note, read receipts |
 | F3 | **Report an issue** | Proactive report to the queue | Device already locked (no need to pick), type picker, urgency, auto-attached snapshot, optional photo or voice, submit |
 | F4 | **Report tracker** | Show where my report is | Timeline mirroring the command center states |
-| F5 | **Device actions** | Swap, battery check, resync | Step-by-step guided flows, each ending in a logged outcome |
+| F5 | **Device actions** (from On duty) | Swap, battery check, resync | Step-by-step guided flows, each ending in a logged outcome |
 | F6 | **Team** | Leader view | Teammates' device status chips by area, read-only, tap to message |
 | F7 | **My activity** | Personal history | My reports and outcomes, swaps, check-ins and check-outs (a field view of the audit log) |
 
@@ -111,20 +111,19 @@ Notes:
 - **Landing rule:** the app always opens on the current Active mission. If the officer has more than one Active mission, it opens the most recently used one and shows a switcher at the top.
 - Pre-check failures are caught before the mission starts. This is the cheapest place to prevent a silent failure.
 
-### 5.1b F8 · Scan device QR → lock → act
+### 5.1b F8 · Find a device → lock → act
 
-Scanning is available from the home screen at any time, not only at shift start. Once scanned, **the app is locked onto that device**: everything after (reports, swap, battery, resync) is bound to it automatically, so the officer never has to type or pick a device ID.
+The demo starts after onboarding: the device is already assigned in the cloud and commissioned to the officer's phone, so it attaches at sign-in. Finding a device is for when that is not the case. It is reached from **More → Find a device** (there is no Scan tab), or from the banner on On duty when no device is attached. Once found, **the app is locked onto that device**: everything after (reports, swap, battery, resync) is bound to it automatically, so the officer never has to type or pick a device ID.
 
 ```mermaid
 flowchart TD
-  A[Tap Scan device] --> B[Camera reads QR]
+  A[More → Find a device] --> B[Camera reads QR]
   B --> C{Recognised device?}
   C -->|No| X1[Unknown device<br/>report to control center]
   C -->|Yes| D[F8b Device card<br/>metadata loaded]
   D --> E{Device status}
   E -->|Free, in my group| F[Check out to me]
-  E -->|Held by someone else| X2[Show holder<br/>Cannot take · notify control]
-  E -->|Belongs to another mission| X3[Warning<br/>Cannot use here]
+  E -->|Already registered to someone else,<br/>or another mission| X2[Already registered to its owner<br/>name shown · cannot take · notify control]
   E -->|Already mine| G[Locked on this device]
   F --> G
   G --> H[Report issue]
@@ -146,7 +145,7 @@ flowchart TD
 
 This does not break the "minimal data" rule: these are fixed facts about the unit that the officer may be asked to read out or confirm, not live telemetry to interpret. The device card is collapsed by default behind "Device details".
 
-**Edge cases handled:** unknown QR, device already held by someone else, device belonging to another mission or group, damaged or unreadable QR (fallback: type the device ID), and no connection (scan still works from a locally cached device list and the check-out is queued).
+**Edge cases handled:** unknown QR, device already registered to someone else or belonging to another mission or group (the message says who it is registered to, because the cloud knows the owner, whether the device was pre-assigned in the cloud or onboarded by the officer), damaged or unreadable QR (fallback: type the device ID), and no connection (scan still works from a locally cached device list and the check-out is queued).
 
 ### 5.2 F3 · Proactive report (field → control)
 
@@ -156,7 +155,8 @@ This does not break the "minimal data" rule: these are fixed facts about the uni
 |---|---|---|
 | Camera not recording or lens blocked | "Light is off", "lens covered" | Manual report · lens covered / not recording |
 | Battery low or won't charge | "Under 15% and I'm 3 h from shift end" | Disconnected · low battery |
-| No connection or won't sync | "Shows offline" | Fake online · no sync |
+| No connection | "Shows offline", signal keeps dropping | Disconnected |
+| Not syncing to the cloud | "Upload stalled" | Fake online · no sync |
 | Device damaged or lost | Dropped, cracked, missing | Hardware, goes to swap |
 | **Intentional pause** (annotation) | "Lowered camera for patient exam" | Annotates an expected gap (VQ-2043 pattern), lowers false alarms |
 | Something else | Free text or voice | Manual report · other |
@@ -281,7 +281,8 @@ The home screen carries only key action points: what the officer must act on or 
 | Shown on the phone (F1) | Display | Why it matters |
 |---|---|---|
 | **Recording** | ✓ Recording / ✕ Not recording | Not recording means evidence is being lost, swap now |
-| **Data sync** | ✓ Synced / ⚠ Not syncing | Not syncing for a long time means the device cannot be trusted |
+| **Connection** | ✓ Online / ✕ Offline | The device's own network link. Offline means the command center cannot see it and nothing uploads |
+| **Data sync** | ✓ Synced / ⚠ Not syncing | Whether the data was uploaded and the cloud confirmed it. Connected but not syncing for a long time means the device cannot be trusted |
 | **Battery** | % plus "lasts until HH:MM" vs. shift end | If it will not last the shift, request a swap or battery pack |
 | **Local save** | ✓ Saving on device / ⚠ Not saving | Footage is still safe if the upload stalls; if not, run the manual device check |
 
@@ -294,6 +295,19 @@ The home screen carries only key action points: what the officer must act on or 
 | Group-level status, metrics, audit log | Command center scope |
 
 The snapshot that is auto-attached to a report (battery, channel, last upload) still goes to the command center in the background. The officer just does not have to read it.
+
+### 5.7b On duty layout and device detail
+
+Status and action are one block, in this order:
+
+1. **Status banner:** Normal, Watch or Action needed, with one line saying why.
+2. **Device status, compact:** one small card with the device ID, a **Details** link, and four cells (Recording, Connection, Data sync, Battery). It only displays state, so it is deliberately small.
+3. **Action group:** one large **contextual primary action** that follows the status (Request a swap, Request battery pack or swap, or Check my device now when nothing is wrong), plus three smaller buttons: Check device or Swap / battery (whichever is not primary), Report issue, Control center (call or message).
+4. **Recording control:** only when it can be used (Pause recording, or Resume when paused).
+5. **Latest report:** the open report, if any.
+6. **Where I am:** today's area map, last, because the officer already knows where they are. It only confirms the day's layout and where teammates need attention.
+
+**Device detail** does not repeat the status cells. It shows the device's identity (model, firmware, MAC, serial, camera switch, who holds it), **recent recordings** (recorded clips, not live view, with upload status), and **issue history** (each item opens its report; a link opens the activity log). The clip list is sample data in the prototype, and clip playback is not built. The command center has no recording view yet, so this is a gap to close on both sides.
 
 ### 5.8 Urgent broadcast (full-screen takeover)
 
@@ -336,10 +350,10 @@ Every answer is stored in the shared record, so the command center sees who has 
 
 **Decided**
 
-0. **Sign-in and mission model:** officers sign in with an account and password that proves they are a valid in-field member. After sign-in they see all missions assigned to them, and the app **opens on the current Active mission by default**. Any device interaction starts by **scanning the device QR**, which locks onto that unit and loads its metadata (MAC address and other identity data). Reports and actions then bind to that device automatically.
+0. **Sign-in and mission model:** officers sign in with an account and password that proves they are a valid in-field member. After sign-in they see all missions assigned to them, and the app **opens on the current Active mission by default**. **The demo starts after onboarding.** The device is already assigned in the cloud and already commissioned to the officer's phone, so it attaches at sign-in with no scan and no pre-check. A real product needs both halves: the **cloud assignment** (which account owns the device) and the **local commissioning** (phone and camera paired over the local link, which the manual device check, local save status and record control depend on). The device's metadata (MAC address and other identity data) loads with it, and reports and actions bind to that device automatically. **Finding a device (scan or typing its ID) is the fallback**, for a swapped or not-yet-onboarded device (see open question 7).
 
 1. **Platform:** the prototype is a **PWA** (fast to build, runs on any phone, no store review). The **production product should be a native app**: faster to operate, and more reliable background push and offline behaviour.
-2. **Telemetry on the phone:** only key action points, meaning what the officer must act on or check (recording, data sync, battery, local save), not only the swap decision. Detail stays on the web dashboard and the command center. See 5.7.
+2. **Telemetry on the phone:** only key action points, meaning what the officer must act on or check (recording, connection, data sync, battery; local save in the manual check), not only the swap decision. Connection (network link) and data sync (upload confirmed by the cloud) are separate indicators. Detail stays on the web dashboard and the command center. See 5.7.
 3. **No SOS / duress button in the app:** emergencies are triggered on hardware (radio, camera), because a phone button is too slow. The app's job is to make sure everyone hears about it: urgent broadcasts take over the whole screen and every member must answer them (see 5.8).
 
 **Still open**
@@ -350,15 +364,17 @@ Every answer is stored in the shared record, so the command center sees who has 
 5. **Privacy:** location is area-level only (from `DIRECTORY`), not GPS tracking, unless the customer asks for more.
 6. **Leader permissions:** read-only team view, or can the leader file reports on a teammate's behalf?
 
+7. **Onboarding a new crew member or device (discussion, not built):** onboarding has the two halves above, and the demo skips both. A real officer will not have time to scan while moving. Direction: the app discovers the activated devices nearby and asks "Is this your device?", with the one assigned to the officer first. If it is wrong, the officer picks from the other nearby devices. QR scan stays as the fallback. Open points: how to avoid a wrong match when many cameras sit on a charging rack (make the camera blink when the officer taps), and whether the equipment desk assignment is the source of truth. The tab bar is already four tabs (On duty, Control, Reports, More), with no Scan tab. In the discussed flow a Matter-style bottom sheet pops up ("Is this your device?"), lists only devices that are activated and either assigned to this officer or unassigned in the mission (never other people's devices), then runs a step-by-step provisioning flow.
+
 ## 9. Prototype status
 
 The first clickable PWA prototype is [field.html](field.html) (plus `field.webmanifest` and `sw.js`). It reads and writes the same `mr-store.js` as the command center. Built: F0 to F5, F7 and F8 (sign-in, mission list, QR scan with device lock and check-out, pre-check, report, tracker, inbox with request cards, swap / battery / resync, activity). Not built: F6 Team. QR scanning is simulated with sample codes. A side panel lets one person play the command center.
 
 ### Prototype revision 2
 
-- **Sign-in:** Face ID option (turn on in More after a first password sign-in; password stays as backup). More shows **Last login** and the current session time.
+- **Sign-in:** biometric sign-in is **required**, not optional: the officer picks **Face ID or Fingerprint** (other methods such as iris can be added later) in **More → Settings** after a first password sign-in, and cannot turn it off. Until it is set up, More shows a "Set up" tag on Settings and the login screen says so. The password stays as backup. **Settings** also holds Change password (current password, new password of at least 8 characters, confirmation; the change is written to the audit log, the password is not). More itself shows **Last login** and the current session time in the account card.
 - **On duty (Home tab):** two states. With an active mission: header shows mission, ON DUTY, assigned area and shift. Below it a **group message ticker** (urgent messages scroll in red and need an ACK, otherwise the latest group note), device status (Recording, **Data sync**, Battery), **Check my device now**, and a simplified **My area** map. With no active mission the tab becomes **Missions** and shows the mission list.
-- **Check my device:** a manual check over the local link to the camera (link, recording, **local save**, battery, cloud sync). It still works when the cloud connection is down, and the result is written to the audit log.
+- **Check my device:** a manual check over the local link to the camera (local link, recording, **local save**, battery, connection, cloud data sync). It still works when the cloud connection is down, and the result is written to the audit log.
 - **Control tab:** the paired control center staff (who and what they handle), each with **Call** and **Message**, a chat thread with an **empty state** and a with-messages state, a read-only **group channel** (empty and with-messages states), and the report request cards.
 
 ### Prototype revision 3
