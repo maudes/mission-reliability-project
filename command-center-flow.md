@@ -41,7 +41,7 @@ sequenceDiagram
     O->>S: Decision plus note, pick follow-up
     S->>F: Request card: swap or resync
     F->>S: Steps completed, new device checked
-    S->>O: Follow-up result; retry or escalate if it failed
+    S->>O: Follow-up result, retry or escalate if it failed
   else Unresolved
     O->>S: Note plus re-check time
     S->>O: Back in the queue when due
