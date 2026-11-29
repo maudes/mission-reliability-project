@@ -469,13 +469,23 @@ function addManualReport(o){
   var t = now();
   var e = {
     id: 'VQ-' + S.counter, device: o.device, officer: o.officer || d.officer, group: d.group, area: d.area, source: 'manual',
-    kind: 'Manual report', summary: o.note || '', confidence: null,
+    kind: o.kind || 'Manual report', summary: o.note || '', confidence: null,
     detectedAt: t, onsetAt: t - 10 * MIN, lagMin: 10, tracks: {hb:[], rec:[], up:[]},
-    hints: [{w:'for', t:'Human report from command center'}], memos: [{at: t, by: o.by || 'Sammy Leung (CC)', text: o.note || ''}],
-    snapshot: null, status: 'pending', decision: null, reportedBy: o.by || 'Sammy Leung (CC)', reopenedFrom: o.reopenedFrom || null
+    hints: [{w:'for', t: o.field ? 'Report from the officer in the field' : 'Human report from command center'}], memos: [{at: t, by: o.by || 'Sammy Leung (CC)', text: o.note || ''}],
+    snapshot: o.snapshot || null, status: 'pending', decision: null, reportedBy: o.by || 'Sammy Leung (CC)', reopenedFrom: o.reopenedFrom || null,
+    urgent: !!o.urgent, field: !!o.field
   };
   S.events.unshift(e);
   log(e.reportedBy, 'Manual anomaly report — ' + o.device, 'pending', o.note, e.id);
+  save();
+  return e;
+}
+
+/* Field app: add a memo to an event (officer reply, operator note). */
+function addMemo(id, by, text){
+  var e = byId(id); if (!e) return null;
+  e.memos.push({at: now(), by: by, text: text});
+  log(by, 'Memo — ' + e.device + ': ' + text, 'success', '', id);
   save();
   return e;
 }
@@ -529,7 +539,7 @@ window.MR = {
   pendingCount: pendingCount, openCount: openCount, groupSummary: groupSummary,
   metrics: metrics, trend: trend, phase: phase, fatigue: fatigue,
   registerDevice: registerDevice, tickFollowups: tickFollowups, retryFollowup: retryFollowup, adjustedAbnormal: adjustedAbnormal, signalHTML: signalHTML, bindSignal: bindSignal, signals: signals, deviceSnapshot: deviceSnapshot, latestEvent: latestEvent, DEVICE_INFO: DEVICE_INFO,
-  decide: decide, addManualReport: addManualReport, reopenAsMissed: reopenAsMissed, inject: inject, reset: reset,
+  decide: decide, addManualReport: addManualReport, addMemo: addMemo, log: log, reopenAsMissed: reopenAsMissed, inject: inject, reset: reset,
   audit: function(){ return S.audit; }, reload: reload, save: save
 };
 })();

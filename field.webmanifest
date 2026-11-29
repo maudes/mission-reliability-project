@@ -1,0 +1,18 @@
+{
+  "name": "Mission Reliability · Field",
+  "short_name": "MR Field",
+  "start_url": "field.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F7FA",
+  "theme_color": "#005FBE",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23005FBE'/%3E%3Cpath d='M256 96l140 52v100c0 90-60 140-140 168-80-28-140-78-140-168V148z' fill='none' stroke='white' stroke-width='28' stroke-linejoin='round'/%3E%3Cpath d='M196 256l46 46 78-92' fill='none' stroke='white' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
