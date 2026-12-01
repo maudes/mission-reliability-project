@@ -368,7 +368,7 @@ Every answer is stored in the shared record, so the command center sees who has 
 
 ## 9. Prototype status
 
-The first clickable PWA prototype is [field.html](field.html) (plus `field.webmanifest` and `sw.js`). It reads and writes the same `mr-store.js` as the command center. Built: F0 to F5, F7 and F8 (sign-in, mission list, QR scan with device lock and check-out, pre-check, report, tracker, inbox with request cards, swap / battery / resync, activity). Not built: F6 Team. QR scanning is simulated with sample codes. A side panel lets one person play the command center.
+The first clickable PWA prototype is [field.html](field.html) (plus `field.webmanifest` and `sw.js`). It reads and writes the same `mr-store.js` as the command center. Built: F0 to F5, F7 and F8 (sign-in, mission list, QR scan with device lock and check-out, pre-check, report, tracker, inbox with request cards, swap / battery / resync, activity). Not built: F6 Team. QR scanning is simulated with sample codes. On a desktop the prototype draws a 402 × 874 pt frame (the iPhone 17 viewport) with Dynamic Island, status bar and home indicator, scaled to fit the window. On a real phone (under 520 px wide) it runs full-screen with no frame and no control panel. On a desktop the prototype control panel sits beside the phone in two columns. A side panel lets one person play the command center.
 
 ### Prototype revision 2
 

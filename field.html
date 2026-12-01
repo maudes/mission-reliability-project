@@ -27,7 +27,17 @@ button,input{font-family:inherit}
 .mono{font-family:'IBM Plex Mono',monospace}
 
 /* phone shell */
-.phone{width:390px;height:820px;max-height:calc(100vh - 40px);background:var(--bg);border-radius:38px;box-shadow:0 0 0 10px #1B2330,0 24px 60px rgba(0,0,0,.35);position:relative;overflow:hidden;display:flex;flex-direction:column;flex-shrink:0}
+.phone{width:402px;height:874px;background:var(--bg);border-radius:56px;box-shadow:0 0 0 12px #0B0F14,0 0 0 14px #3A4350,0 28px 70px rgba(0,0,0,.4);position:relative;overflow:hidden;display:flex;flex-direction:column;flex-shrink:0;padding-top:54px}
+/* iPhone 17 chrome: 402 x 874 pt screen, Dynamic Island, status bar, home indicator */
+.phone .di{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;background:#000;border-radius:20px;z-index:90;pointer-events:none}
+.phone .sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 40px;font-size:16px;font-weight:600;color:#111;z-index:80;pointer-events:none}
+.phone .sb .ri{display:flex;align-items:center;gap:6px}
+.phone .sb svg{height:13px;width:auto}
+.phone .hi{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:140px;height:5px;border-radius:3px;background:#111;z-index:90;pointer-events:none}
+.phone:has(.urgent.show) .sb,.phone:has(.overlay.show) .sb{color:#fff}
+.phone:has(.urgent.show) .hi,.phone:has(.overlay.show) .hi{background:#fff}
+.phone .tabbar{padding-bottom:26px}
+.phone .urgent{padding-top:68px;padding-bottom:36px}
 .screen{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:18px}
 .tabbar{display:none;flex-shrink:0;background:var(--surface);border-top:1px solid var(--border);padding:6px 6px calc(8px + env(safe-area-inset-bottom));justify-content:space-around;align-items:flex-end}
 .tabbar.show{display:flex}
@@ -166,7 +176,7 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .opts button{flex:1;min-width:30%;min-height:48px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface);font-weight:600;font-size:14px;cursor:pointer;padding:6px}
 .opts button.p{background:var(--primary);border-color:var(--primary);color:#fff}
 
-.toast{position:absolute;left:16px;right:16px;bottom:96px;background:#111827;color:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.4;z-index:20;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s}
+.toast{position:absolute;left:16px;right:16px;bottom:116px;background:#111827;color:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.4;z-index:20;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s}
 .toast.show{opacity:1;transform:none}
 
 .login{padding:56px 0 20px}
@@ -235,20 +245,22 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .fine{margin-top:20px}
 
 /* side panel */
-.side{width:340px;background:var(--surface);border-radius:18px;padding:20px;box-shadow:0 8px 28px rgba(0,0,0,.12);align-self:flex-start;margin-top:20px;max-height:calc(100vh - 40px);overflow-y:auto}
-.side h3{margin:0 0 4px;font-size:15px} .side p{margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.5}
-.side h4{margin:16px 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
-.side button,.side a{display:block;width:100%;text-align:left;border:1px solid var(--border-strong);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:6px;cursor:pointer;color:var(--text);text-decoration:none}
+.side{flex:0 1 560px;min-width:280px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 10px;align-content:start;background:var(--surface);border-radius:18px;padding:20px;box-shadow:0 8px 28px rgba(0,0,0,.12);align-self:flex-start;margin-top:20px;max-height:calc(100vh - 40px);overflow-y:auto}
+.side h3{margin:0;font-size:16px;grid-column:1/-1} .side p{margin:0 0 6px;font-size:12.5px;color:var(--muted);line-height:1.5;grid-column:1/-1}
+.side h4{grid-column:1/-1;margin:14px 0 0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.side button,.side a{display:block;width:100%;text-align:left;border:1px solid var(--border-strong);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:0;cursor:pointer;color:var(--text);text-decoration:none}
 .side button:hover,.side a:hover{background:var(--grey)}
 .side button small{display:block;font-weight:400;color:var(--muted);margin-top:2px;font-size:11.5px}
 .side .on{background:var(--primary-tint);border-color:var(--primary);color:var(--primary-dark)}
 
-@media (max-width:760px){
+@media (max-width:760px){ .side{display:none} }
+@media (max-width:520px){
   body{padding:0;display:block;background:var(--bg)}
-  .phone{width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;box-shadow:none}
-  .side{display:none}
+  .phone{width:100%;height:100vh;height:100dvh;border-radius:0;box-shadow:none;padding-top:0}
+  .phone .di,.phone .sb,.phone .hi{display:none}
+  .phone .tabbar{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .phone .urgent{padding-top:22px;padding-bottom:20px}
 }
-@media (max-width:1100px) and (min-width:761px){ .side{width:280px} }
 /* urgent broadcast: full-screen takeover and pinned status bar */
 .urgent{position:absolute;inset:0;z-index:40;background:#C62222;color:#fff;display:none;flex-direction:column;padding:22px 20px 20px;overflow-y:auto}
 .urgent.show{display:flex}
@@ -268,7 +280,7 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .urgent .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .urgent .chips button{background:#fff;color:#C62222;border:0;border-radius:12px;min-height:58px;font-size:20px;font-weight:800;cursor:pointer;font-family:inherit}
 .urgent .chips small{display:block;font-size:11px;font-weight:600}
-.ubar{position:absolute;left:12px;right:12px;bottom:84px;z-index:22;display:none}
+.ubar{position:absolute;left:12px;right:12px;bottom:104px;z-index:22;display:none}
 .ubar.show{display:block}
 .ubar button{width:100%;background:#C62222;color:#fff;border:0;border-radius:14px;min-height:50px;padding:8px 14px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(198,34,34,.35);font-family:inherit}
 .ubar b{display:block;font-size:14px;font-weight:700}
@@ -291,6 +303,9 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 <body>
 
 <div class="phone" id="phone">
+  <div class="di"></div>
+  <div class="sb"><span>9:41</span><span class="ri"><svg viewBox="0 0 18 12" fill="#111"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.5" stroke="#111" opacity=".5"/><rect x="2" y="2" width="19" height="8" rx="2.2" fill="#111"/><rect x="24" y="4" width="2" height="4" rx="1" fill="#111" opacity=".5"/></svg></span></div>
+  <div class="hi"></div>
   <div class="screen" id="screen"></div>
   <nav class="tabbar" id="tabbar"></nav>
   <div class="toast" id="toast"></div>
@@ -1355,6 +1370,16 @@ window.addEventListener('storage', function(){ lastSig = ''; });
 
 /* PWA shell: only registers where service workers are allowed (https or localhost) */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+
+/* fit the 402 x 874 iPhone 17 frame into the window (real phones go full-bleed, no frame) */
+function fitPhone(){
+  var ph = $('phone'); if (!ph) return;
+  if (window.innerWidth <= 520) { ph.style.zoom = ''; return; }
+  var side = window.innerWidth > 1100 ? 596 : window.innerWidth > 760 ? 316 : 0;
+  var z = Math.min(1, (window.innerHeight - 40) / (874 + 28), (window.innerWidth - 40 - side) / (402 + 28));
+  ph.style.zoom = z < 1 ? z.toFixed(3) : '';
+}
+window.addEventListener('resize', fitPhone); fitPhone();
 
 render();
 })();
