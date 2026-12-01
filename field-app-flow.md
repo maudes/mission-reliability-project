@@ -298,14 +298,15 @@ The snapshot that is auto-attached to a report (battery, channel, last upload) s
 
 ### 5.7b On duty layout and device detail
 
-Status and action are one block, in this order:
+The first screen is built for an officer who has no time to read: **the current situation, the device, and what to do about it.** It fills the screen exactly and has nothing else on it. Components are large so they can be read at a glance and tapped without precision.
 
-1. **Status banner:** Normal, Watch or Action needed, with one line saying why.
-2. **Device status, compact:** one small card with the device ID, a **Details** link, and four cells (Recording, Connection, Data sync, Battery). It only displays state, so it is deliberately small.
-3. **Action group:** one large **contextual primary action** that follows the status (Request a swap, Request battery pack or swap, or Check my device now when nothing is wrong), plus three smaller buttons: Check device or Swap / battery (whichever is not primary), Report issue, Control center (call or message).
-4. **Recording control:** only when it can be used (Pause recording, or Resume when paused).
-5. **Latest report:** the open report, if any.
-6. **Where I am:** today's area map, last, because the officer already knows where they are. It only confirms the day's layout and where teammates need attention.
+**First screen (no scrolling):**
+
+1. **Status banner, the hero:** Normal, Watch or Action needed, with one line saying why.
+2. **Device status:** the device ID with a **Details** link, then four large tiles (Recording, Connection, Data sync, Battery) with one word each. They only display state.
+3. **Action group:** one large **contextual primary action** that follows the status (Request a swap, Request battery pack or swap, Resume recording when paused, or Check my device now when nothing is wrong), plus three buttons: Check device or Swap / battery (whichever is not primary), Report issue, Control center (call or message).
+
+**Below the fold (scroll down):** the **latest report** first, then Pause recording, the group message line, and **Where I am** (today's area map, last, because the officer already knows where they are).
 
 **Device detail** does not repeat the status cells. It shows the device's identity (model, firmware, MAC, serial, camera switch, who holds it), **recent recordings** (recorded clips, not live view, with upload status), and **issue history** (each item opens its report; a link opens the activity log). The clip list is sample data in the prototype, and clip playback is not built. The command center has no recording view yet, so this is a gap to close on both sides.
 

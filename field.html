@@ -298,6 +298,30 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .h3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .a3{background:var(--surface);border:1px solid var(--border-strong);border-radius:12px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text);font-family:inherit}
 .a3 svg{width:22px;height:22px;color:var(--primary)}.a3.warn svg{color:var(--alert)}
+/* On duty first screen: big, simple, one glance */
+.devhead2{display:flex;align-items:baseline;gap:8px;width:calc(100% - 32px);margin:0 16px 8px;padding:0;background:none;border:0;cursor:pointer;font-size:15px;text-align:left;font-family:inherit;color:var(--text)}
+.devhead2 .mono{font-weight:700;font-size:16px}.devhead2 small{color:var(--muted);flex:1;font-size:13px}.devhead2 .go{color:var(--primary);font-size:14px;font-weight:600}
+.ind.big{gap:10px;margin:0 16px 14px}
+.ind.big .tile{display:flex;align-items:center;gap:12px;text-align:left;padding:16px 14px;border-radius:16px}
+.ind.big .tile::before{top:0;left:0;right:0;height:4px}
+.ind.big .tile svg{width:32px;height:32px;margin:0;flex-shrink:0}
+.ind.big .tile .k{margin:0;font-size:11px}
+.ind.big .tile .v{font-size:19px;margin-top:2px;line-height:1.15}
+.hact .btn{min-height:68px;font-size:19px;border-radius:16px}
+.hact .btn svg{width:26px;height:26px}
+.a3{min-height:84px;border-radius:14px;font-size:13.5px;gap:6px}
+.a3 svg{width:26px;height:26px}
+/* first screen fills the viewport: status, device, actions. Everything else is below the fold. */
+.fold{min-height:100%;display:flex;flex-direction:column;justify-content:space-between}
+.fold>.banner{margin-bottom:0;flex:1 1 auto;max-height:200px;padding:22px 18px;gap:16px}
+.fold>.banner .dot{width:60px;height:60px}.fold>.banner .dot svg{width:32px;height:32px}
+.fold>.banner b{font-size:24px}.fold>.banner small{font-size:14px;margin-top:4px;line-height:1.35}
+.devblock .ind.big{margin-bottom:0}
+.ind.big .tile{padding:20px 14px}
+.ind.big .tile .v{font-size:20px}
+.hact{margin-bottom:6px}
+.hact .btn{min-height:72px;font-size:20px}
+.a3{min-height:92px}
 </style>
 </head>
 <body>
@@ -712,27 +736,28 @@ function areaMap(){
 /* ---- On duty: compact status, one action group ---- */
 var SHORTV = {'Not recording':'Stopped','Unknown':'No signal','Switch OFF':'Switch off','Not syncing':'Behind'};
 function miniCell(label, ico, x){ return '<div class="mc ' + (x.t === 'ok' ? '' : x.t) + '">' + ic(ico) + '<div class="k">' + label + '</div><div class="v">' + esc(SHORTV[x.v] || x.v) + '</div></div>'; }
+function bigTile(label, ico, x){ return '<div class="tile ' + (x.t === 'ok' ? '' : x.t) + '">' + ic(ico) + '<div class="tx"><div class="k">' + label + '</div><div class="v">' + esc(SHORTV[x.v] || x.v) + '</div></div></div>'; }
 function devCard(id){
   var h = health(id);
-  return '<div class="devcard"><button class="devhead" data-act="device" data-id="' + id + '"><span class="mono">' + id + '</span><small>My device</small><span class="go">Details ›</span></button>' +
-    '<div class="mini4">' + miniCell('Recording', 'cam', h.rec) + miniCell('Connection', 'wifi', h.conn) + miniCell('Data sync', 'cloud', h.sync) + miniCell('Battery', 'bat', h.bat) + '</div></div>';
+  return '<div class="devblock"><button class="devhead2" data-act="device" data-id="' + id + '"><span class="mono">' + id + '</span><small>My device</small><span class="go">Details ›</span></button>' +
+    '<div class="ind big">' + bigTile('Recording', 'cam', h.rec) + bigTile('Connection', 'wifi', h.conn) + bigTile('Data sync', 'cloud', h.sync) + bigTile('Battery', 'bat', h.bat) + '</div></div>';
 }
 function primaryAction(id){
   var h = health(id);
+  if (recState(id)) return {k:'resume', cls:'primary', ic:'cam', label:'Resume recording', act:'resume', v:'', dis: hwState(id) === 'off'};
   if (hwState(id) !== 'off' && (h.rec.t === 'bad' || h.conn.t === 'bad')) return {k:'swap', cls:'danger', ic:'swap', label:'Request a swap', act:'to', v:'actions'};
   if (h.bat.t === 'bad') return {k:'swap', cls:'danger', ic:'bat', label:'Request battery pack or swap', act:'to', v:'actions'};
   return {k:'check', cls:'primary', ic:'chip', label:'Check my device now', act:'to', v:'check'};
 }
 function homeActions(id){
   var pa = id ? primaryAction(id) : null, out = '<div class="hact">';
-  if (pa) out += '<button class="btn ' + pa.cls + '" data-act="' + pa.act + '" data-v="' + pa.v + '">' + ic(pa.ic) + pa.label + '</button>';
+  if (pa) out += '<button class="btn ' + pa.cls + '" data-act="' + pa.act + '" data-v="' + pa.v + '"' + (pa.dis ? ' disabled' : '') + '>' + ic(pa.ic) + pa.label + '</button>';
   var t = [(pa && pa.k === 'check') || !pa ? ['to', 'actions', 'swap', 'Swap / battery', ''] : ['to', 'check', 'chip', 'Check device', ''], ['report', '', 'warn', 'Report issue', 'warn'], ['tab', 'inbox', 'inbox', 'Control center', '']];
   out += '<div class="h3">' + t.map(function(x){ return '<button class="a3 ' + x[4] + '" data-act="' + x[0] + '" data-v="' + x[1] + '">' + ic(x[2]) + x[3] + '</button>'; }).join('') + '</div></div>';
   return out;
 }
 function recCtl(id){
   var rp = recState(id), hw = hwState(id), h = health(id);
-  if (rp) return '<div class="btns"><button class="btn sm primary" data-act="resume" ' + (hw === 'off' ? 'disabled' : '') + '>Resume recording</button></div>';
   if (hw !== 'off' && h.rec.t === 'ok') return '<div class="btns"><button class="btn sm" style="color:var(--amber);border-color:var(--amber-border)" data-act="recpause">Pause recording</button></div>';
   return '';
 }
@@ -744,9 +769,9 @@ function clipsFor(id){
 function vHome(){
   if (FS.noMission) return vMissions(true);
   var u = me(), m = MISSION_BY_GROUP[u.group] || 'Field Mission', id = lockedId();
-  var out = topbar(m, '<span class="pill green">● ON DUTY</span> ' + (FS.offline ? '<span class="pill">Offline</span> ' : '') + esc(u.area) + ' · ' + esc(u.group) + ' · ' + SHIFT.start + '–' + SHIFT.end,
+  var out = '<div class="fold">' + topbar(m, '<span class="pill green">● ON DUTY</span> ' + (FS.offline ? '<span class="pill">Offline</span> ' : '') + esc(u.area) + ' · ' + esc(u.group) + ' · ' + SHIFT.start + '–' + SHIFT.end,
     {rawSub:true, right:'<button class="iconbtn" data-act="to" data-v="missions" aria-label="Missions">' + ic('list') + '</button>'});
-  out += '<div style="height:12px"></div>' + ticker();
+  out += '<div style="height:12px"></div>';
   var pend = myCards().filter(function(c){ return c.kind === 'ask' && !c.answered; });
   if (!id) {
     out += '<div class="banner none" style="margin-top:0"><div class="dot">' + ic('scan') + '</div><div><b>Find your device</b><small>Scan the QR on your body camera to check it out and start your pre-check.</small></div></div>' +
@@ -758,8 +783,10 @@ function vHome(){
   }
   if (pend.length) out += '<button class="row" data-act="tab" data-v="inbox" style="border-color:var(--alert);background:var(--alert-tint)"><span class="ico" style="background:#fff;color:var(--alert-dark)">' + ic('inbox') + '</span><span class="b"><b>Control center is asking you</b><small>' + esc(pend[0].title) + '</small></span><span class="pill red">Answer</span></button>';
   out += homeActions(id);
-  if (id) out += recCtl(id);
+  out += '</div>';
   var ev = openEvents(); if (ev.length) { var s = stageOf(ev[0]); out += '<h2>Latest report</h2><button class="row" data-act="track" data-id="' + ev[0].id + '"><span class="b"><b>' + esc(s.title) + '</b><small>' + esc(ev[0].kind) + ' · ' + ev[0].id + '</small></span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>'; }
+  if (id) out += recCtl(id);
+  out += ticker();
   out += areaMap();
   return out;
 }
