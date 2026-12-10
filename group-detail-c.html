@@ -415,6 +415,53 @@ body{margin:0;min-width:960px;background:var(--bg);color:var(--text);font-family
 .mc-name{font-size:13.5px;font-weight:700;color:var(--text);}
 .mc-device{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-muted);margin-top:2px;}
 .mc-area{font-size:11.5px;color:var(--text-faint);}
+
+/* ---- status design v1: summary block, tinted device rows, check-in trace ---- */
+:root{--amber-solid:#A85F00;--trace-idle:#CBD2DC;}
+.gb{display:grid;grid-template-columns:220px 1fr;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(17,24,39,.04);margin-bottom:20px;}
+.gb.st-red{border:2px solid var(--alert-dark);box-shadow:0 4px 14px rgba(214,40,40,.15);}
+.gb.st-yellow{border:2px solid var(--amber-solid);box-shadow:0 4px 14px rgba(168,95,0,.15);}
+.gb-pn{grid-row:1 / span 2;grid-column:1;padding:22px 22px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.gb.st-red .gb-pn{background:var(--alert-dark);color:#fff;}
+.gb.st-yellow .gb-pn{background:var(--amber-solid);color:#fff;}
+.gb-pn .group-code{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:22px;letter-spacing:.01em;line-height:1.2;}
+.gb-pn .location{font-size:13px;color:var(--text-muted);margin-top:3px;}
+.gb.st-red .gb-pn .group-code,.gb.st-yellow .gb-pn .group-code{color:#fff;}
+.gb.st-red .gb-pn .location,.gb.st-yellow .gb-pn .location{color:rgba(255,255,255,.88);}
+.v1-chip{display:inline-flex;align-items:center;gap:7px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:var(--text-faint);}
+.v1-chip .shp{width:10px;height:10px;background:currentColor;display:inline-block;}
+.v1-chip.is-ok .shp{border-radius:50%;}
+.v1-chip.is-yellow .shp{clip-path:polygon(50% 0,100% 100%,0 100%);}
+.v1-chip.is-red .shp{border-radius:1px;}
+.gb.st-red .v1-chip,.gb.st-yellow .v1-chip{color:#fff;}
+.gb-main{grid-column:2;display:grid;grid-template-columns:300px 1fr auto;gap:32px;align-items:center;padding:20px 26px;}
+.gb-mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.v1-metric{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:600;line-height:1;color:var(--text);}
+.gb.st-red .v1-metric{color:var(--alert-dark);}
+.gb.st-yellow .v1-metric{color:var(--amber-solid);}
+.v1-metric small{font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:400;color:var(--text-muted);margin-left:8px;}
+.v1-trace{display:flex;gap:2px;height:24px;align-items:flex-end;margin-top:10px;}
+.v1-trace i{flex:1;background:var(--trace-idle);border-radius:1px;}
+.v1-trace i.m{background:var(--alert);}
+.v1-trace i.w{background:#E0A030;}
+.v1-trace.is-off{border-bottom:1px dashed var(--border-strong);align-items:center;}
+.v1-trace.is-off i{display:none;}
+.v1-tcap{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--text-faint);margin-top:4px;}
+.gb-brief{font-size:14px;line-height:1.5;color:var(--text);max-width:46ch;}
+.gb .banner-people{border-left:1px solid var(--border);padding-left:24px;}
+.gb-last{grid-column:2;grid-row:2;padding:9px 26px;}
+.dt-section-header{padding:9px 16px;font-size:11px;letter-spacing:.07em;}
+.dt-section-header .sh-dot{width:9px;height:9px;}
+.dt-section-header.high{background:var(--alert-dark);color:#fff;border-bottom-color:var(--alert-dark);}
+.dt-section-header.high .sh-dot{background:#fff;border-radius:1px;}
+.dt-section-header.med{background:var(--amber-solid);color:#fff;border-bottom-color:var(--amber-solid);}
+.dt-section-header.med .sh-dot{background:#fff;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%);}
+.dt-section-header.normal .sh-dot{background:#8A93A1;}
+.dt-row.risk-high{border-left:0;background:var(--alert-tint);border-bottom-color:#F5C9C9;}
+.dt-row.risk-high:hover{background:#FFE8E8;}
+.dt-row.risk-med{border-left:0;background:var(--amber-tint);border-bottom-color:#F0DDB8;}
+.dt-row.risk-med:hover{background:#FFF0D6;}
+.dt-row.risk-normal{border-left:0;}
 </style>
 </head>
 <body>
@@ -425,25 +472,21 @@ body{margin:0;min-width:960px;background:var(--bg);color:var(--text);font-family
   Back to Dashboard
 </a>
 
-<!-- BANNER -->
-<div class="group-banner">
-  <div class="banner-edge" style="background:var(--green)"></div>
-  <div class="banner-inner">
-    <div class="banner-identity">
-      <span class="sl green"></span>
-      <div class="banner-id">
-        <div class="group-code mono">GROUP C</div>
-        <div class="location">Olympic Stadium</div>
-      </div>
+<!-- BANNER (status design v1) -->
+<div class="gb st-ok">
+  <div class="gb-pn">
+    <div class="banner-id">
+      <div class="group-code mono">GROUP C</div>
+      <div class="location">Olympic Stadium</div>
     </div>
-    <div class="banner-meta">
-      <div class="banner-tags">
-        <span class="risk-tag normal">Normal</span>
-        <span class="mission-tag ongoing">Mission ongoing</span>
-        <span class="abnormal-stat mono"><span style="color:var(--green);font-weight:700">All clear</span> &mdash; 9 total devices</span>
-      </div>
-      <div class="banner-brief">All devices reporting normally. No action needed.</div>
+    <span class="v1-chip is-ok"><span class="shp"></span>Normal</span>
+  </div>
+  <div class="gb-main">
+    <div class="gb-stat">
+      <div class="gb-mrow"><div class="v1-metric abnormal-stat">0 / 9<small>abnormal</small></div><span class="mission-tag ongoing">Mission ongoing</span></div>
+      <div class="v1-trace" role="img" aria-label="Devices reporting, last 30 minutes"><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i></div><div class="v1-tcap"><span>30 min ago</span><span>now</span></div>
     </div>
+    <div class="gb-brief">All devices reporting normally. No action needed.</div>
     <div class="banner-people">
       <div class="person-row">
         <span class="person-label">Group Leader</span>
@@ -455,7 +498,7 @@ body{margin:0;min-width:960px;background:var(--bg);color:var(--text);font-family
       </div>
     </div>
   </div>
-  <div class="last-action-strip"><span class="la-label">Last action</span><span style="color:var(--text-faint);font-size:12px;">None</span></div>
+  <div class="last-action-strip gb-last"><span class="la-label">Last action</span><span style="color:var(--text-faint);font-size:12px;">None</span></div>
 </div>
 
 <!-- VERIFICATION STRIP -->
@@ -1106,7 +1149,7 @@ function closeSidePanel() {
   if (numEl) {
     var baseN = parseInt(numEl.textContent, 10);
     var adjN = MR.adjustedAbnormal(group, baseN);
-    if (adjN !== baseN) { numEl.textContent = adjN + ' abnormal'; numEl.title = 'Was ' + baseN + ' before verification'; }
+    if (adjN !== baseN) { numEl.textContent = adjN; numEl.title = 'Was ' + baseN + ' before verification'; }
   }
 
   /* signal history for every device, normal or not */

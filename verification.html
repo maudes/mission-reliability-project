@@ -273,6 +273,24 @@
   .logbar input[type=search]{ width:260px; }
   .logbar .sp{ flex:1; }
   .logmeta{ font-size:12px; color:var(--text-faint); }
+  /* ---- KPI tiles v1: quiet when on target, tinted on watch, solid on breach, blue when it needs a decision ---- */
+  .kpi{ border-radius:14px; padding:16px 18px 15px; overflow:hidden; border:1px solid var(--border); background:var(--surface); }
+  .kpi::before{ display:none; }
+  .kpi-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .kpi-chip{ display:inline-flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--text-faint); white-space:nowrap; }
+  .kpi-chip i{ width:9px; height:9px; background:currentColor; display:inline-block; border-radius:50%; }
+  .kpi[data-tone=amber]{ background:var(--amber-tint); border:1.5px solid var(--amber-border); }
+  .kpi[data-tone=amber] .kpi-label, .kpi[data-tone=amber] .kpi-val, .kpi[data-tone=amber] .kpi-chip, .kpi[data-tone=amber] .kpi-sub{ color:#9A5A00; }
+  .kpi[data-tone=amber] .kpi-chip i{ border-radius:0; clip-path:polygon(50% 0,100% 100%,0 100%); }
+  .kpi[data-tone=red]{ background:var(--alert-dark); border:2px solid var(--alert-dark); box-shadow:0 4px 14px rgba(214,40,40,.18); }
+  .kpi[data-tone=red] .kpi-label, .kpi[data-tone=red] .kpi-val, .kpi[data-tone=red] .kpi-chip{ color:#fff; }
+  .kpi[data-tone=red] .kpi-sub{ color:rgba(255,255,255,.88); }
+  .kpi[data-tone=red] .kpi-chip i{ border-radius:1px; }
+  .kpi[data-tone=blue]{ background:var(--primary-tint,#EAF2FC); border:1.5px solid #9DBFE8; }
+  .kpi[data-tone=blue] .kpi-label, .kpi[data-tone=blue] .kpi-chip{ color:var(--primary-dark,#00468D); }
+  .kpi[data-tone=blue] .kpi-val{ color:var(--primary-dark,#00468D); }
+  .kpi[data-tone=blue] .kpi-chip i{ border-radius:1px; transform:rotate(45deg) scale(.85); }
+  .kpi-val{ font-family:'IBM Plex Mono',monospace; font-size:30px; margin:10px 0 4px; }
 </style>
 </head>
 <body>
@@ -460,8 +478,9 @@ function renderKpis(){
     fb.classList.remove('show'); fb.innerHTML = '';
   }
 }
+var KPI_WORD = {green:'On target', amber:'Watch', red:'Breach', blue:'Needs decision'};
 function kpi(label, val, sub, tone){
-  return '<div class="kpi" data-tone="' + tone + '"><div class="kpi-label">' + label + '</div><div class="kpi-val">' + val + '</div><div class="kpi-sub">' + sub + '</div></div>';
+  return '<div class="kpi" data-tone="' + tone + '"><div class="kpi-top"><div class="kpi-label">' + label + '</div><span class="kpi-chip"><i></i>' + KPI_WORD[tone] + '</span></div><div class="kpi-val">' + val + '</div><div class="kpi-sub">' + sub + '</div></div>';
 }
 
 /* ---------- list ---------- */
