@@ -886,6 +886,50 @@
   .vq-chip.fail{ background:var(--alert-tint); color:var(--alert-dark); }
   .vq-chip.clear{ background:var(--green-tint); color:var(--green); }
   .vq-chip:hover{ filter:brightness(.95); }
+
+  /* ---------- STATUS DESIGN v1: solid block for risk, white for normal, check-in trace ---------- */
+  :root{ --amber-solid:#A85F00; --trace-idle:#CBD2DC; }
+  .rowv, .boxv{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; cursor:pointer; box-shadow:0 1px 2px rgba(17,24,39,0.04); transition:box-shadow .15s ease, border-color .15s ease; }
+  .rowv:hover, .boxv:hover{ border-color:var(--border-strong); }
+  .rowv.hidden, .boxv.hidden{ display:none; }
+  .rowv.st-red, .boxv.st-red{ border:2px solid var(--alert-dark); box-shadow:0 4px 14px rgba(214,40,40,.15); }
+  .rowv.st-yellow, .boxv.st-yellow{ border:2px solid var(--amber-solid); box-shadow:0 4px 14px rgba(168,95,0,.15); }
+  .v1-chip{ display:inline-flex; align-items:center; gap:7px; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; color:var(--text-faint); }
+  .v1-chip .shp{ width:9px; height:9px; background:currentColor; display:inline-block; flex:none; }
+  .v1-chip.is-green .shp, .v1-chip.is-grey .shp{ border-radius:50%; }
+  .v1-chip.is-yellow .shp{ clip-path:polygon(50% 0,100% 100%,0 100%); }
+  .v1-chip.is-red .shp{ border-radius:1px; }
+  .v1-code{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:15px; letter-spacing:.01em; }
+  .v1-loc{ font-size:12.5px; color:var(--text-muted); margin-top:2px; }
+  .v1-metric{ font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:600; line-height:1; }
+  .v1-metric small{ font-family:'IBM Plex Sans',sans-serif; font-size:11.5px; font-weight:400; color:var(--text-muted); margin-left:6px; }
+  .st-red .v1-metric{ color:var(--alert-dark); } .st-yellow .v1-metric{ color:var(--amber-solid); }
+  .v1-trace{ display:flex; gap:2px; height:22px; align-items:flex-end; margin-top:8px; }
+  .v1-trace i{ flex:1; background:var(--trace-idle); border-radius:1px; }
+  .v1-trace i.w{ background:#E0A030; } .v1-trace i.m{ background:var(--alert); }
+  .v1-trace.is-off{ border-bottom:1px dashed var(--border-strong); height:22px; align-items:center; } .v1-trace.is-off i{ display:none; }
+  .v1-tcap{ display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:var(--text-faint); margin-top:4px; }
+  .st-red .v1-pn .v1-chip, .st-yellow .v1-pn .v1-chip{ color:#fff; }
+  /* row */
+  .rowv{ display:grid; grid-template-columns:200px 1fr; }
+  .rowv .v1-pn{ grid-row:1 / span 2; grid-column:1; padding:16px 18px; display:flex; flex-direction:column; justify-content:center; gap:10px; }
+  .rowv.st-red .v1-pn{ background:var(--alert-dark); color:#fff; } .rowv.st-yellow .v1-pn{ background:var(--amber-solid); color:#fff; }
+  .rowv.st-red .v1-loc, .rowv.st-yellow .v1-loc{ color:rgba(255,255,255,.88); }
+  .rowv .v1-main{ grid-column:2; display:grid; grid-template-columns:1fr 270px 30px; gap:28px; align-items:center; padding:16px 22px; }
+  .rowv .brief-note{ color:var(--text); font-size:13px; max-width:48ch; }
+  .rowv .v1-mrow{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .rowv .recent-action{ grid-column:2; grid-row:2; padding:9px 22px; }
+  /* box */
+  .boxv .v1-hd{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 16px; }
+  .boxv.st-red .v1-hd{ background:var(--alert-dark); color:#fff; } .boxv.st-yellow .v1-hd{ background:var(--amber-solid); color:#fff; }
+  .boxv.st-red .v1-loc, .boxv.st-yellow .v1-loc{ color:rgba(255,255,255,.88); }
+  .boxv .v1-hd .v1-chip{ color:#fff; }
+  .boxv:not(.st-red):not(.st-yellow) .v1-hd .v1-chip{ color:var(--text-faint); }
+  .boxv .v1-bd{ padding:16px 16px 14px; }
+  .boxv .v1-mrow{ display:flex; justify-content:space-between; align-items:center; margin-bottom:2px; }
+  .boxv .box-brief{ color:var(--text); font-size:12.5px; margin:12px 0 0; min-height:0; }
+  .boxv .box-recent{ margin-top:12px; padding-top:10px; border-top:1px solid var(--border); }
+  @media (max-width:980px){ .rowv{ grid-template-columns:150px 1fr; } .rowv .v1-main{ grid-template-columns:1fr; gap:12px; } }
 </style>
 </head>
 <body>
@@ -1094,33 +1138,48 @@
     window.location.href = url;
   }
 
+  // ---------- STATUS DESIGN v1 helpers ----------
+  // Check-in trace: 30 one-minute buckets. A bucket below 100% is the share of devices that reported.
+  // Prototype data is derived from the group counts; a live build would read real check-ins.
+  function traceHTML(g){
+    if (g.mission === 'off') return '<div class="v1-trace is-off"></div><div class="v1-tcap"><span>Mission off</span><span></span></div>';
+    const frac = g.total ? 1 - (g.abnormal / g.total) : 1;
+    const start = g.status === 'red' ? 14 : g.status === 'yellow' ? 20 : 30;
+    const cls = g.status === 'red' ? 'm' : 'w';
+    let out = '';
+    for (let i = 0; i < 30; i++){
+      let f = 1;
+      if (g.abnormal > 0 && i >= start){
+        f = frac;
+        if (i < start + 3) f = (1 + frac) / 2;
+        else if (i === start + 6) f = Math.min(1, frac + 0.17);
+      }
+      out += '<i' + (f < 1 ? ' class="' + cls + '"' : '') + ' style="height:' + Math.round(f * 100) + '%"></i>';
+    }
+    return '<div class="v1-trace" role="img" aria-label="Devices reporting, last 30 minutes">' + out + '</div><div class="v1-tcap"><span>30 min ago</span><span>now</span></div>';
+  }
+  function chipHTML(g){
+    const cs = cardStatus(g);
+    return '<span class="v1-chip is-' + cs + '"><span class="shp"></span>' + riskTagLabel(g.status) + '</span>';
+  }
+  function missionPill(g, cls){ return '<span class="' + cls + ' ' + g.mission + '">' + (g.mission === 'ongoing' ? 'Mission ongoing' : 'Mission off') + '</span>'; }
+  function metricHTML(g){ return '<div class="v1-metric">' + g.abnormal + ' / ' + g.total + '<small>abnormal' + (g.baseAbnormal != null ? ' · was ' + g.baseAbnormal : '') + '</small></div>'; }
+
   // ---------- ROW CARD ----------
   function rowCard(g){
     const cs = cardStatus(g);
     return `
-      <div class="group-card ${g.status !== 'green' ? 'is-risk' : ''}" data-status="${cs}" data-code="${g.code}" data-filter-status="${g.status}" data-filter-mission="${g.mission}" data-nav>
-        <div class="status-edge"></div>
-        <div class="card-main">
-          <div class="identity">
-            <span class="status-light" data-status="${cs}"></span>
-            <div class="identity-text">
-              <div class="group-code mono">${g.code}</div>
-              <div class="location">${g.location}</div>
-            </div>
+      <div class="rowv st-${g.status}" data-status="${cs}" data-code="${g.code}" data-filter-status="${g.status}" data-filter-mission="${g.mission}" data-nav>
+        <div class="v1-pn">
+          <div><div class="v1-code">${g.code}</div><div class="v1-loc">${g.location}</div></div>
+          ${chipHTML(g)}
+        </div>
+        <div class="v1-main">
+          <div class="status-col"><span class="brief-note">${g.brief}</span></div>
+          <div>
+            <div class="v1-mrow">${metricHTML(g)}${missionPill(g, 'mission-tag')}</div>
+            ${traceHTML(g)}
           </div>
-
-          <div class="status-col">
-            <span class="risk-tag" data-status="${g.status}">${riskTagLabel(g.status)}</span>
-            <span class="brief-note">${g.brief}</span>
-          </div>
-
-          <div class="number-col">
-            <div class="count-line"><span class="abnormal">${g.abnormal} abnormal</span> / ${g.total} total devices</div>
-            <div class="count-sub">${g.devices.length} shown in detail${g.baseAbnormal != null ? ' · was ' + g.baseAbnormal + ' abnormal' : ''}</div>
-          </div>
-
-          <span class="mission-tag ${g.mission}">${g.mission === 'ongoing' ? 'Mission ongoing' : 'Mission off'}</span>
-
           <button class="expand-btn" aria-label="Open group detail">${chevronRightSVG}</button>
         </div>
         ${recentActionRowHTML(g.recentAction)}
@@ -1132,35 +1191,21 @@
   function boxCard(g){
     const cs = cardStatus(g);
     return `
-      <div class="box-card ${g.status !== 'green' ? 'is-risk' : ''}" data-status="${cs}" data-code="${g.code}" data-filter-status="${g.status}" data-filter-mission="${g.mission}" data-nav>
-        <div class="box-top"></div>
-        <div class="box-body">
-          <div class="box-head">
-            <div class="box-identity">
-              <span class="status-light" data-status="${cs}"></span>
-              <span class="group-code mono">${g.code}</span>
-            </div>
-            <span class="box-mission ${g.mission}">${g.mission === 'ongoing' ? 'Ongoing' : 'Off'}</span>
-          </div>
-          <div class="box-location">${g.location}</div>
-
-          <div class="box-risk-row">
-            <span class="risk-tag" data-status="${g.status}">${riskTagLabel(g.status)}</span>
-            <span class="box-count"><span class="abnormal">${g.abnormal}</span> / ${g.total}</span>
-          </div>
-
-          <div class="box-divider"></div>
-
+      <div class="boxv st-${g.status}" data-status="${cs}" data-code="${g.code}" data-filter-status="${g.status}" data-filter-mission="${g.mission}" data-nav>
+        <div class="v1-hd">
+          <div><div class="v1-code">${g.code}</div><div class="v1-loc">${g.location}</div></div>
+          ${chipHTML(g)}
+        </div>
+        <div class="v1-bd">
+          <div class="v1-mrow">${metricHTML(g)}${missionPill(g, 'box-mission')}</div>
+          ${traceHTML(g)}
           <div class="box-brief">${g.brief}</div>
-
           ${recentActionBoxHTML(g.recentAction)}
-
           <div class="box-footer" style="margin-top:14px;">
             <span class="box-link">View group detail ${chevronRightSVG}</span>
           </div>
         </div>
       </div>
-
     `;
   }
 
