@@ -291,6 +291,29 @@
   .kpi[data-tone=blue] .kpi-val{ color:var(--primary-dark,#00468D); }
   .kpi[data-tone=blue] .kpi-chip i{ border-radius:1px; transform:rotate(45deg) scale(.85); }
   .kpi-val{ font-family:'IBM Plex Mono',monospace; font-size:30px; margin:10px 0 4px; }
+
+  /* header summary + tab-row tools */
+  .page-header{ align-items:center; gap:24px; flex-wrap:wrap; padding-bottom:16px; margin-bottom:8px; }
+  .whoami{ font-size:12px; color:var(--text-faint); margin-top:8px; }
+  .whoami b{ color:var(--text); font-weight:600; }
+  .statusbar{ display:flex; align-items:stretch; gap:0; margin:0; flex-wrap:nowrap; background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; overflow:hidden; }
+  .sb-cell{ display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:112px; padding:10px 16px; border:0; border-left:1px solid var(--border); background:none; font-family:inherit; text-align:left; }
+  .sb-cell:first-child{ border-left:0; }
+  .sb-l{ font-size:10px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--text-faint); white-space:nowrap; }
+  .sb-v{ font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:600; line-height:1.2; color:var(--text); white-space:nowrap; }
+  .sb-v small{ font-size:12px; font-weight:500; color:var(--text-muted); }
+  .sb-todo{ background:var(--primary-tint); } .sb-todo .sb-l, .sb-todo .sb-v{ color:var(--primary-dark); }
+  .sb-health{ cursor:pointer; }
+  .sb-health .sb-v{ font-family:inherit; font-size:15px; line-height:1.75; display:flex; align-items:center; gap:8px; }
+  .sb-health i{ width:10px; height:10px; border-radius:50%; background:var(--green); display:inline-block; }
+  .sb-health[data-tone=amber]{ background:var(--amber-tint); } .sb-health[data-tone=amber] .sb-v{ color:#9A5A00; } .sb-health[data-tone=amber] i{ background:currentColor; border-radius:0; clip-path:polygon(50% 0,100% 100%,0 100%); }
+  .sb-health[data-tone=red]{ background:var(--alert-dark); } .sb-health[data-tone=red] .sb-l, .sb-health[data-tone=red] .sb-v{ color:#fff; } .sb-health[data-tone=red] i{ background:#fff; border-radius:1px; }
+  .tabs{ align-items:flex-end; margin-bottom:14px; }
+  .tab-tools{ margin-left:auto; display:none; gap:6px; padding-bottom:6px; }
+  .tabs:has(.tab[data-tab=queue].active) .tab-tools{ display:flex; }
+  .tab-tools .btn{ font-size:12px; padding:5px 11px; }
+  .tab-tools .btn[disabled]{ opacity:.4; cursor:default; }
+  .detail .devchip{ margin:0; }
 </style>
 </head>
 <body>
@@ -301,21 +324,19 @@
   <div class="page-header">
     <div>
       <h1>Verification Queue</h1>
-      <div class="subtitle">Screen 3 · classify every detection as Confirmed, Unresolved or False alarm. Accuracy comes before speed.</div>
+      <div class="subtitle">Classify every detection as Confirmed, Unresolved or False alarm. Accuracy comes before speed.</div>
+      <div class="whoami">Reviewer: <b>Sammy Leung (CC)</b> · simulated mission time <span class="mono" id="simClock">—</span></div>
     </div>
-    <div class="hdr-right">
-      <div class="reviewer"><b>Sammy Leung (CC)</b><br>Reviewer · Command Center</div>
-      <div class="reviewer" style="text-align:right"><span class="mono" id="simClock">—</span><br>simulated mission time</div>
-    </div>
+    <div class="statusbar" id="statusbar"></div>
   </div>
 
-  <div class="statusbar" id="statusbar"></div>
   <div class="fatigue" id="fatigue"></div>
 
   <div class="tabs" id="tabs">
     <button class="tab active" data-tab="queue">Review queue <span class="cnt" id="cntQueue">0</span></button>
     <button class="tab" data-tab="metrics">Reliability metrics</button>
     <button class="tab" data-tab="log">Decision log <span class="cnt" id="cntLog">0</span></button>
+    <div class="tab-tools" id="tabTools"></div>
   </div>
 
   <!-- QUEUE -->
@@ -456,10 +477,10 @@ function renderKpis(){
   var pend = MR.pendingCount();
   var waiting = open.filter(function(e){ return e.status === 'unresolved' && !MR.isRecheckDue(e); }).length;
   $('statusbar').innerHTML =
-    '<button class="phase-pill" data-tone="' + ph.tone + '" id="healthBtn" title="Open reliability metrics"><i></i>' + esc(ph.label) + '</button>' +
-    '<span class="sb-stat"><b>' + pend + '</b> need a decision</span>' +
-    '<span class="sb-stat"><b>' + waiting + '</b> waiting for re-check</span>' +
-    (open.length ? '<span class="sb-muted">oldest open ' + Math.round(oldest / MR.MIN) + ' min</span>' : '<span class="sb-muted">queue is clear</span>');
+    '<button class="sb-cell sb-health" data-tone="' + ph.tone + '" id="healthBtn" title="Open reliability metrics"><span class="sb-l">System</span><span class="sb-v"><i></i>' + esc(ph.label) + '</span></button>' +
+    '<div class="sb-cell' + (pend ? ' sb-todo' : '') + '"><span class="sb-l">Need a decision</span><span class="sb-v">' + pend + '</span></div>' +
+    '<div class="sb-cell"><span class="sb-l">Waiting re-check</span><span class="sb-v">' + waiting + '</span></div>' +
+    '<div class="sb-cell"><span class="sb-l">Oldest open</span><span class="sb-v">' + (open.length ? Math.round(oldest / MR.MIN) + '<small> min</small>' : '—') + '</span></div>';
   $('kpis').innerHTML =
     kpi('Auto-detection rate', pct(auto), 'target ≥ 90% · red line < 85%', toneAuto) +
     kpi('Manual-catch fraction', pct(man), 'baseline 10% · red line > 15%', toneMan) +
@@ -617,6 +638,7 @@ function renderDeviceView(dev){
 }
 
 function renderDetail(){
+  $('tabTools').innerHTML = '';
   if (state.showDevice && state.deviceView && MR.DIRECTORY[state.deviceView]) { renderDeviceView(state.deviceView); return; }
   var e = state.selected ? MR.byId(state.selected) : null;
   if (!e) {
@@ -624,7 +646,7 @@ function renderDetail(){
     return;
   }
   var list = filtered(), idx = list.map(function(x){ return x.id; }).indexOf(e.id);
-  var nav = idx < 0 ? '' : '<div class="dnav"><span>Alert ' + (idx + 1) + ' of ' + list.length + ' in this view</span><span><button class="btn" data-nav="-1"' + (idx === 0 ? ' disabled' : '') + '>‹ Prev</button><button class="btn" data-nav="1"' + (idx === list.length - 1 ? ' disabled' : '') + '>Next ›</button></span></div>';
+  $('tabTools').innerHTML = idx < 0 ? '' : '<button class="btn" data-nav="-1"' + (idx === 0 ? ' disabled' : '') + '>‹ Prev</button><button class="btn" data-nav="1"' + (idx === list.length - 1 ? ' disabled' : '') + '>Next ›</button>';
 
   var m = '';
   m += '<div class="card"><div class="d-head">' +
@@ -654,7 +676,7 @@ function renderDetail(){
     prior.map(function(x){ return '<div class="rec-line"><span>' + x.id + ' · ' + esc(x.kind) + '</span><span class="res-pill ' + x.status + '">' + MR.STATUS_LABEL[x.status] + '</span></div>'; }).join('') +
     '<div class="rule-note">' + (prior.length ? '' : 'No other alerts this shift. ') + earlier + ' earlier alert' + (earlier === 1 ? '' : 's') + ' resolved in the last 12 h.</div></div>';
 
-  $('detail').innerHTML = nav + '<div class="dgrid"><div class="dmain">' + m + '</div><div class="dside"><div class="card" id="decisionCard">' + decisionHTML(e) + '</div></div></div>';
+  $('detail').innerHTML = '<div class="dgrid"><div class="dmain">' + m + '</div><div class="dside"><div class="card" id="decisionCard">' + decisionHTML(e) + '</div></div></div>';
 }
 
 function groupPage(g){
@@ -903,12 +925,6 @@ $('detail').addEventListener('click', function(ev){
     toast(fub.getAttribute('data-fu') === 'escalate' ? 'Escalated. Waiting for support.' : 'Retrying…');
     renderAll(); return;
   }
-  var nv = ev.target.closest('[data-nav]');
-  if (nv) {
-    var l = filtered(), i = l.map(function(x){ return x.id; }).indexOf(state.selected) + parseInt(nv.getAttribute('data-nav'), 10);
-    if (l[i]) { select(l[i].id); renderAll(); }
-    return;
-  }
   var ch = ev.target.closest('.choice');
   if (ch) { state.form.choice = ch.getAttribute('data-c'); rerenderDecision(); return; }
   var nc = ev.target.closest('[data-nc]');
@@ -926,6 +942,14 @@ $('detail').addEventListener('click', function(ev){
     return;
   }
   if (ev.target.id === 'submitBtn') submit(e);
+});
+$('tabTools').addEventListener('click', function(ev){
+  var nv = ev.target.closest('[data-nav]');
+  if (nv) {
+    var l = filtered(), i = l.map(function(x){ return x.id; }).indexOf(state.selected) + parseInt(nv.getAttribute('data-nav'), 10);
+    if (l[i]) { select(l[i].id); renderAll(); }
+    return;
+  }
 });
 $('statusbar').addEventListener('click', function(ev){
   if (ev.target.closest('#healthBtn')) document.querySelector('[data-tab="metrics"]').click();
