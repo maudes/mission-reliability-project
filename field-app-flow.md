@@ -31,7 +31,7 @@ Group membership comes from `DIRECTORY` (officer → device → group → area),
 4. **Offline-tolerant.** Reports queue locally and show "Queued, will send when connected". When the device is offline *because* of the problem, the app prompts a radio fallback.
 5. **Never block the mission.** Notifications from the control center are interrupting only when they need action. Everything else is silent. A quiet mode suppresses non-urgent items during a declared incident.
 6. **Honest status.** The app shows "Control center is checking" rather than a fake "OK". It never tells the officer a device is fine when the system is unsure.
-7. **Minimal data, on purpose.** The phone shows only key action points: what the officer must act on or check. Everything else (signal history, frame counters, channel, confidence, logs) lives on the web dashboard and the command center. If a number would not change what the officer does next, it does not belong on the phone.
+7. **Minimal data, on purpose.** The phone shows only key action points: what the officer must act on or check. Everything else (signal history, frame counters, channel, confidence, logs) lives on the web dashboard and the command center. The one exception is a short list of today's interruptions on device detail, so the officer knows which stretch was not recorded or not uploaded. If a number would not change what the officer does next, it does not belong on the phone.
 8. **Hardware stays the emergency channel.** The app has no SOS / duress button (too slow on a phone). Emergencies are triggered on the radio or camera. The app makes sure every officer sees an urgent broadcast full-screen and answers it (see 5.8).
 
 ## 4. Screen map
@@ -289,7 +289,7 @@ The home screen carries only key action points: what the officer must act on or 
 | Stays on the web / command center only | Why not on the phone |
 |---|---|
 | Heartbeat, frame counter, fps, upload KB/s | Operator diagnosis, not an officer decision |
-| 45-minute signal history | Too dense to read mid-task |
+| 45-minute per-signal history (one cell per minute) | Too dense to read mid-task. The phone shows only the list of today's interruptions on device detail |
 | Detection confidence, evidence hints | Invites second-guessing |
 | Channel, last frame, device logs | Not needed to decide on a swap |
 | Group-level status, metrics, audit log | Command center scope |
@@ -308,7 +308,9 @@ The first screen is built for an officer who has no time to read: **the current 
 
 **Below the fold (scroll down):** the **latest report** first, then Pause recording, the group message line, and **Where I am** (today's area map, last, because the officer already knows where they are).
 
-**Device detail** does not repeat the status cells. It shows the device's identity (model, firmware, MAC, serial, camera switch, who holds it), **recent recordings** (recorded clips, not live view, with upload status), and **issue history** (each item opens its report; a link opens the activity log). The clip list is sample data in the prototype, and clip playback is not built. The command center has no recording view yet, so this is a gap to close on both sides.
+**First screen** shows Recording, Connection, Data sync and Battery in one card. A problem gets colour, a word and "since HH:MM". It draws no history. The whole card opens device detail.
+
+**Device detail** does not repeat the status of your own device (a scanned device that is not yours shows it). It lists when recording, upload or connection stopped and resumed today. The order is: what happened, open issues with their progress, resolved history, recordings, and device info last. Device detail hides the tab bar and keeps one fixed action bar at the bottom: the main action for the current state, Check device (the full checklist, also when something is wrong), and a more button for report, swap and return. The list, the command center's signal history, the group pages and the dashboard all read one device state (`mr-store.js`), and `node check-data.js` checks that they agree. It then shows the device's identity (model, firmware, MAC, serial, camera switch, who holds it), **recent recordings** (recorded clips, not live view, with upload status), and **issue history** (each item opens its report; a link opens the activity log). The clip list is sample data in the prototype, and clip playback is not built. The command center has no recording view yet, so this is a gap to close on both sides.
 
 ### 5.8 Urgent broadcast (full-screen takeover)
 

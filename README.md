@@ -112,4 +112,4 @@ Most teams treat network diagnostics (L3) and user experience (L7) as separate p
 
 ---
 
-*Maintainer note: test data lives in `mr-store.js` (browser localStorage). Bump its `?v=` number in every page when it changes.*
+*Maintainer note: test data lives in `mr-store.js` (browser localStorage). Bump its `?v=` number in every page when it changes. Run `node check-data.js` after changing device data: it checks that the dashboard, group pages, field app and signal history agree.*

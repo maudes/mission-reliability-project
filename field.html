@@ -13,11 +13,11 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F5F7FA; --text:#111827; --muted:#5B6472; --faint:#8A93A1;
+  --bg:#F5F7FA; --text:#111827; --muted:#5B6472; --faint:#626A78;
   --primary:#005FBE; --primary-dark:#00468D; --primary-tint:#EAF2FC;
   --alert:#FF3838; --alert-dark:#D62828; --alert-tint:#FFF0F0;
-  --amber:#C97A12; --amber-tint:#FFF6E8; --amber-border:#F0B854;
-  --green:#1A9E5C; --green-tint:#E9F8F0;
+  --amber:#8F560A; --amber-tint:#FFF6E8; --amber-border:#F0B854;
+  --green:#127545; --green-tint:#E9F8F0;
   --grey:#F0F2F5; --surface:#fff; --border:#E2E6EC; --border-strong:#D2D8E0;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -30,7 +30,7 @@ button,input{font-family:inherit}
 .phone{width:402px;height:874px;background:var(--bg);border-radius:56px;box-shadow:0 0 0 12px #0B0F14,0 0 0 14px #3A4350,0 28px 70px rgba(0,0,0,.4);position:relative;overflow:hidden;display:flex;flex-direction:column;flex-shrink:0;padding-top:54px}
 /* iPhone 17 chrome: 402 x 874 pt screen, Dynamic Island, status bar, home indicator */
 .phone .di{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;background:#000;border-radius:20px;z-index:90;pointer-events:none}
-.phone .sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 40px;font-size:16px;font-weight:600;color:#111;z-index:80;pointer-events:none}
+.phone .sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 40px;font-size:15px;font-weight:600;color:#111;z-index:80;pointer-events:none}
 .phone .sb .ri{display:flex;align-items:center;gap:6px}
 .phone .sb svg{height:13px;width:auto}
 .phone .hi{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:140px;height:5px;border-radius:3px;background:#111;z-index:90;pointer-events:none}
@@ -41,10 +41,14 @@ button,input{font-family:inherit}
 .screen{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:18px}
 .tabbar{display:none;flex-shrink:0;background:var(--surface);border-top:1px solid var(--border);padding:6px 6px calc(8px + env(safe-area-inset-bottom));justify-content:space-around;align-items:flex-end}
 .tabbar.show{display:flex}
-.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--faint);padding:6px 10px;min-width:64px;position:relative;cursor:pointer}
+.actbar{display:none;flex-shrink:0;flex-direction:column;gap:8px;background:var(--surface);border-top:1px solid var(--border);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+.actbar.show{display:flex}.phone .actbar{padding-bottom:26px}
+.actbar .btn{margin:0}.actbar .main{display:flex;gap:8px}.actbar .main .btn:first-child{flex:1}.actbar .main .btn + .btn{width:auto;flex:none;padding-left:14px;padding-right:14px;white-space:nowrap}.actbar .main .btn.icon{width:50px;padding:0}.actbar .btn.icon svg{width:22px;height:22px}
+.actbar .more{display:flex;flex-direction:column;gap:8px}
+.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--faint);padding:6px 10px;min-width:64px;position:relative;cursor:pointer}
 .tab svg{width:24px;height:24px}
 .tab.on{color:var(--primary)}
-.tab .bdg{position:absolute;top:2px;right:14px;background:var(--alert);color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.tab .bdg{position:absolute;top:2px;right:14px;background:var(--alert-dark);color:#fff;font-size:11px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 .tab.fab{margin-top:-22px}
 .tab.fab .c{width:58px;height:58px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,95,190,.4)}
 .tab.fab .c svg{width:28px;height:28px}
@@ -53,8 +57,8 @@ button,input{font-family:inherit}
 /* top bar */
 .top{display:flex;align-items:center;gap:10px;padding:16px 16px 10px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
 .top .t{flex:1;min-width:0}
-.top .t b{display:block;font-size:16px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .t small{font-size:11.5px;color:var(--muted)}
+.top .t b{display:block;font-size:15px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .t small{font-size:11px;color:var(--muted)}
 .iconbtn{background:var(--grey);border:0;border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer}
 .iconbtn svg{width:20px;height:20px}
 .pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:100px;background:var(--grey);color:var(--muted)}
@@ -64,7 +68,7 @@ button,input{font-family:inherit}
 .pill.blue{background:var(--primary-tint);color:var(--primary)}
 
 .pad{padding:14px 16px}
-h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700}
+h2{font-size:13px;margin:18px 16px 8px;color:var(--faint);font-weight:700}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin:0 16px 12px}
 .card.flat{margin:0 0 12px}
 
@@ -72,8 +76,8 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .banner{margin:14px 16px 12px;border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center}
 .banner .dot{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
 .banner .dot svg{width:24px;height:24px}
-.banner b{font-size:18px;display:block;letter-spacing:-.01em}
-.banner small{font-size:12.5px;line-height:1.4;display:block;margin-top:2px}
+.banner b{font-size:20px;display:block;letter-spacing:-.01em}
+.banner small{font-size:13px;line-height:1.4;display:block;margin-top:2px}
 .banner.normal{background:var(--green-tint)} .banner.normal .dot{background:var(--green)} .banner.normal b{color:#0E7A44}
 .banner.watch{background:var(--amber-tint);border:1px solid var(--amber-border)} .banner.watch .dot{background:var(--amber)} .banner.watch b{color:var(--amber)}
 .banner.action{background:var(--alert-tint);border:1px solid #F8BABA} .banner.action .dot{background:var(--alert)} .banner.action b{color:var(--alert-dark)}
@@ -86,19 +90,19 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .tile.warn::before{background:var(--amber)} .tile.bad::before{background:var(--alert)}
 .tile svg{width:26px;height:26px;color:var(--green);margin-top:4px}
 .tile.warn svg{color:var(--amber)} .tile.bad svg{color:var(--alert)}
-.tile .k{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-top:6px}
-.tile .v{font-size:14.5px;font-weight:700;margin-top:2px}
+.tile .k{font-size:11px;color:var(--faint);font-weight:700;margin-top:6px}
+.tile .v{font-size:15px;font-weight:700;margin-top:2px}
 .tile.warn .v{color:var(--amber)} .tile.bad .v{color:var(--alert-dark)}
-.tile .s{font-size:10.5px;color:var(--muted);margin-top:2px;min-height:13px}
+.tile .s{font-size:11px;color:var(--muted);margin-top:2px;min-height:13px}
 
 /* buttons */
-.btn{width:100%;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);border-radius:14px;min-height:56px;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;padding:0 16px}
+.btn{width:100%;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);border-radius:14px;min-height:56px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;padding:0 16px}
 .btn svg{width:22px;height:22px}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
-.btn.danger{background:var(--alert);border-color:var(--alert);color:#fff}
-.btn.ghost{background:transparent;border-color:transparent;color:var(--primary);min-height:44px;font-size:14px}
+.btn.danger{background:var(--alert-dark);border-color:var(--alert);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--primary);min-height:44px;font-size:15px}
 .btn[disabled]{opacity:.45;pointer-events:none}
-.btn.sm{min-height:44px;font-size:14px;border-radius:12px}
+.btn.sm{min-height:44px;font-size:15px;border-radius:12px}
 .btns{display:flex;flex-direction:column;gap:10px;margin:0 16px 14px}
 .btns.h{flex-direction:row}
 .btns.h .btn{flex:1}
@@ -109,57 +113,57 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .row .ico svg{width:22px;height:22px}
 .row .b{flex:1;min-width:0}
 .row .b b{display:block;font-size:15px}
-.row .b small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.4}
+.row .b small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.4}
 .row .chev{width:18px;height:18px;color:var(--faint)}
 .row.off{opacity:.55;cursor:default}
 
 /* kv */
-.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 10px;font-size:13.5px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 10px;font-size:13px}
 .kv dt{color:var(--faint)} .kv dd{margin:0;font-weight:500;word-break:break-all}
 
 /* forms */
 .field{margin:0 16px 14px}
-.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
-.field input{width:100%;border:1px solid var(--border-strong);border-radius:12px;padding:0 14px;height:52px;font-size:16px;background:var(--surface)}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;border:1px solid var(--border-strong);border-radius:12px;padding:0 14px;height:52px;font-size:15px;background:var(--surface)}
 .field input:focus{outline:2px solid var(--primary);border-color:var(--primary)}
 .err{margin:0 16px 12px;background:var(--alert-tint);color:var(--alert-dark);border:1px solid #F8BABA;border-radius:12px;padding:10px 12px;font-size:13px;display:none;line-height:1.45}
 .err.show{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 16px 14px}
-.chip{border:1px solid var(--border-strong);background:var(--surface);color:var(--muted);border-radius:100px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
+.chip{border:1px solid var(--border-strong);background:var(--surface);color:var(--muted);border-radius:100px;padding:10px 14px;font-size:15px;font-weight:600;cursor:pointer;min-height:44px}
 .chip.on{background:var(--text);border-color:var(--text);color:#fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 14px}
-.tbtn{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 12px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:600;text-align:center;cursor:pointer;line-height:1.3}
+.tbtn{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 12px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;text-align:center;cursor:pointer;line-height:1.3}
 .tbtn svg{width:30px;height:30px;color:var(--primary)}
 .tbtn.on{border-color:var(--primary);background:var(--primary-tint)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 14px}
-.seg button{border:2px solid var(--border-strong);background:var(--surface);border-radius:14px;min-height:64px;font-size:14.5px;font-weight:700;cursor:pointer;padding:8px;line-height:1.3}
-.seg button small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.seg button{border:2px solid var(--border-strong);background:var(--surface);border-radius:14px;min-height:64px;font-size:15px;font-weight:700;cursor:pointer;padding:8px;line-height:1.3}
+.seg button small{display:block;font-weight:500;color:var(--muted);font-size:11px}
 .seg button.on.u{border-color:var(--alert);background:var(--alert-tint);color:var(--alert-dark)}
 .seg button.on.n{border-color:var(--primary);background:var(--primary-tint);color:var(--primary-dark)}
-.hint{font-size:12px;color:var(--muted);margin:0 16px 12px;line-height:1.5}
+.hint{font-size:13px;color:var(--muted);margin:0 16px 12px;line-height:1.5}
 
 /* scan */
 .vf{margin:14px 16px;background:#0F1620;border-radius:18px;height:200px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .vf::after{content:'';position:absolute;left:12%;right:12%;height:2px;background:var(--alert);box-shadow:0 0 12px var(--alert);animation:scanl 2s ease-in-out infinite alternate}
 @keyframes scanl{from{top:22%}to{top:78%}}
 .vf .br{position:absolute;width:150px;height:150px;border:3px solid #fff;border-radius:18px;clip-path:polygon(0 0,28% 0,28% 3px,3px 3px,3px 28%,0 28%,0 0,72% 0,100% 0,100% 28%,calc(100% - 3px) 28%,calc(100% - 3px) 3px,72% 3px,72% 0,100% 100%,0 100%,0 72%,3px 72%,3px calc(100% - 3px),28% calc(100% - 3px),28% 100%,72% 100%,72% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 72%,100% 72%)}
-.vf small{position:absolute;bottom:10px;color:#9AA6B6;font-size:11.5px}
-.qr{display:flex;align-items:center;gap:12px;padding:12px;border:1px dashed var(--border-strong);border-radius:12px;background:var(--surface);margin:0 16px 8px;width:calc(100% - 32px);text-align:left;cursor:pointer;font-size:14px}
+.vf small{position:absolute;bottom:10px;color:#9AA6B6;font-size:11px}
+.qr{display:flex;align-items:center;gap:12px;padding:12px;border:1px dashed var(--border-strong);border-radius:12px;background:var(--surface);margin:0 16px 8px;width:calc(100% - 32px);text-align:left;cursor:pointer;font-size:15px}
 .qr svg{width:30px;height:30px;color:var(--text);flex-shrink:0}
-.qr small{display:block;color:var(--muted);font-size:12px}
+.qr small{display:block;color:var(--muted);font-size:13px}
 .manual{display:flex;gap:8px;margin:6px 16px 0}
-.manual input{flex:1;height:48px;border:1px solid var(--border-strong);border-radius:12px;padding:0 12px;font-size:15px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase}
+.manual input{flex:1;height:48px;border:1px solid var(--border-strong);border-radius:12px;padding:0 12px;font-size:15px;font-family:'IBM Plex Mono',monospace;}
 .manual button{height:48px;border-radius:12px;border:0;background:var(--text);color:#fff;font-weight:600;padding:0 16px;cursor:pointer}
 
 /* timeline / state */
 .tl{border-left:3px solid var(--border-strong);margin:8px 0 0 6px;padding-left:14px}
 .tl.blue{border-color:var(--primary)} .tl.amber{border-color:var(--amber)} .tl.green{border-color:var(--green)} .tl.red{border-color:var(--alert)}
 .tl b{font-size:15px;display:block} .tl span{font-size:13px;color:var(--muted);line-height:1.45;display:block;margin-top:2px}
-.step{display:flex;gap:10px;align-items:center;padding:10px 0;font-size:14.5px;border-bottom:1px solid var(--border)}
+.step{display:flex;gap:10px;align-items:center;padding:10px 0;font-size:15px;border-bottom:1px solid var(--border)}
 .step:last-child{border:0}
 .step .m{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--grey);color:var(--faint);flex-shrink:0}
 .step .m svg{width:16px;height:16px}
-.step.ok .m{background:var(--green);color:#fff} .step.bad .m{background:var(--alert);color:#fff} .step.run .m{background:var(--primary-tint);color:var(--primary)}
+.step.ok .m{background:var(--green);color:#fff} .step.bad .m{background:var(--alert-dark);color:#fff} .step.run .m{background:var(--primary-tint);color:var(--primary)}
 .spin{width:14px;height:14px;border:2px solid var(--primary);border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .stepper{display:flex;gap:4px;margin:12px 16px}
@@ -168,29 +172,29 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 /* inbox card */
 .msg{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;margin:0 16px 12px}
 .msg.open{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-tint)}
-.msg .h{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-bottom:6px}
+.msg .h{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-bottom:6px}
 .msg .h b{color:var(--muted)}
 .msg p{margin:0 0 10px;font-size:15px;line-height:1.45}
 .msg .ans{font-size:13px;color:var(--green);font-weight:600}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
-.opts button{flex:1;min-width:30%;min-height:48px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface);font-weight:600;font-size:14px;cursor:pointer;padding:6px}
+.opts button{flex:1;min-width:30%;min-height:48px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface);font-weight:600;font-size:15px;cursor:pointer;padding:6px}
 .opts button.p{background:var(--primary);border-color:var(--primary);color:#fff}
 
-.toast{position:absolute;left:16px;right:16px;bottom:116px;background:#111827;color:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.4;z-index:20;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s}
+.toast{position:absolute;left:16px;right:16px;bottom:116px;background:#111827;color:#fff;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.4;z-index:20;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s}
 .toast.show{opacity:1;transform:none}
 
 .login{padding:56px 0 20px}
 .login .logo{width:64px;height:64px;border-radius:18px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 16px 16px}
 .login .logo svg{width:36px;height:36px}
-.login h1{font-size:24px;margin:0 16px 4px;letter-spacing:-.02em}
-.login p{margin:0 16px 22px;color:var(--muted);font-size:14px}
-.demo{margin:20px 16px 0;font-size:12px;color:var(--muted)}
+.login h1{font-size:26px;margin:0 16px 4px;letter-spacing:-.02em}
+.login p{margin:0 16px 22px;color:var(--muted);font-size:15px}
+.demo{margin:20px 16px 0;font-size:13px;color:var(--muted)}
 .demo .chips{margin:8px 0 0}
-.demo .chip{font-size:12.5px;padding:8px 12px;min-height:38px}
+.demo .chip{font-size:13px;padding:8px 12px;min-height:38px}
 
 /* on-duty additions */
-.tick{margin:0 16px 12px;border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 0 0 12px;min-height:46px;overflow:hidden;font-size:14px;font-weight:600;width:calc(100% - 32px);border:0;text-align:left;cursor:pointer}
-.tick.red{background:var(--alert);color:#fff}
+.tick{margin:0 16px 12px;border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 0 0 12px;min-height:46px;overflow:hidden;font-size:15px;font-weight:600;width:calc(100% - 32px);border:0;text-align:left;cursor:pointer}
+.tick.red{background:var(--alert-dark);color:#fff}
 .tick.blue{background:var(--primary-tint);color:var(--primary-dark);border:1px solid #BCD6F3;font-weight:500}
 .tick .ti{width:20px;height:20px;flex-shrink:0}
 .tick .ti svg{width:20px;height:20px}
@@ -211,23 +215,23 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .pill.dark{background:#111827;color:#fff}
 .ct .ctr{display:flex;gap:12px;align-items:flex-start}
 .av{width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
-.av.big{width:84px;height:84px;font-size:28px}
+.av.big{width:84px;height:84px;font-size:26px}
 .ct b{display:block;font-size:15px}
-.ct small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}
+.ct small{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:2px}
 .ct .pv{margin-top:10px;padding:8px 10px;background:var(--grey);border-radius:10px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ct .pv.empty{font-style:italic;color:var(--faint)}
 .online{color:var(--green);font-weight:600}
 .bub{max-width:82%;padding:10px 12px;border-radius:16px;margin:0 16px 8px;font-size:15px;line-height:1.4;width:fit-content}
 .bub.cc{background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px}
 .bub.me{background:var(--primary);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
-.bub small{display:block;font-size:10.5px;opacity:.7;margin-top:3px}
+.bub small{display:block;font-size:11px;opacity:.7;margin-top:3px}
 .empty{text-align:center;padding:36px 24px 10px}
 .empty .eic{width:64px;height:64px;border-radius:50%;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 .empty .eic svg{width:30px;height:30px}
-.empty b{font-size:16px;display:block} .empty p{margin:6px 0 16px;font-size:13px;color:var(--muted);line-height:1.5}
+.empty b{font-size:15px;display:block} .empty p{margin:6px 0 16px;font-size:13px;color:var(--muted);line-height:1.5}
 .empty .chips{justify-content:center;margin:0}
 .composer{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);padding:10px 12px;display:flex;gap:8px}
-.composer input{flex:1;height:48px;border:1px solid var(--border-strong);border-radius:24px;padding:0 16px;font-size:16px}
+.composer input{flex:1;height:48px;border:1px solid var(--border-strong);border-radius:24px;padding:0 16px;font-size:15px}
 .composer .send{width:48px;height:48px;border-radius:50%;border:0;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .composer .send svg{width:22px;height:22px}
 .qrow{display:flex;gap:8px;overflow-x:auto;padding:0 16px 10px}
@@ -235,8 +239,8 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .overlay{position:absolute;inset:0;background:rgba(17,24,39,.96);color:#fff;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:30px}
 .overlay.show{display:flex}
 .overlay small{color:#9AA6B6;font-size:13px}
-.overlay .cs{font-size:20px;font-weight:600;margin:10px 0 18px;font-family:'IBM Plex Mono',monospace}
-.overlay .endc{background:var(--alert);color:#fff;border:0;border-radius:100px;height:56px;padding:0 28px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer}
+.overlay .cs{font-size:20px;font-weight:600;margin:10px 0 18px;font-variant-numeric:tabular-nums}
+.overlay .endc{background:var(--alert-dark);color:#fff;border:0;border-radius:100px;height:56px;padding:0 28px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer}
 .overlay .endc svg{width:22px;height:22px;transform:rotate(135deg)}
 .faceic{width:96px;height:96px;border:3px solid #fff;border-radius:28px;display:flex;align-items:center;justify-content:center;animation:pulse 1.2s ease-in-out infinite}
 .faceic svg{width:56px;height:56px}
@@ -246,11 +250,11 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 
 /* side panel */
 .side{flex:0 1 560px;min-width:280px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 10px;align-content:start;background:var(--surface);border-radius:18px;padding:20px;box-shadow:0 8px 28px rgba(0,0,0,.12);align-self:flex-start;margin-top:20px;max-height:calc(100vh - 40px);overflow-y:auto}
-.side h3{margin:0;font-size:16px;grid-column:1/-1} .side p{margin:0 0 6px;font-size:12.5px;color:var(--muted);line-height:1.5;grid-column:1/-1}
-.side h4{grid-column:1/-1;margin:14px 0 0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.side h3{margin:0;font-size:15px;grid-column:1/-1} .side p{margin:0 0 6px;font-size:13px;color:var(--muted);line-height:1.5;grid-column:1/-1}
+.side h4{grid-column:1/-1;margin:14px 0 0;font-size:11px;color:var(--faint)}
 .side button,.side a{display:block;width:100%;text-align:left;border:1px solid var(--border-strong);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:0;cursor:pointer;color:var(--text);text-decoration:none}
 .side button:hover,.side a:hover{background:var(--grey)}
-.side button small{display:block;font-weight:400;color:var(--muted);margin-top:2px;font-size:11.5px}
+.side button small{display:block;font-weight:400;color:var(--muted);margin-top:2px;font-size:11px}
 .side .on{background:var(--primary-tint);border-color:var(--primary);color:var(--primary-dark)}
 
 @media (max-width:760px){ .side{display:none} }
@@ -265,15 +269,15 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .urgent{position:absolute;inset:0;z-index:40;background:#C62222;color:#fff;display:none;flex-direction:column;padding:22px 20px 20px;overflow-y:auto}
 .urgent.show{display:flex}
 .urgent .u-top{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
-.urgent .u-tag{background:#fff;color:#C62222;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:4px 10px;font-size:13px}
-.urgent .u-from{margin-top:14px;font-size:14px;opacity:.92}
-.urgent .u-text{font-size:27px;line-height:1.22;font-weight:700;margin:8px 0 12px}
+.urgent .u-tag{background:#fff;color:#C62222;font-weight:800;border-radius:6px;padding:4px 10px;font-size:13px}
+.urgent .u-from{margin-top:14px;font-size:15px;opacity:.92}
+.urgent .u-text{font-size:26px;line-height:1.22;font-weight:700;margin:8px 0 12px}
 .urgent .u-loc{display:inline-flex;align-self:flex-start;background:rgba(255,255,255,.18);border-radius:9px;padding:7px 12px;font-size:15px;font-weight:600;margin-bottom:14px}
-.urgent .u-stat{background:rgba(0,0,0,.2);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;margin-bottom:12px}
+.urgent .u-stat{background:rgba(0,0,0,.2);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5;margin-bottom:12px}
 .urgent .u-stat b{display:block;font-size:15px;margin-bottom:2px}
-.urgent .u-note{background:rgba(255,255,255,.16);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.45;margin-bottom:12px}
+.urgent .u-note{background:rgba(255,255,255,.16);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;margin-bottom:12px}
 .urgent .u-sp{flex:1;min-height:12px}
-.urgent .ub{width:100%;border:0;border-radius:14px;min-height:56px;font-size:17px;font-weight:700;cursor:pointer;margin-top:10px;font-family:inherit}
+.urgent .ub{width:100%;border:0;border-radius:14px;min-height:56px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px;font-family:inherit}
 .urgent .ub.p{background:#fff;color:#C62222}
 .urgent .ub.s{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.5)}
 .urgent .ub.g{background:transparent;color:#fff;min-height:44px;font-size:15px;text-decoration:underline}
@@ -283,97 +287,74 @@ h2{font-size:13px;margin:18px 16px 8px;text-transform:uppercase;letter-spacing:.
 .ubar{position:absolute;left:12px;right:12px;bottom:104px;z-index:22;display:none}
 .ubar.show{display:block}
 .ubar button{width:100%;background:#C62222;color:#fff;border:0;border-radius:14px;min-height:50px;padding:8px 14px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(198,34,34,.35);font-family:inherit}
-.ubar b{display:block;font-size:14px;font-weight:700}
+.ubar b{display:block;font-size:15px;font-weight:700}
 /* On duty: compact status and action group */
 .devcard{margin:0 16px 12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
-.devhead{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;background:none;border:0;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px;text-align:left;font-family:inherit;color:var(--text)}
-.devhead .mono{font-weight:700}.devhead small{color:var(--muted);flex:1;font-size:12px}.devhead .go{color:var(--primary);font-size:12.5px;font-weight:600}
+.devhead{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;background:none;border:0;border-bottom:1px solid var(--border);cursor:pointer;font-size:15px;text-align:left;font-family:inherit;color:var(--text)}
+.devhead .mono{font-weight:700}.devhead small{color:var(--muted);flex:1;font-size:13px}.devhead .go{color:var(--primary);font-size:13px;font-weight:600}
 .mini4{display:grid;grid-template-columns:repeat(4,1fr)}
 .mc{padding:9px 4px 10px;text-align:center;border-right:1px solid var(--border)}.mc:last-child{border-right:0}
 .mc svg{width:18px;height:18px;color:var(--green)}.mc.warn svg,.mc.warn .v{color:var(--amber)}.mc.bad svg,.mc.bad .v{color:var(--alert-dark)}
-.mc .k{font-size:9.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-top:3px}
-.mc .v{font-size:12.5px;font-weight:700;margin-top:1px;line-height:1.15}
+.mc .k{font-size:11px;color:var(--faint);font-weight:700;margin-top:3px}
+.mc .v{font-size:13px;font-weight:700;margin-top:1px;line-height:1.15}
 .hact{margin:0 16px 12px;display:flex;flex-direction:column;gap:10px}
-.hact .btn{min-height:58px;font-size:17px;font-weight:700}
+.hact .btn{min-height:58px;font-size:15px;font-weight:700}
 .h3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.a3{background:var(--surface);border:1px solid var(--border-strong);border-radius:12px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text);font-family:inherit}
+.a3{background:var(--surface);border:1px solid var(--border-strong);border-radius:12px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text);font-family:inherit}
 .a3 svg{width:22px;height:22px;color:var(--primary)}.a3.warn svg{color:var(--alert)}
 /* On duty first screen: big, simple, one glance */
-.devhead2{display:flex;align-items:baseline;gap:8px;width:calc(100% - 32px);margin:0 16px 8px;padding:0;background:none;border:0;cursor:pointer;font-size:15px;text-align:left;font-family:inherit;color:var(--text)}
-.devhead2 .mono{font-weight:700;font-size:16px}.devhead2 small{color:var(--muted);flex:1;font-size:13px}.devhead2 .go{color:var(--primary);font-size:14px;font-weight:600}
-.ind.big{gap:10px;margin:0 16px 14px}
-.ind.big .tile{display:flex;align-items:center;gap:12px;text-align:left;padding:16px 14px;border-radius:16px}
-.ind.big .tile::before{top:0;left:0;right:0;height:4px}
-.ind.big .tile svg{width:32px;height:32px;margin:0;flex-shrink:0}
-.ind.big .tile .k{margin:0;font-size:11px}
-.ind.big .tile .v{font-size:19px;margin-top:2px;line-height:1.15}
-.hact .btn{min-height:68px;font-size:19px;border-radius:16px}
+.hact .btn{min-height:68px;font-size:20px;border-radius:16px}
 .hact .btn svg{width:26px;height:26px}
-.a3{min-height:84px;border-radius:14px;font-size:13.5px;gap:6px}
+.a3{min-height:84px;border-radius:14px;font-size:13px;gap:6px}
 .a3 svg{width:26px;height:26px}
 /* first screen fills the viewport: status, device, actions. Everything else is below the fold. */
 .fold{min-height:100%;display:flex;flex-direction:column;justify-content:space-between}
 .fold>.banner{margin-bottom:0;flex:1 1 auto;max-height:200px;padding:22px 18px;gap:16px}
 .fold>.banner .dot{width:60px;height:60px}.fold>.banner .dot svg{width:32px;height:32px}
-.fold>.banner b{font-size:24px}.fold>.banner small{font-size:14px;margin-top:4px;line-height:1.35}
-.devblock .ind.big{margin-bottom:0}
-.ind.big .tile{padding:20px 14px}
-.ind.big .tile .v{font-size:20px}
+.fold>.banner b{font-size:26px}.fold>.banner small{font-size:15px;margin-top:4px;line-height:1.35}
 .hact{margin-bottom:6px}
 .hact .btn{min-height:72px;font-size:20px}
 .a3{min-height:92px}
 
 /* status design v1: quiet when fine, tinted for warning, solid red for failure, 30-minute trace per tile */
-.ind.big .tile{display:block;position:relative;text-align:left;padding:14px 14px 12px;border-radius:16px;border:1px solid var(--border);background:var(--surface)}
-.ind.big .tile::before{display:none}
-.ind.big .tile .tt{display:flex;align-items:center;gap:10px}
-.ind.big .tile svg{width:28px;height:28px;color:#7B8696;margin:0;flex-shrink:0}
-.ind.big .tile .k{color:var(--faint)}
-.ind.big .tile .v{color:var(--text);font-weight:600}
-.ind.big .tile .shp{position:absolute;top:12px;right:12px;width:9px;height:9px;background:var(--faint);border-radius:50%}
-.ind.big .tile.warn{background:var(--amber-tint);border:1.5px solid var(--amber-border)}
-.ind.big .tile.warn svg,.ind.big .tile.warn .k,.ind.big .tile.warn .v{color:#9A5A00}
-.ind.big .tile.warn .shp{background:#9A5A00;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.ind.big .tile.bad{background:var(--alert-dark);border:2px solid var(--alert-dark)}
-.ind.big .tile.bad svg,.ind.big .tile.bad .k,.ind.big .tile.bad .v{color:#fff}
-.ind.big .tile.bad .shp{background:#fff;border-radius:1px}
-.ind.big .tile .tr{display:flex;gap:2px;height:22px;align-items:flex-end;margin-top:12px}
-.ind.big .tile .tr i{flex:1;background:#CBD2DC;border-radius:1px}
-.ind.big .tile.warn .tr i{background:#E6D5B5}.ind.big .tile.warn .tr i.w{background:#E0A030}
-.ind.big .tile.bad .tr i{background:rgba(255,255,255,.4)}.ind.big .tile.bad .tr i.m{background:#6E0E0E}
-.ind.big .tile .trc{display:flex;justify-content:space-between;font:9px 'IBM Plex Mono',monospace;color:var(--faint);margin-top:4px}
-.ind.big .tile.warn .trc{color:#9A5A00}.ind.big .tile.bad .trc{color:rgba(255,255,255,.85)}
 
 /* home rhythm: one 14px gap between every block, same 16px side margin */
 .fold{justify-content:flex-start;gap:14px;padding-bottom:12px}
 .fold>.banner{margin:0 16px}
 .fold>.row{margin:0 16px}
-.devblock{display:flex;flex-direction:column;gap:10px}
-.devhead2{margin:0 16px;align-items:center}
-.devblock .ind.big{margin:0 16px}
 .fold>.hact{margin:0 16px;gap:14px}
 .hact{margin-bottom:0}
 /* status card: solid colored block with shape + word, replaces the thin left line */
 .stc{margin:14px 16px 12px;border-radius:16px;padding:16px 16px 18px;color:#fff;background:var(--primary)}
 .stc.amber{background:#A85F00}.stc.green{background:#14804A}.stc.red{background:var(--alert-dark)}
-.stc .lbl{display:inline-flex;align-items:center;gap:7px;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;opacity:.95}
+.stc .lbl{display:inline-flex;align-items:center;gap:7px;font:700 11px 'IBM Plex Sans',sans-serif;opacity:.95}
 .stc .lbl i{width:10px;height:10px;background:#fff;display:inline-block}
 .stc.green .lbl i{border-radius:50%}.stc.amber .lbl i{clip-path:polygon(50% 0,100% 100%,0 100%)}.stc.red .lbl i{border-radius:1px}.stc.blue .lbl i{transform:rotate(45deg) scale(.85);border-radius:1px}
 .stc b{display:block;font-size:20px;line-height:1.2;margin-top:10px;letter-spacing:-.01em}
-.stc span.s{display:block;font-size:14px;line-height:1.4;margin-top:4px;opacity:.92}
+.stc span.s{display:block;font-size:15px;line-height:1.4;margin-top:4px;opacity:.92}
 /* issue history: open items are filled and carry a solid status chip, resolved ones stay quiet */
 .row.iss.blue{background:var(--primary-tint);border:1.5px solid #9DBFE8}
 .row.iss.amber{background:var(--amber-tint);border:1.5px solid var(--amber-border)}
 .row.iss.red{background:var(--alert-tint);border:1.5px solid var(--alert-dark)}
-.row.iss .sc{display:inline-flex;align-items:center;gap:6px;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:6px;color:#fff;background:var(--primary);white-space:nowrap;flex-shrink:0}
+.row.iss .sc{display:inline-flex;align-items:center;gap:6px;font:700 11px 'IBM Plex Sans',sans-serif;padding:5px 9px;border-radius:6px;color:#fff;background:var(--primary);white-space:nowrap;flex-shrink:0}
 .row.iss .sc i{width:8px;height:8px;background:#fff;display:inline-block}
 .row.iss.amber .sc{background:#A85F00}.row.iss.amber .sc i{clip-path:polygon(50% 0,100% 100%,0 100%)}
 .row.iss.red .sc{background:var(--alert-dark)}.row.iss.red .sc i{border-radius:1px}
 .row.iss.blue .sc i{transform:rotate(45deg) scale(.9);border-radius:1px}
 .row.iss.green .sc{background:transparent;color:var(--faint);padding:5px 0}.row.iss.green .sc i{background:var(--faint);border-radius:50%}
 .row.iss.green .b b{color:var(--muted);font-weight:600}
-h3.grp{font-size:12px;margin:14px 16px 8px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px}
-h3.grp .n{font:700 11px 'IBM Plex Mono',monospace;background:var(--grey);border-radius:99px;padding:1px 8px}
+h3.grp{font-size:13px;margin:14px 16px 8px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px}
+h3.grp .n{font:700 11px 'IBM Plex Sans',sans-serif;background:var(--grey);border-radius:99px;padding:1px 8px}
+.statcard{display:block;width:calc(100% - 32px);margin:0 16px 14px;padding:4px 16px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);font:inherit;text-align:left}
+button.statcard{cursor:pointer}
+.statcard .sc-h{display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-size:15px;font-weight:700}.statcard .sc-h svg{width:20px;height:20px}
+.statcard .sr{display:flex;justify-content:space-between;gap:12px;padding:12px 0;font-size:15px;font-variant-numeric:tabular-nums}
+.statcard .sr + .sr,.statcard .sc-h + .sr{border-top:1px solid var(--border)}
+.statcard .sr.warn{color:#9A5A00;font-weight:600}.statcard .sr.bad{color:var(--alert-dark);font-weight:600}
+.daylog{padding:14px 16px;font-size:15px}.daylog p{margin:0}.daylog ol{list-style:none;margin:0;padding:0}
+.daylog li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:5px 0;font-variant-numeric:tabular-nums}
+.daylog li.warn span{color:#9A5A00;font-weight:600}.daylog li.bad span{color:var(--alert-dark);font-weight:600}
+.step.warn .m{background:var(--amber-tint);color:#9A5A00}
 </style>
 </head>
 <body>
@@ -399,7 +380,7 @@ h3.grp .n{font:700 11px 'IBM Plex Mono',monospace;background:var(--grey);border-
   <button data-demo="unres">Mark unresolved, check back in 15 min</button>
   <button data-demo="false">Mark false alarm</button>
   <button data-demo="cmsg">Operator replies in the chat<small>Adds a message from your paired operator</small></button>
-  <button data-demo="broadcast">Broadcast urgent message<small>“Officer down · 2F OB” → full-screen takeover on the phone</small></button>
+  <button data-demo="broadcast">Broadcast urgent message<small>“Officer down, 2F OB” → full-screen takeover on the phone</small></button>
   <button data-demo="mate">A teammate says “going”<small>Marcus Webb, ETA 2 min</small></button>
   <button data-demo="bcradio">You answer on the radio instead<small>Control center logs it; the phone updates itself</small></button>
   <button data-demo="bcenough">Control center: enough units<small>Others see “stand by”</small></button>
@@ -413,14 +394,14 @@ h3.grp .n{font:700 11px 'IBM Plex Mono',monospace;background:var(--grey);border-
   <button data-demo="chclear">Clear group channel<small>Shows the empty state</small></button>
   <button data-demo="chatclear">Clear my chats<small>Shows the empty state</small></button>
   <h4>See the other side</h4>
-  <a href="verification.html" target="_blank" rel="noopener">Open command center · verification queue ↗</a>
-  <a href="index.html" target="_blank" rel="noopener">Open command center · dashboard ↗</a>
+  <a href="verification.html" target="_blank" rel="noopener">Open command center verification queue ↗</a>
+  <a href="index.html" target="_blank" rel="noopener">Open command center dashboard ↗</a>
   <h4>Reset</h4>
   <button data-demo="reset">Reset all demo data</button>
   <p style="margin:14px 0 0">Prototype scope: QR scanning is simulated with sample codes. The production app will use the real camera.</p>
 </aside>
 
-<script src="mr-store.js?v=18"></script>
+<script src="mr-store.js?v=23"></script>
 <script>
 (function(){
 'use strict';
@@ -449,13 +430,14 @@ Object.keys(MR.DIRECTORY).forEach(function(d){
   USERS[o.officer.toLowerCase().replace(/\s+/g, '.')] = {name:o.officer, device:d, group:o.group, area:o.area};
 });
 var DEMO_USERS = [['priya.nair','Priya Nair','device healthy'], ['john.acuri','John Acuri','recording stuck'], ['lena.ortiz','Lena Ortiz','battery 12%']];
-var MISSION_BY_GROUP = {'GROUP A':'Harbor Terminal Patrol','GROUP B':'Memorial Hospital · Day Shift','GROUP C':'Central Station · Day','GROUP D':'East Campus Security'};
+var MISSION_BY_GROUP = {};
+Object.keys(MR.SITES).forEach(function(g){ MISSION_BY_GROUP[g] = MR.SITES[g] + ' Day Shift'; });
 var SPARES = {'BWC-B21':{group:'GROUP B'}, 'BWC-B22':{group:'GROUP B'}};
 var SHIFT = {start:'06:00', end:'14:00'};
 var DRAIN = 0.12;   /* % per minute, baseline */
 var CONTACTS = [
-  {id:'op',  name:'Tanya Sipowitz', init:'TS', role:'Operator · group desk',  what:'Mission status, channel and area questions', ch:'Radio channel 1'},
-  {id:'dev', name:'Sammy Leung',    init:'SL', role:'Reviewer · device desk', what:'Device problems, swaps and verification',    ch:'Radio channel 2'}
+  {id:'op',  name:'Tanya Sipowitz', init:'TS', role:'Operator group desk',  what:'Mission status, channel and area questions', ch:'Radio channel 1'},
+  {id:'dev', name:'Sammy Leung',    init:'SL', role:'Reviewer device desk', what:'Device problems, swaps and verification',    ch:'Radio channel 2'}
 ];
 var SEED_CHAT = {
   'john.acuri':[{w:'dev', from:'cc', t:'Hi John, we see BWC-B04 is not uploading. Can you check if the camera light is on?', ago:12},
@@ -468,11 +450,11 @@ var HR = 3600000;
 function missionsFor(u){
   var name = MISSION_BY_GROUP[u.group] || 'Field Mission';
   return [
-    {id:'m-now', n:name, kind:'active', t:SHIFT.start + '–' + SHIFT.end + ' UTC · ' + u.group + ' · ' + u.area},
-    {id:'m-up1', n:'Marathon Route Support', kind:'upcoming', t:'Sat 07-11 · 05:00–15:00'},
-    {id:'m-p1', n:'Night Patrol · 07-04', kind:'past', start:Date.UTC(2026,6,4,22,0), end:Date.UTC(2026,6,5,6,0)},
-    {id:'m-p2', n:'Gala Security · 07-03', kind:'past', start:Date.UTC(2026,6,3,18,0), end:Date.UTC(2026,6,4,2,0)},
-    {id:'m-p3', n:'Harbor Drill · 07-01', kind:'past', start:Date.UTC(2026,6,1,9,0), end:Date.UTC(2026,6,1,18,0)}
+    {id:'m-now', n:name, kind:'active', t:SHIFT.start + '–' + SHIFT.end + ' UTC ' + u.group + ' ' + u.area},
+    {id:'m-up1', n:'Marathon Route Support', kind:'upcoming', t:'Sat 07-11 05:00–15:00'},
+    {id:'m-p1', n:'Night Patrol 07-04', kind:'past', start:Date.UTC(2026,6,4,22,0), end:Date.UTC(2026,6,5,6,0)},
+    {id:'m-p2', n:'Gala Security 07-03', kind:'past', start:Date.UTC(2026,6,3,18,0), end:Date.UTC(2026,6,4,2,0)},
+    {id:'m-p3', n:'Harbor Drill 07-01', kind:'past', start:Date.UTC(2026,6,1,9,0), end:Date.UTC(2026,6,1,18,0)}
   ];
 }
 function leftMs(m){ return m.end + WINDOW_H * HR - MR.now(); }
@@ -481,9 +463,9 @@ function dstr(ms){ return new Date(ms).toISOString().slice(5, 10) + ' ' + new Da
 function recordsFor(m){
   var d = me().device;
   return {
-    'm-p1':[['05:40','Shift-end check · battery 41%, synced'],['03:42','Recording paused · patient exam (6 min)'],['01:15','Swap BWC-B07 → ' + d],['22:10','Check-out ' + d]],
-    'm-p2':[['01:30','Report · battery low, battery pack issued'],['19:05','Group message acknowledged'],['18:02','Check-out ' + d]],
-    'm-p3':[['17:40','Shift-end check · all good'],['12:20','Resync completed'],['09:03','Check-out ' + d]]
+    'm-p1':[['05:40','Shift-end check battery 41%, synced'],['03:42','Recording paused patient exam (6 min)'],['01:15','Swap BWC-B07 → ' + d],['22:10','Check-out ' + d]],
+    'm-p2':[['01:30','Report battery low, battery pack issued'],['19:05','Group message acknowledged'],['18:02','Check-out ' + d]],
+    'm-p3':[['17:40','Shift-end check all good'],['12:20','Resync completed'],['09:03','Check-out ' + d]]
   }[m.id] || [];
 }
 function amendChain(dev){
@@ -536,7 +518,7 @@ var P = {
   history:'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v4l3 2',
   lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
   plus:'M12 5v14M5 12h14',
-  chip:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4'
+  verify:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5'
 };
 function ic(n){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (P[n] || P.dots) + '"/></svg>'; }
 
@@ -584,6 +566,10 @@ function health(id){
   if (hwState(id) === 'off') { R = {t:'bad', v:'Switch OFF', s:'camera switch is off'}; Sv = {t:'bad', v:'Off', s:'switch is off'}; }
   else if (recState(id)) { R = {t:'warn', v:'Paused', s:'by you'}; Sv = {t:'warn', v:'Paused', s:'not writing'}; }
   var B = {t: bat < 15 ? 'bad' : until < d.getTime() ? 'warn' : 'ok', v: bat + '%', s: until < d.getTime() ? 'lasts to ' + MR.fmtTime(until) : 'lasts the shift', bat: bat, until: until};
+  var st = MR.deviceState(id);
+  if (R.t !== 'ok') R.since = st.rec.since;
+  if (C.t !== 'ok') C.since = st.hb.since;
+  if (D.t !== 'ok') D.since = st.hb.bad ? st.hb.since : st.up.since;
   return {rec:R, conn:C, sync:D, bat:B, save:Sv};
 }
 function overall(id){
@@ -598,24 +584,24 @@ function overall(id){
 }
 function stageOf(e){
   var d = e.decision, f = e.followup;
-  if (e.status === 'pending') return {tone:'blue', title:'Sent · waiting for control center', sub:'The control center will look at it shortly.'};
+  if (e.status === 'pending') return {tone:'blue', title:'Sent waiting for control center', sub:'The control center will look at it shortly.'};
   if (e.status === 'unresolved') return {tone:'amber', title:'Still checking', sub:'Next update at ' + (d && d.nextCheckAt ? T(d.nextCheckAt) : 'soon') + '. Please stay reachable.'};
-  if (e.status === 'false_alarm') return {tone:'green', title:'Checked · no problem found', sub:((d && d.category) ? d.category + '. ' : '') + ((d && d.note) || '')};
+  if (e.status === 'false_alarm') return {tone:'green', title:'Checked no problem found', sub:((d && d.category) ? d.category + '. ' : '') + ((d && d.note) || '')};
   if (!f) return {tone:'amber', title:'Confirmed', sub:'The control center is deciding the fix.'};
-  if (f.status === 'failed') return {tone:'red', title:'First fix didn’t work · trying another', sub:'Stay reachable. You may need a swap.'};
+  if (f.status === 'failed') return {tone:'red', title:'First fix didn’t work trying another', sub:'Stay reachable. You may need a swap.'};
   var a = f.action;
-  if (a === 'Dispatch swap') return f.status === 'success' ? {tone:'green', title:'Swap ready', sub:'Collect your new device at the equipment desk.', swap:true} : {tone:'blue', title:'Confirmed · swap on the way', sub:'Estimated 6 min. You can start the swap steps now.', swap:true};
-  if (a === 'Resync device') return f.status === 'success' ? {tone:'green', title:'Resync done', sub:'Check that your device shows Synced.'} : {tone:'blue', title:'Confirmed · resync running', sub:'Wait a moment, then confirm.'};
-  if (a === 'Escalate to support') return {tone:'amber', title:'Confirmed · escalated to support', sub:'Support is on it. Use your backup plan if you have one.'};
-  return {tone:'amber', title:'Confirmed · we’re watching it', sub:'Keep working. Report again if it gets worse.'};
+  if (a === 'Dispatch swap') return f.status === 'success' ? {tone:'green', title:'Swap ready', sub:'Collect your new device at the equipment desk.', swap:true} : {tone:'blue', title:'Confirmed swap on the way', sub:'Estimated 6 min. You can start the swap steps now.', swap:true};
+  if (a === 'Resync device') return f.status === 'success' ? {tone:'green', title:'Resync done', sub:'Check that your device shows Synced.'} : {tone:'blue', title:'Confirmed resync running', sub:'Wait a moment, then confirm.'};
+  if (a === 'Escalate to support') return {tone:'amber', title:'Confirmed escalated to support', sub:'Support is on it. Use your backup plan if you have one.'};
+  return {tone:'amber', title:'Confirmed we’re watching it', sub:'Keep working. Report again if it gets worse.'};
 }
 
 /* ================= toast & nav ================= */
 var toastT;
 function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
 var V = {name: FS.user ? 'home' : 'login', p:{}}, stack = [];
-function nav(name, p, noPush){ if (!noPush && V.name !== name) stack.push(V); V = {name:name, p:p || {}}; render(); $('screen').scrollTop = name === 'thread' ? 1e6 : 0; }
-function back(){ V = stack.pop() || {name:'home', p:{}}; render(); }
+function nav(name, p, noPush){ if (!noPush && V.name !== name) { if (V.p) V.p.more = false; V.y = $('screen').scrollTop; stack.push(V); } V = {name:name, p:p || {}}; render(); $('screen').scrollTop = name === 'thread' ? 1e6 : 0; }
+function back(){ V = stack.pop() || {name:'home', p:{}}; render(); $('screen').scrollTop = V.y || 0; }
 function log(action, outcome, just, eid){ MR.log(actor(), action, outcome || 'success', just || '', eid || null); }
 
 /* ================= views ================= */
@@ -633,7 +619,7 @@ function vLogin(){
     '<div class="btns"><button class="btn primary" data-act="login">Sign in</button><button class="btn" data-act="face">' + ic(bioOf() ? bioOf().ic : 'face') + 'Sign in with ' + (bioOf() ? bioOf().label : 'biometrics') + '</button></div>' +
     '<p class="hint">Biometric sign-in (face or fingerprint) is required. Set it up after your first password sign-in, in More → Settings. The password always works as a backup.</p>' +
     '<div class="demo">Demo accounts (tap to fill). Shared test password for the prototype.<div class="chips">' +
-    DEMO_USERS.map(function(u){ return '<button class="chip" data-act="fill" data-u="' + u[0] + '">' + u[1] + ' · ' + u[2] + '</button>'; }).join('') + '</div></div></div>';
+    DEMO_USERS.map(function(u){ return '<button class="chip" data-act="fill" data-u="' + u[0] + '">' + u[1] + ' ' + u[2] + '</button>'; }).join('') + '</div></div></div>';
 }
 
 function vMissions(isHome){
@@ -642,10 +628,10 @@ function vMissions(isHome){
   if (noM) out += '<div class="banner none" style="background:var(--grey)"><div class="dot" style="background:var(--faint)">' + ic('list') + '</div><div><b style="color:var(--text)">No active mission</b><small>You are off duty. The On duty page opens as soon as a mission starts. Nothing to check or report right now.</small></div></div>';
   function row(m, pill, act){ return '<button class="row' + (act ? '' : ' off') + '" ' + (act || 'data-act="msg" data-m="Read-only in the prototype."') + '><span class="ico">' + ic('list') + '</span><span class="b"><b>' + esc(m.n) + '</b><small>' + esc(m.t) + '</small></span>' + pill + '</button>'; }
   if (!noM) out += '<h2>Now</h2>' + row(ms[0], '<span class="pill green">Active</span>', 'data-act="openMission"');
-  var up = noM ? [{n:ms[0].n + ' (evening)', t:'Today 14:00–22:00 UTC · ' + u.group}] : [ms[1]];
+  var up = noM ? [{n:ms[0].n + ' (evening)', t:'Today 14:00–22:00 UTC ' + u.group}] : [ms[1]];
   out += '<h2>Upcoming</h2>' + up.map(function(m){ return row(m, '<span class="pill">Upcoming</span>'); }).join('');
   var recent = ms.filter(function(m){ return m.kind === 'past' && leftMs(m) > 0; });
-  if (recent.length) out += '<h2>Recently ended · open for changes</h2>' + recent.map(function(m){ return row({n:m.n, t:'Ended ' + dstr(m.end) + ' UTC'}, '<span class="pill amber">' + fmtLeft(leftMs(m)) + ' left</span>', 'data-act="mrec" data-id="' + m.id + '"'); }).join('');
+  if (recent.length) out += '<h2>Recently ended open for changes</h2>' + recent.map(function(m){ return row({n:m.n, t:'Ended ' + dstr(m.end) + ' UTC'}, '<span class="pill amber">' + fmtLeft(leftMs(m)) + ' left</span>', 'data-act="mrec" data-id="' + m.id + '"'); }).join('');
   out += '<div style="height:8px"></div><button class="row" data-act="past"><span class="ico" style="background:var(--grey);color:var(--muted)">' + ic('history') + '</span><span class="b"><b>Past missions</b><small>Older records, for checking and verification</small></span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>';
   return out + '<p class="hint">When a mission is active, the app opens straight into it.</p>';
 }
@@ -663,15 +649,15 @@ function amSummary(a){ return a.status === 'approved' ? ['green', 'Approved'] : 
 function vMrec(){
   var u = me(), m = missionsFor(u).filter(function(x){ return x.id === V.p.id; })[0], left = leftMs(m), open = left > 0;
   var out = topbar(m.n, dstr(m.start) + ' → ' + dstr(m.end) + ' UTC', {back:true, right: open ? '<span class="pill amber">' + fmtLeft(left) + ' left</span>' : '<span class="pill">' + ic('lock').replace('<svg', '<svg width="12" height="12" style="vertical-align:-2px"') + ' Locked</span>'});
-  out += open ? '<div class="banner none" style="margin:14px 16px 4px"><div class="dot">' + ic('plus') + '</div><div><b style="font-size:16px">Open for changes</b><small>You can still add notes and reports. Additions are added to the record and never overwrite it.</small></div></div>'
-              : '<div class="banner" style="margin:14px 16px 4px;background:var(--grey)"><div class="dot" style="background:var(--muted)">' + ic('lock') + '</div><div><b style="font-size:16px;color:var(--text)">Record locked</b><small>Changes now need an amendment report, reviewed by your group lead and supervisor.</small></div></div>';
+  out += open ? '<div class="banner none" style="margin:14px 16px 4px"><div class="dot">' + ic('plus') + '</div><div><b style="font-size:15px">Open for changes</b><small>You can still add notes and reports. Additions are added to the record and never overwrite it.</small></div></div>'
+              : '<div class="banner" style="margin:14px 16px 4px;background:var(--grey)"><div class="dot" style="background:var(--muted)">' + ic('lock') + '</div><div><b style="font-size:15px;color:var(--text)">Record locked</b><small>Changes now need an amendment report, reviewed by your group lead and supervisor.</small></div></div>';
   out += '<h2>Record</h2><div class="card">';
   var adds = FS.adds.filter(function(a){ return a.user === FS.user && a.mission === m.id; });
   var ams = FS.amend.filter(function(a){ return a.user === FS.user && a.mission === m.id; });
-  var rows = recordsFor(m).map(function(r){ return '<div class="step"><span class="mono" style="color:var(--faint);font-size:12.5px;width:44px">' + r[0] + '</span><div style="flex:1;font-size:14px">' + esc(r[1]) + '</div></div>'; });
-  adds.forEach(function(a){ rows.unshift('<div class="step"><span class="mono" style="color:var(--faint);font-size:12.5px;width:44px">' + MR.fmtTime(a.at) + '</span><div style="flex:1;font-size:14px"><span class="pill blue">Added by you</span> ' + esc(a.kind) + ': ' + esc(a.text) + '</div></div>'); });
+  var rows = recordsFor(m).map(function(r){ return '<div class="step"><span style="color:var(--faint);font-size:13px;width:44px">' + r[0] + '</span><div style="flex:1;font-size:15px">' + esc(r[1]) + '</div></div>'; });
+  adds.forEach(function(a){ rows.unshift('<div class="step"><span style="color:var(--faint);font-size:13px;width:44px">' + MR.fmtTime(a.at) + '</span><div style="flex:1;font-size:15px"><span class="pill blue">Added by you</span> ' + esc(a.kind) + ': ' + esc(a.text) + '</div></div>'); });
   out += rows.join('') + '</div>';
-  if (ams.length) out += '<h2>Amendment reports</h2>' + ams.map(function(a){ var sm = amSummary(a); return '<button class="row" data-act="amtrack" data-id="' + a.id + '"><span class="b"><b>' + a.id + ' · ' + esc(a.kind) + '</b><small>' + esc(a.what) + '</small></span><span class="pill ' + sm[0] + '">' + sm[1] + '</span></button>'; }).join('');
+  if (ams.length) out += '<h2>Amendment reports</h2>' + ams.map(function(a){ var sm = amSummary(a); return '<button class="row" data-act="amtrack" data-id="' + a.id + '"><span class="b"><b>' + a.id + ' ' + esc(a.kind) + '</b><small>' + esc(a.what) + '</small></span><span class="pill ' + sm[0] + '">' + sm[1] + '</span></button>'; }).join('');
   out += '<div class="btns" style="margin-top:14px">' + (open ? '<button class="btn primary" data-act="addrec" data-id="' + m.id + '">' + ic('plus') + 'Add to this record</button>' : '<button class="btn primary" data-act="amend" data-id="' + m.id + '">' + ic('doc') + 'File an amendment report</button>') + '</div>';
   return out;
 }
@@ -687,13 +673,13 @@ function vAddrec(){
 function vAmend(){
   var m = missionsFor(me()).filter(function(x){ return x.id === V.p.id; })[0], A = FS.am && FS.am.mission === m.id ? FS.am : (FS.am = {mission:m.id, kind:null, what:'', why:null, dev:false, photo:false, voice:false});
   var ch = amendChain(A.dev), ok = A.kind && A.why && A.what.trim().length >= 10;
-  return topbar('Amendment report', m.n + ' · locked', {back:true}) +
+  return topbar('Amendment report', m.n + ' locked', {back:true}) +
     '<p class="hint" style="margin-top:14px">This record is locked. Your report is attached next to the original, which stays unchanged. It must be signed before it counts.</p>' +
     '<h2>Type</h2><div class="seg"><button class="n ' + (A.kind === 'Supplement' ? 'on' : '') + '" data-act="amkind" data-k="Supplement">Supplement<small>Add information</small></button><button class="u ' + (A.kind === 'Correction' ? 'on' : '') + '" data-act="amkind" data-k="Correction">Correction<small>Change a fact or status</small></button></div>' +
     '<div class="field"><label>What do you need to add or correct?</label><input id="amtext" value="' + esc(A.what) + '" placeholder="At least 10 characters"></div>' +
     '<h2>Why now?</h2><div class="chips">' + ['Couldn’t report earlier','Found out later','Asked by supervisor','Other'].map(function(w){ return '<button class="chip ' + (A.why === w ? 'on' : '') + '" data-act="amwhy" data-w="' + esc(w) + '">' + esc(w) + '</button>'; }).join('') + '</div>' +
     '<h2>Details</h2><div class="chips"><button class="chip ' + (A.dev ? 'on' : '') + '" data-act="amdev">Involves a device or recording</button><button class="chip ' + (A.photo ? 'on' : '') + '" data-act="amev" data-k="photo">Photo</button><button class="chip ' + (A.voice ? 'on' : '') + '" data-act="amev" data-k="voice">Voice note</button></div>' +
-    '<h2>Will be signed by</h2><div class="card">' + ch.map(function(c, i){ return '<div class="step"><span class="m">' + (i + 1) + '</span><div><b>' + c.role + '</b><div style="font-size:12.5px;color:var(--muted)">' + c.who + (c.role === 'Duty support' ? ' · because a device or recording is involved' : '') + '</div></div></div>'; }).join('') + '</div>' +
+    '<h2>Will be signed by</h2><div class="card">' + ch.map(function(c, i){ return '<div class="step"><span class="m">' + (i + 1) + '</span><div><b>' + c.role + '</b><div style="font-size:13px;color:var(--muted)">' + c.who + (c.role === 'Duty support' ? ' because a device or recording is involved' : '') + '</div></div></div>'; }).join('') + '</div>' +
     '<p class="hint">Signers are never the person who handled the original event.</p>' +
     '<div class="btns"><button class="btn primary" data-act="amsend" ' + (ok ? '' : 'disabled') + '>' + ic('send') + 'Submit for review</button></div>';
 }
@@ -701,25 +687,25 @@ function vAmend(){
 function vAmtrack(){
   var a = FS.amend.filter(function(x){ return x.id === V.p.id; })[0]; if (!a) return topbar('Amendment', '', {back:true});
   var sm = amSummary(a), next = a.chain.filter(function(c){ return c.st === 'pending'; })[0];
-  var out = topbar(a.id, a.kind + ' · ' + a.missionName, {back:true});
+  var out = topbar(a.id, a.kind + ' ' + a.missionName, {back:true});
   out += '<div class="banner ' + (a.status === 'approved' ? 'normal' : a.status === 'rejected' ? 'action' : 'watch') + '" style="margin-top:14px"><div class="dot">' + ic(a.status === 'approved' ? 'check' : a.status === 'rejected' ? 'x' : 'doc') + '</div><div><b>' + sm[1] + '</b><small>' + (a.status === 'review' ? 'Waiting for ' + next.role + ' (' + esc(next.who) + ').' : a.status === 'approved' ? 'Attached to the mission record next to the original.' : 'Not accepted. You can file a new report with more detail.') + '</small></div></div>';
   out += '<div class="card"><dl class="kv"><dt>Mission</dt><dd>' + esc(a.missionName) + '</dd><dt>Why now</dt><dd>' + esc(a.why) + '</dd><dt>What</dt><dd>' + esc(a.what) + '</dd><dt>Evidence</dt><dd>' + ((a.photo ? 'Photo ' : '') + (a.voice ? 'Voice note' : '') || 'None') + '</dd><dt>Filed</dt><dd>' + T(a.at) + '</dd></dl></div>';
-  out += '<h2>Sign-off</h2><div class="card">' + a.chain.map(function(c){ var cls = c.st === 'approved' ? 'ok' : c.st === 'rejected' ? 'bad' : (c === next ? 'run' : ''); return '<div class="step ' + cls + '"><span class="m">' + (c.st === 'approved' ? ic('check') : c.st === 'rejected' ? ic('x') : '') + '</span><div style="flex:1"><b>' + c.role + '</b><div style="font-size:12.5px;color:var(--muted)">' + esc(c.who) + ' · ' + (c.st === 'approved' ? 'Signed ' + T(c.at) : c.st === 'rejected' ? 'Rejected' + (c.note ? ': ' + esc(c.note) : '') : c === next && a.status === 'review' ? 'Reviewing' : 'Waiting') + '</div></div></div>'; }).join('') + '</div>';
+  out += '<h2>Sign-off</h2><div class="card">' + a.chain.map(function(c){ var cls = c.st === 'approved' ? 'ok' : c.st === 'rejected' ? 'bad' : (c === next ? 'run' : ''); return '<div class="step ' + cls + '"><span class="m">' + (c.st === 'approved' ? ic('check') : c.st === 'rejected' ? ic('x') : '') + '</span><div style="flex:1"><b>' + c.role + '</b><div style="font-size:13px;color:var(--muted)">' + esc(c.who) + ' ' + (c.st === 'approved' ? 'Signed ' + T(c.at) : c.st === 'rejected' ? 'Rejected' + (c.note ? ': ' + esc(c.note) : '') : c === next && a.status === 'review' ? 'Reviewing' : 'Waiting') + '</div></div></div>'; }).join('') + '</div>';
   return out;
 }
 
 function recCard(id){
   var rp = recState(id), hw = hwState(id), h = health(id);
-  var st = hw === 'off' ? ['bad', 'Camera switch is OFF', 'Flip the physical switch on the camera to record.'] : rp ? ['warn', 'Recording paused', 'Since ' + MR.fmtTime(rp.since) + ' UTC · ' + rp.reason] : h.rec.t === 'ok' ? ['ok', 'Recording', 'Video and audio are being captured.'] : ['bad', 'Not recording', 'Run a device check or request a swap.'];
+  var st = hw === 'off' ? ['bad', 'Camera switch is OFF', 'Flip the physical switch on the camera to record.'] : rp ? ['warn', 'Recording paused', 'Since ' + MR.fmtTime(rp.since) + ' UTC ' + rp.reason] : h.rec.t === 'ok' ? ['ok', 'Recording', 'Video and audio are being captured.'] : ['bad', 'Not recording', 'Run a device check or request a swap.'];
   var btn = rp ? '<button class="btn primary sm" data-act="resume" ' + (hw === 'off' ? 'disabled' : '') + '>Resume recording</button>' : (hw !== 'off' && h.rec.t === 'ok') ? '<button class="btn sm" style="color:var(--amber);border-color:var(--amber-border)" data-act="recpause">Pause recording</button>' : '';
-  return '<div class="card"><div style="display:flex;align-items:center;gap:10px"><span class="od' + (st[0] === 'bad' ? ' bad' : '') + '" style="width:14px;height:14px;' + (st[0] === 'warn' ? 'background:var(--amber)' : '') + '"></span><div style="flex:1"><b>' + st[1] + '</b><div style="font-size:12.5px;color:var(--muted)">' + esc(st[2]) + '</div></div></div>' +
+  return '<div class="card"><div style="display:flex;align-items:center;gap:10px"><span class="od' + (st[0] === 'bad' ? ' bad' : '') + '" style="width:14px;height:14px;' + (st[0] === 'warn' ? 'background:var(--amber)' : '') + '"></span><div style="flex:1"><b>' + st[1] + '</b><div style="font-size:13px;color:var(--muted)">' + esc(st[2]) + '</div></div></div>' +
     (btn ? '<div class="btns" style="margin:12px 0 0">' + btn + '</div>' : '') +
-    '<div style="font-size:11.5px;color:var(--faint);margin-top:10px;line-height:1.5">Camera switch: <b>' + (hw === 'off' ? 'OFF' : 'ON') + '</b> (physical). The switch on the camera always wins over the app.</div></div>';
+    '<div style="font-size:11px;color:var(--faint);margin-top:10px;line-height:1.5">Camera switch: <b>' + (hw === 'off' ? 'OFF' : 'ON') + '</b> (physical). The switch on the camera always wins over the app.</div></div>';
 }
 function vPause(){
   var id = lockedId(), R = FS.pz || (FS.pz = {reason:null, remind:10});
   return topbar('Pause recording', id, {back:true}) +
-    '<div class="banner watch" style="margin:14px 16px 4px"><div class="dot">' + ic('pause') + '</div><div><b style="font-size:16px">No video or audio while paused</b><small>The control center will see this pause and your reason.</small></div></div>' +
+    '<div class="banner watch" style="margin:14px 16px 4px"><div class="dot">' + ic('pause') + '</div><div><b style="font-size:15px">No video or audio while paused</b><small>The control center will see this pause and your reason.</small></div></div>' +
     '<h2>Reason (required)</h2><div class="chips">' + ['Patient exam / sensitive area','Private area (restroom)','Policy-allowed pause','Other'].map(function(r){ return '<button class="chip ' + (R.reason === r ? 'on' : '') + '" data-act="pzreason" data-r="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') + '</div>' +
     '<h2>Remind me to resume after</h2><div class="chips">' + [5, 10, 30].map(function(n){ return '<button class="chip ' + (R.remind === n ? 'on' : '') + '" data-act="pzremind" data-n="' + n + '">' + n + ' min</button>'; }).join('') + '</div>' +
     '<div class="btns"><button class="btn" style="background:var(--amber);border-color:var(--amber);color:#fff" data-act="pzok" ' + (R.reason ? '' : 'disabled') + '>' + ic('pause') + 'Pause recording</button></div>';
@@ -733,15 +719,15 @@ function openBcs(){ return myBcs().filter(function(b){ return b.status === 'open
 function myResp(b){ return b.resp && b.resp[meName()]; }
 function unackedUrgent(){ return openBcs().filter(function(b){ return !myResp(b); }); }
 function agoMin(t){ var m = Math.max(0, Math.round((MR.now() - t) / 60000)); return m < 1 ? 'just now' : m + ' min ago'; }
-function respLabel(r){ return r.state === 'going' ? 'Going · ETA ' + r.eta + ' min' : r.state === 'cant' ? 'Not nearby' : 'Received'; }
+function respLabel(r){ return r.state === 'going' ? 'Going ETA ' + r.eta + ' min' : r.state === 'cant' ? 'Not nearby' : 'Received'; }
 function urgentHTML(b){
   var r = myResp(b), names = Object.keys(b.resp || {}), going = names.filter(function(n){ return b.resp[n].state === 'going'; });
-  var h = '<div class="u-top"><span class="u-tag">URGENT</span><span>' + T(b.at) + ' · ' + agoMin(b.at) + '</span></div>' +
+  var h = '<div class="u-top"><span class="u-tag">URGENT</span><span>' + T(b.at) + ' ' + agoMin(b.at) + '</span></div>' +
     '<div class="u-from">From ' + esc(b.from) + '</div><div class="u-text">' + esc(b.text) + '</div>' +
-    (b.area ? '<div class="u-loc">Location · ' + esc(b.area) + '</div>' : '');
-  if (b.kind === 'respond') h += '<div class="u-stat"><b>' + (going.length ? going.length + ' going' : 'No one has said they are going yet') + '</b>' + (going.length ? going.map(function(n){ return esc(n) + ' · ETA ' + b.resp[n].eta + ' min'; }).join('<br>') : 'Nearest units: say if you can go.') + '</div>';
+    (b.area ? '<div class="u-loc">Location ' + esc(b.area) + '</div>' : '');
+  if (b.kind === 'respond') h += '<div class="u-stat"><b>' + (going.length ? going.length + ' going' : 'No one has said they are going yet') + '</b>' + (going.length ? going.map(function(n){ return esc(n) + ' ETA ' + b.resp[n].eta + ' min'; }).join('<br>') : 'Nearest units: say if you can go.') + '</div>';
   if (b.enough) h += '<div class="u-note"><b>Control center: enough units are responding.</b> Stand by unless you are already on your way.</div>';
-  if (!r && b.reminds) h += '<div class="u-note">Reminder ' + b.reminds + ' · the control center is waiting for your answer.</div>';
+  if (!r && b.reminds) h += '<div class="u-note">Reminder ' + b.reminds + ' the control center is waiting for your answer.</div>';
   h += '<div class="u-sp"></div>';
   if (r) {
     h += '<div class="u-stat"><b>Your answer: ' + esc(respLabel(r)) + '</b>' + (r.src === 'radio' ? 'Heard on the radio and logged by the control center at ' : 'Sent ') + T(r.at) + '. The control center can see it.</div>' +
@@ -762,7 +748,7 @@ function paintUrgent(){
     var need = unackedUrgent()[0], mine = openBcs().filter(function(b){ return myResp(b); })[0];
     if (need) oh = urgentHTML(need);
     else if (mine && UG.show) oh = urgentHTML(mine);
-    else if (mine) bh = '<button data-act="ug_view"><span style="width:20px;height:20px;flex-shrink:0">' + ic('mega') + '</span><span style="flex:1"><b>URGENT · ' + esc(mine.text) + '</b>' + esc(respLabel(myResp(mine))) + (myResp(mine).src === 'radio' ? ' · logged from radio' : '') + (mine.enough ? ' · enough units responding' : '') + '</span>' + ic('chev').replace('<svg', '<svg width="18" height="18"') + '</button>';
+    else if (mine) bh = '<button data-act="ug_view"><span style="width:20px;height:20px;flex-shrink:0">' + ic('mega') + '</span><span style="flex:1"><b>URGENT ' + esc(mine.text) + '</b>' + esc(respLabel(myResp(mine))) + (myResp(mine).src === 'radio' ? ' logged from radio' : '') + (mine.enough ? ' enough units responding' : '') + '</span>' + ic('chev').replace('<svg', '<svg width="18" height="18"') + '</button>';
   }
   if (oh !== ugLast[0]) { o.innerHTML = oh; ugLast[0] = oh; }
   if (bh !== ugLast[1]) { bar.innerHTML = bh; ugLast[1] = bh; }
@@ -788,29 +774,47 @@ function areaMap(){
 /* ---- On duty: compact status, one action group ---- */
 var SHORTV = {'Not recording':'Stopped','Unknown':'No signal','Switch OFF':'Switch off','Not syncing':'Behind'};
 function miniCell(label, ico, x){ return '<div class="mc ' + (x.t === 'ok' ? '' : x.t) + '">' + ic(ico) + '<div class="k">' + label + '</div><div class="v">' + esc(SHORTV[x.v] || x.v) + '</div></div>'; }
-/* 30 one-minute buckets. Prototype trace is derived from the tile state; a live build would read real signals. */
-function trace(t){
-  var start = t === 'bad' ? 18 : t === 'warn' ? 12 : 30, fr = t === 'bad' ? 0.12 : 0.55, h = '';
-  for (var i = 0; i < 30; i++) { var f = i < start ? 1 : (i < start + 2 ? (1 + fr) / 2 : fr); if (t === 'warn' && i === start + 5) f = 1; h += '<i' + (f < 1 ? ' class="' + (t === 'bad' ? 'm' : 'w') + '"' : '') + ' style="height:' + Math.round(f * 100) + '%"></i>'; }
-  return '<div class="tr" role="img" aria-label="Last 30 minutes">' + h + '</div><div class="trc"><span>30 min ago</span><span>now</span></div>';
+/* One card for the four statuses; the whole card is the single way into device detail. */
+function statusRows(h){
+  return [['Recording', h.rec], ['Connection', h.conn], ['Data sync', h.sync], ['Battery', h.bat]].map(function(r){
+    var x = r[1];
+    return '<span class="sr ' + (x.t === 'ok' ? '' : x.t) + '"><span>' + r[0] + '</span><span>' + esc(SHORTV[x.v] || x.v) + (x.since ? ' since ' + MR.fmtTime(x.since) : '') + '</span></span>';
+  }).join('');
 }
-function bigTile(label, ico, x){ return '<div class="tile ' + (x.t === 'ok' ? '' : x.t) + '"><span class="shp"></span><div class="tt">' + ic(ico) + '<div class="tx"><div class="k">' + label + '</div><div class="v">' + esc(SHORTV[x.v] || x.v) + '</div></div></div>' + trace(x.t) + '</div>'; }
+/* What happened and when, from the same ranges the command center's signal history uses. */
+function dayLog(id){
+  var st = MR.deviceState(id), now = MR.now(), day = new Date(now).setUTCHours(0, 0, 0, 0), items = [], open = [];
+  [['hb', 'connection', 'Connection lost', 'Connection back'], ['rec', 'recording', 'Recording stopped', 'Recording resumed'], ['up', 'upload', 'Upload stopped', 'Upload resumed']].forEach(function(k){
+    st[k[0]].ranges.forEach(function(r){
+      if (r.from < day || r.from > now) return;
+      if (k[0] !== 'hb' && st.hb.ranges.some(function(o){ return r.from >= o.from && (o.to == null || r.from < o.to); })) return;
+      var cls = k[0] === 'hb' || (k[0] === 'rec' && r.why !== 'paused') ? 'bad' : 'warn';
+      items.push({at: r.from, cls: cls, text: r.why === 'paused' ? 'Recording paused' : r.why === 'off' ? 'Camera switched off' : k[2]});
+      if (r.to != null && r.to <= now) items.push({at: r.to, cls: '', text: k[3]});
+      else if (open.indexOf(k[1]) < 0) open.push(k[1]);
+      if (k[0] === 'hb') items.push({at: r.from, cls: 'bad', text: 'Recording and upload unknown'});
+    });
+  });
+  if (!items.length) return '<div class="card daylog"><p>No interruptions today</p></div>';
+  items.sort(function(x, y){ return x.at - y.at; });
+  var still = open.length > 2 ? open.slice(0, -1).join(', ') + ' and ' + open[open.length - 1] : open.join(' and ');
+  return '<div class="card daylog"><ol>' + items.map(function(i){ return '<li class="' + i.cls + '"><time>' + MR.fmtTime(i.at) + '</time><span>' + i.text + '</span></li>'; }).join('') +
+    (open.length ? '<li><time>Now</time><span>' + still.charAt(0).toUpperCase() + still.slice(1) + (open.length > 1 ? ' have' : ' has') + ' not resumed</span></li>' : '') + '</ol></div>';
+}
 function devCard(id){
-  var h = health(id);
-  return '<div class="devblock"><button class="devhead2" data-act="device" data-id="' + id + '"><span class="mono">' + id + '</span><small>My device</small><span class="go">Details ›</span></button>' +
-    '<div class="ind big">' + bigTile('Recording', 'cam', h.rec) + bigTile('Connection', 'wifi', h.conn) + bigTile('Data sync', 'cloud', h.sync) + bigTile('Battery', 'bat', h.bat) + '</div></div>';
+  return '<button class="statcard" data-act="device" data-id="' + id + '" aria-label="' + id + ' details"><span class="sc-h"><span class="mono">' + id + '</span>' + ic('chev') + '</span>' + statusRows(health(id)) + '</button>';
 }
 function primaryAction(id){
   var h = health(id);
   if (recState(id)) return {k:'resume', cls:'primary', ic:'cam', label:'Resume recording', act:'resume', v:'', dis: hwState(id) === 'off'};
   if (hwState(id) !== 'off' && (h.rec.t === 'bad' || h.conn.t === 'bad')) return {k:'swap', cls:'danger', ic:'swap', label:'Request a swap', act:'to', v:'actions'};
   if (h.bat.t === 'bad') return {k:'swap', cls:'danger', ic:'bat', label:'Request battery pack or swap', act:'to', v:'actions'};
-  return {k:'check', cls:'primary', ic:'chip', label:'Check my device now', act:'to', v:'check'};
+  return {k:'check', cls:'primary', ic:'verify', label:'Check my device now', act:'to', v:'check'};
 }
 function homeActions(id){
   var pa = id ? primaryAction(id) : null, out = '<div class="hact">';
   if (pa) out += '<button class="btn ' + pa.cls + '" data-act="' + pa.act + '" data-v="' + pa.v + '"' + (pa.dis ? ' disabled' : '') + '>' + ic(pa.ic) + pa.label + '</button>';
-  var t = [(pa && pa.k === 'check') || !pa ? ['to', 'actions', 'swap', 'Swap / battery', ''] : ['to', 'check', 'chip', 'Check device', ''], ['report', '', 'warn', 'Report issue', 'warn'], ['tab', 'inbox', 'inbox', 'Control center', '']];
+  var t = [(pa && pa.k === 'check') || !pa ? ['to', 'actions', 'swap', 'Swap / battery', ''] : ['to', 'check', 'verify', 'Check device', ''], ['report', '', 'warn', 'Report issue', 'warn'], ['tab', 'inbox', 'inbox', 'Control center', '']];
   out += '<div class="h3">' + t.map(function(x){ return '<button class="a3 ' + x[4] + '" data-act="' + x[0] + '" data-v="' + x[1] + '">' + ic(x[2]) + x[3] + '</button>'; }).join('') + '</div></div>';
   return out;
 }
@@ -819,15 +823,12 @@ function recCtl(id){
   if (hw !== 'off' && h.rec.t === 'ok') return '<div class="btns"><button class="btn sm" style="color:var(--amber);border-color:var(--amber-border)" data-act="recpause">Pause recording</button></div>';
   return '';
 }
-function clipsFor(id){
-  var h = health(id), t = MR.now(), M = 60000;
-  return [[10, 14], [52, 31], [118, 47]].map(function(x, i){ var end = t - x[0] * M; return {start: end - x[1] * M, end: end, dur: x[1], up: !(i === 0 && h.sync.t !== 'ok')}; });
-}
+function clipsFor(id){ return MR.clips(id); }
 
 function vHome(){
   if (FS.noMission) return vMissions(true);
   var u = me(), m = MISSION_BY_GROUP[u.group] || 'Field Mission', id = lockedId();
-  var out = '<div class="fold">' + topbar(m, '<span class="pill green">● ON DUTY</span> ' + (FS.offline ? '<span class="pill">Offline</span> ' : '') + esc(u.area) + ' · ' + esc(u.group) + ' · ' + SHIFT.start + '–' + SHIFT.end,
+  var out = '<div class="fold">' + topbar(m, '<span class="pill green">On duty</span> ' + (FS.offline ? '<span class="pill">Offline</span> ' : '') + esc(u.area) + ' ' + esc(u.group) + ' ' + SHIFT.start + '–' + SHIFT.end,
     {rawSub:true, right:'<button class="iconbtn" data-act="to" data-v="missions" aria-label="Missions">' + ic('list') + '</button>'});
   var pend = myCards().filter(function(c){ return c.kind === 'ask' && !c.answered; });
   if (!id) {
@@ -841,7 +842,7 @@ function vHome(){
   if (pend.length) out += '<button class="row" data-act="tab" data-v="inbox" style="border-color:var(--alert);background:var(--alert-tint)"><span class="ico" style="background:#fff;color:var(--alert-dark)">' + ic('inbox') + '</span><span class="b"><b>Control center is asking you</b><small>' + esc(pend[0].title) + '</small></span><span class="pill red">Answer</span></button>';
   out += homeActions(id);
   out += '</div>';
-  var ev = openEvents(); if (ev.length) { var s = stageOf(ev[0]); out += '<h2>Latest report</h2><button class="row" data-act="track" data-id="' + ev[0].id + '"><span class="b"><b>' + esc(s.title) + '</b><small>' + esc(ev[0].kind) + ' · ' + ev[0].id + '</small></span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>'; }
+  var ev = openEvents(); if (ev.length) { var s = stageOf(ev[0]); out += '<h2>Latest report</h2><button class="row" data-act="track" data-id="' + ev[0].id + '"><span class="b"><b>' + esc(s.title) + '</b><small>' + esc(ev[0].kind) + ' ' + ev[0].id + '</small></span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>'; }
   if (id) out += recCtl(id);
   out += ticker();
   out += areaMap();
@@ -852,24 +853,25 @@ function vCheck(){
   var id = lockedId(); if (!id) return topbar('Check my device', '', {back:true}) + '<div class="btns" style="margin-top:20px"><button class="btn primary" data-act="scan">Find my device</button></div>';
   var h = health(id), st = V.p.step == null ? 0 : V.p.step, snap = MR.deviceSnapshot(id);
   var items = [
-    ['Local link to camera', 'ok', 'Bluetooth · strong signal'],
-    ['Recording', h.rec.t, h.rec.v + (h.rec.t === 'ok' ? ' · 30 fps' : '')],
-    ['Local save', h.save.t, h.save.v + ' · ' + h.save.s],
-    ['Battery', h.bat.t, h.bat.v + ' · ' + h.bat.s],
-    ['Connection', h.conn.t, h.conn.v + ' · ' + h.conn.s],
-    ['Data sync to cloud', h.sync.t, h.sync.v + ' · last upload ' + snap.lastUpload]
+    ['Local link to camera', 'ok', 'Bluetooth strong signal'],
+    ['Recording', h.rec.t, h.rec.v + (h.rec.t === 'ok' ? ' 30 fps' : '')],
+    ['Local save', h.save.t, h.save.v + ' ' + h.save.s],
+    ['Battery', h.bat.t, h.bat.v + ' ' + h.bat.s],
+    ['Connection', h.conn.t, h.conn.v + ' ' + h.conn.s],
+    ['Data sync to cloud', h.sync.t, h.sync.v + ' last upload ' + snap.lastUpload]
   ];
   var done = st >= 6, bad = items.some(function(i){ return i[1] === 'bad'; }), warn = items.some(function(i){ return i[1] === 'warn'; }), paused = !!recState(id);
   var safe = h.save.t === 'ok' && h.rec.t === 'ok';
-  var out = topbar('Check my device', id + ' · via local link', {back:true});
+  var batOnly = bad && items.every(function(i){ return i[1] !== 'bad' || i[0] === 'Battery'; }), syncWarn = h.sync.t === 'warn';
+  var out = topbar('Check my device', id + ' via local link', {back:true});
   out += '<p class="hint" style="margin-top:12px">Checked directly with your camera over the local link, so it still works when the cloud connection is down.</p>';
   out += '<div class="card">' + items.map(function(it, i){
-    var cls = i < st ? (it[1] === 'bad' ? 'bad' : it[1] === 'warn' ? 'run' : 'ok') : i === st ? 'run' : '';
-    return '<div class="step ' + cls + '"><span class="m">' + (i < st ? ic(it[1] === 'bad' ? 'x' : it[1] === 'warn' ? 'warn' : 'check') : i === st ? '<span class="spin"></span>' : '') + '</span><div style="flex:1"><b>' + it[0] + '</b><div style="font-size:12.5px;color:var(--muted)">' + (i < st ? esc(it[2]) : i === st ? 'Checking…' : 'Waiting') + '</div></div></div>'; }).join('') + '</div>';
+    var cls = i < st ? (it[1] === 'bad' ? 'bad' : it[1] === 'warn' ? 'warn' : 'ok') : i === st ? 'run' : '';
+    return '<div class="step ' + cls + '"><span class="m">' + (i < st ? ic(it[1] === 'bad' ? 'x' : it[1] === 'warn' ? 'warn' : 'check') : i === st ? '<span class="spin"></span>' : '') + '</span><div style="flex:1"><b>' + it[0] + '</b><div style="font-size:13px;color:var(--muted)">' + (i < st ? esc(it[2]) : i === st ? 'Checking…' : 'Waiting') + '</div></div></div>'; }).join('') + '</div>';
   if (done) {
-    out += '<div class="banner ' + (bad ? 'action' : warn ? 'watch' : 'normal') + '" style="margin-top:0"><div class="dot">' + ic(bad ? 'warn' : 'check') + '</div><div><b>' + (bad ? 'Device needs attention' : paused ? 'Recording is paused' : warn ? 'Recording safe, sync behind' : 'Device is good') + '</b><small>' +
-      (bad ? 'Your camera is not saving reliably. Request a swap.' : paused ? 'You paused recording on purpose. Resume it from the On duty page.' : warn ? 'Your footage is safe on the camera. It will upload when the cloud link recovers. Control center was notified.' : 'Everything checked out. Result sent to the control center.') + '</small></div></div>' +
-      '<div class="btns">' + (bad ? '<button class="btn danger" data-act="swapstart">Request swap</button>' : '') + '<button class="btn" data-act="report">Report an issue</button><button class="btn" data-act="check">Run again</button></div>';
+    out += '<div class="banner ' + (bad ? 'action' : warn ? 'watch' : 'normal') + '" style="margin-top:0"><div class="dot">' + ic(bad ? 'warn' : 'check') + '</div><div><b>' + (batOnly ? 'Battery too low' : bad ? 'Device needs attention' : paused ? 'Recording is paused' : warn ? (syncWarn ? 'Recording safe, sync behind' : 'Recording safe, battery getting low') : 'Device is good') + '</b><small>' +
+      (batOnly ? 'Your camera is recording, but the battery will not last. Request a battery pack or swap.' : bad ? 'Your camera is not saving reliably. Request a swap.' : paused ? 'You paused recording on purpose. Resume it from the On duty page.' : warn ? (syncWarn ? 'Your footage is safe on the camera. It will upload when the cloud link recovers. Control center was notified.' : 'Everything is working. Keep an eye on the battery.') : 'Everything checked out. Result sent to the control center.') + '</small></div></div>' +
+      '<div class="btns">' + (bad ? '<button class="btn danger" data-act="swapstart">Request a swap</button>' : '') + '<button class="btn" data-act="report">Report an issue</button><button class="btn" data-act="check">Run again</button></div>';
   }
   return out;
 }
@@ -907,39 +909,50 @@ function labelOf(e){
 }
 function statusCard(tone, title, sub, label){ return '<div class="stc ' + tone + '"><span class="lbl"><i></i>' + (label || TONE_WORD[tone]) + '</span><b>' + title + '</b><span class="s">' + sub + '</span></div>'; }
 function issueRow(e){
-  var s = stageOf(e), t = toneOf(e), line = e.history ? (e.status === 'false_alarm' ? 'Checked · no problem found' : 'Fixed and closed') : s.title;
-  return '<button class="row iss ' + t + '" data-act="track" data-id="' + e.id + '"><span class="b"><b>' + esc(e.kind) + '</b><small>' + e.id + ' · ' + MR.fmtTime(e.detectedAt) + ' UTC<br>' + esc(line) + '</small></span><span class="sc"><i></i>' + labelOf(e) + '</span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>';
+  var s = stageOf(e), t = toneOf(e), line = e.history ? (e.status === 'false_alarm' ? 'Checked no problem found' : 'Fixed and closed') : s.title;
+  return '<button class="row iss ' + t + '" data-act="track" data-id="' + e.id + '"><span class="b"><b>' + esc(e.kind) + '</b><small>' + e.id + ' ' + MR.fmtTime(e.detectedAt) + ' UTC<br>' + esc(line) + '</small></span><span class="sc"><i></i>' + labelOf(e) + '</span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>';
+}
+/* Device detail swaps the tab bar for one fixed action bar; only one bar is ever at the bottom. */
+function deviceBar(){
+  var id = V.p.id, co = FS.out[id] === meName(), isLock = lockedId() === id;
+  if (!co) return '<button class="btn primary" data-act="checkout" data-id="' + id + '">Check out to me</button>';
+  var pa = isLock ? primaryAction(id) : null;
+  var main = pa ? '<button class="btn ' + pa.cls + '" data-act="' + pa.act + '" data-v="' + pa.v + '"' + (pa.dis ? ' disabled' : '') + '>' + ic(pa.ic) + (pa.k === 'swap' && pa.ic === 'bat' ? 'Battery or swap' : pa.label) + '</button>'
+    : '<button class="btn primary" data-act="lockit" data-id="' + id + '">Use this device</button>';
+  var more = !V.p.more ? '' : '<div class="more" id="moreActions"><button class="btn" data-act="report" data-id="' + id + '">' + ic('warn') + 'Report an issue</button>' +
+    (pa && pa.k === 'swap' ? '' : '<button class="btn" data-act="to" data-v="actions">' + ic('swap') + 'Swap</button>') + '<button class="btn" data-act="return" data-id="' + id + '">Return</button></div>';
+  var check = pa && pa.k !== 'check' ? '<button class="btn" data-act="to" data-v="check">Check device</button>' : '';
+  return more + '<div class="main">' + main + check + '<button class="btn icon" data-act="moreact" aria-label="' + (V.p.more ? 'Close more actions' : 'More actions') + '" aria-expanded="' + !!V.p.more + '" aria-controls="moreActions">' + ic(V.p.more ? 'x' : 'dots') + '</button></div>';
 }
 function vDevice(){
   var id = V.p.id, mt = meta(id), holder = holderOf(id), mine = holder === meName(), co = FS.out[id] === meName(), isLock = lockedId() === id;
   var h = health(id), recent = MR.events().filter(function(e){ return e.device === id; }).slice(0, 3);
-  var out = topbar('Device card', isLock ? 'Locked on this device' : 'Scanned', {back:true, right: isLock ? '<span class="pill green">Locked</span>' : ''});
-  out += '<div class="card" style="margin-top:14px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="ico" style="width:46px;height:46px;border-radius:12px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center">' + ic('cam') + '</span><div><b class="mono" style="font-size:20px">' + id + '</b><div style="font-size:12.5px;color:var(--muted)">' + mt.model + ' · ' + (mt.group || '—') + '</div></div></div>' +
-    '<dl class="kv"><dt>MAC address</dt><dd class="mono">' + mt.mac + '</dd><dt>Serial</dt><dd class="mono">' + mt.serial + '</dd><dt>Firmware</dt><dd class="mono">' + mt.firmware + '</dd><dt>Model</dt><dd>' + esc(mt.model) + '</dd><dt>Camera switch</dt><dd>' + (hwState(id) === 'off' ? 'OFF' : 'ON') + ' · always wins over the app</dd><dt>Mission / group</dt><dd>' + esc(MISSION_BY_GROUP[mt.group] || '—') + ' · ' + esc(mt.group || '—') + '</dd><dt>' + (co ? 'Checked out to' : 'Assigned to') + '</dt><dd>' + esc(holder || 'Nobody (in stock)') + '</dd></dl></div>';
-  /* device detail shows details, recordings and history, not the status tiles again */
+  var out = topbar(id, isLock ? 'Locked on this device' : 'Scanned', {back:true, right: isLock ? '<span class="pill green">Locked</span>' : ''});
+  var info = '<div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="ico" style="width:46px;height:46px;border-radius:12px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center">' + ic('cam') + '</span><div><b class="mono" style="font-size:20px">' + id + '</b><div style="font-size:13px;color:var(--muted)">' + mt.model + ' ' + (mt.group || '—') + '</div></div></div>' +
+    '<dl class="kv"><dt>MAC address</dt><dd class="mono">' + mt.mac + '</dd><dt>Serial</dt><dd class="mono">' + mt.serial + '</dd><dt>Firmware</dt><dd class="mono">' + mt.firmware + '</dd><dt>Model</dt><dd>' + esc(mt.model) + '</dd><dt>Camera switch</dt><dd>' + (hwState(id) === 'off' ? 'OFF' : 'ON') + ' always wins over the app</dd><dt>Mission / group</dt><dd>' + esc(MISSION_BY_GROUP[mt.group] || '—') + ' ' + esc(mt.group || '—') + '</dd><dt>' + (co ? 'Checked out to' : 'Assigned to') + '</dt><dd>' + esc(holder || 'Nobody (in stock)') + '</dd></dl></div>';
+  /* order: what is wrong, what you can do, what you can look up, then the hardware details for support */
+  out += '<div style="height:14px"></div>' + (isLock ? '' : '<div class="statcard">' + statusRows(h) + '</div>') + '<h2>Today</h2>' + dayLog(id);
   var evs = MR.events().filter(function(e){ return e.device === id; }).sort(function(a, b){ return b.detectedAt - a.detectedAt; }).slice(0, 6);
-  out += '<h2>Recent recordings</h2><p class="hint" style="margin:-4px 16px 8px">Recorded clips from this device, not live view. Sample data in this prototype.</p>' + clipsFor(id).map(function(c){
-    return '<button class="row" data-act="clip"><span class="ico">' + ic('cam') + '</span><span class="b"><b>' + MR.fmtTime(c.start) + '–' + MR.fmtTime(c.end) + ' UTC</b><small>' + c.dur + ' min · ' + (c.up ? 'Uploaded' : 'Saved on the camera, waiting to upload') + '</small></span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>'; }).join('');
   var openEv = evs.filter(function(e){ return toneOf(e) !== 'green'; }), doneEv = evs.filter(function(e){ return toneOf(e) === 'green'; });
-  out += '<h2>Issue history</h2>' + (evs.length ? (openEv.length ? '<h3 class="grp">Open <span class="n">' + openEv.length + '</span></h3>' + openEv.map(issueRow).join('') : '') + (doneEv.length ? '<h3 class="grp">Resolved <span class="n">' + doneEv.length + '</span></h3>' + doneEv.map(issueRow).join('') : '') : '<p class="hint">No issues on this device.</p>') +
+  /* open issues sit right under Today, so progress is visible before acting */
+  out += openEv.map(issueRow).join('');
+  var history = '<h2>Issue history</h2>' + (doneEv.length ? '<h3 class="grp">Resolved <span class="n">' + doneEv.length + '</span></h3>' + doneEv.map(issueRow).join('') : '<p class="hint">' + (openEv.length ? 'No earlier issues.' : 'No issues on this device.') + '</p>') +
     '<button class="row" data-act="to" data-v="activity"><span class="ico">' + ic('doc') + '</span><span class="b"><b>Open activity log</b><small>Everything done on this device, with who and when</small></span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>';
-  out += '<div class="btns" style="margin-top:12px">';
-  if (!co) out += '<button class="btn primary" data-act="checkout" data-id="' + id + '">Check out to me</button>';
-  else { if (!isLock) out += '<button class="btn primary" data-act="lockit" data-id="' + id + '">Use this device</button>';
-    out += '<button class="btn danger" data-act="report" data-id="' + id + '">' + ic('warn') + 'Report an issue</button><div class="btns h" style="margin:0"><button class="btn" data-act="to" data-v="actions">' + ic('swap') + 'Swap</button><button class="btn" data-act="return" data-id="' + id + '">Return</button></div>'; }
-  return out + '</div>';
+  var recordings = '<h2>Recent recordings</h2><p class="hint" style="margin:-4px 16px 8px">Recorded clips from this device, not live view. Sample data in this prototype.</p>' + clipsFor(id).map(function(c){
+    return '<button class="row" data-act="clip"><span class="ico">' + ic('cam') + '</span><span class="b"><b>' + MR.fmtTime(c.start) + '–' + MR.fmtTime(c.end) + ' UTC</b><small>' + c.dur + ' min ' + (c.up ? 'Uploaded' : 'Saved on the camera, waiting to upload') + '</small></span>' + ic('chev').replace('<svg', '<svg class="chev"') + '</button>'; }).join('');
+  return out + history + recordings + '<h2>Device info</h2>' + info.replace('<div class="card">', '<div class="card" style="margin-bottom:14px">');
 }
 
 function vPre(){
   var id = V.p.id, h = health(id), step = V.p.step == null ? 0 : V.p.step;
-  var items = [['Battery', h.bat.t, h.bat.v + (h.bat.t === 'ok' ? ' · lasts the shift' : ' · ' + h.bat.s)], ['Recording test', h.rec.t, h.rec.v], ['Upload test', h.sync.t, h.sync.v]];
+  var items = [['Battery', h.bat.t, h.bat.v + (h.bat.t === 'ok' ? ' lasts the shift' : ' ' + h.bat.s)], ['Recording test', h.rec.t, h.rec.v], ['Upload test', h.sync.t, h.sync.v]];
   var done = step >= 3, fail = items.some(function(i){ return i[1] === 'bad'; }), warn = items.some(function(i){ return i[1] === 'warn'; });
   var out = topbar('Pre-check', id, {back:false});
   out += '<div class="card" style="margin-top:14px">' + items.map(function(it, i){
     var cls = i < step ? (it[1] === 'bad' ? 'bad' : 'ok') : i === step ? 'run' : '';
-    return '<div class="step ' + cls + '"><span class="m">' + (i < step ? ic(it[1] === 'bad' ? 'x' : 'check') : i === step ? '<span class="spin"></span>' : '') + '</span><div style="flex:1"><b>' + it[0] + '</b><div style="font-size:12.5px;color:var(--muted)">' + (i < step ? esc(it[2]) : i === step ? 'Checking…' : 'Waiting') + '</div></div></div>'; }).join('') + '</div>';
+    return '<div class="step ' + cls + '"><span class="m">' + (i < step ? ic(it[1] === 'bad' ? 'x' : 'check') : i === step ? '<span class="spin"></span>' : '') + '</span><div style="flex:1"><b>' + it[0] + '</b><div style="font-size:13px;color:var(--muted)">' + (i < step ? esc(it[2]) : i === step ? 'Checking…' : 'Waiting') + '</div></div></div>'; }).join('') + '</div>';
   if (done) out += '<div class="banner ' + (fail ? 'action' : warn ? 'watch' : 'normal') + '"><div class="dot">' + ic(fail ? 'warn' : 'check') + '</div><div><b>' + (fail ? 'Pre-check failed' : warn ? 'Passed with warnings' : 'Ready for your shift') + '</b><small>' + (fail ? 'Fix it or request a swap before you start.' : 'Device is checked out to you.') + '</small></div></div>' +
-    '<div class="btns">' + (fail ? '<button class="btn primary" data-act="swapstart">Request swap</button><button class="btn" data-act="precheck" data-id="' + id + '">Run check again</button>' : '') + '<button class="btn ' + (fail ? '' : 'primary') + '" data-act="gohome">' + (fail ? 'Continue anyway' : 'Start shift') + '</button></div>';
+    '<div class="btns">' + (fail ? '<button class="btn primary" data-act="swapstart">Request a swap</button><button class="btn" data-act="precheck" data-id="' + id + '">Run check again</button>' : '') + '<button class="btn ' + (fail ? '' : 'primary') + '" data-act="gohome">' + (fail ? 'Continue anyway' : 'Start shift') + '</button></div>';
   return out;
 }
 
@@ -947,7 +960,7 @@ function vReport(){
   var R = FS.rep || (FS.rep = {step:1, type:null, notes:[], urgent:false, text:''}), id = V.p.id || lockedId();
   if (!id) return topbar('Report an issue', '', {back:true}) + '<div class="banner none"><div class="dot">' + ic('scan') + '</div><div><b>Scan your device first</b><small>Reports attach to the device you have scanned.</small></div></div><div class="btns"><button class="btn primary" data-act="scan">Find my device</button></div>';
   var ty = TYPES.filter(function(t){ return t.k === R.type; })[0];
-  var out = topbar('Report an issue', id + ' · locked', {back:true});
+  var out = topbar('Report an issue', id + ' locked', {back:true});
   if (R.step === 1) {
     out += '<h2>What’s wrong?</h2><div class="grid2">' + TYPES.map(function(t){ return '<button class="tbtn ' + (R.type === t.k ? 'on' : '') + '" data-act="rtype" data-k="' + t.k + '">' + ic(t.ic) + t.label + '</button>'; }).join('') + '</div>';
   } else {
@@ -973,11 +986,11 @@ function vSent(){
 function vReports(){
   var evs = myEvents(), out = topbar('Reports', 'Your reports and control-center checks', {});
   out += '<div style="height:14px"></div>';
-  FS.outbox.forEach(function(o){ out += '<div class="card"><span class="pill amber">Queued</span><b style="display:block;margin-top:6px">' + esc(o.kind) + '</b><div style="font-size:12.5px;color:var(--muted)">Will send when connected</div></div>'; });
-  FS.notes.filter(function(n){ return n.user === FS.user; }).slice(-3).reverse().forEach(function(n){ out += '<div class="card"><span class="pill green">Noted</span><b style="display:block;margin-top:6px">Intentional pause · ' + esc(n.dev) + '</b><div style="font-size:12.5px;color:var(--muted)">' + esc(n.text) + ' · ' + T(n.at) + '</div></div>'; });
+  FS.outbox.forEach(function(o){ out += '<div class="card"><span class="pill amber">Queued</span><b style="display:block;margin-top:6px">' + esc(o.kind) + '</b><div style="font-size:13px;color:var(--muted)">Will send when connected</div></div>'; });
+  FS.notes.filter(function(n){ return n.user === FS.user; }).slice(-3).reverse().forEach(function(n){ out += '<div class="card"><span class="pill green">Noted</span><b style="display:block;margin-top:6px">Intentional pause ' + esc(n.dev) + '</b><div style="font-size:13px;color:var(--muted)">' + esc(n.text) + ' ' + T(n.at) + '</div></div>'; });
   if (!evs.length && !FS.outbox.length && !FS.amend.length) out += '<p class="hint" style="margin-top:30px;text-align:center">No reports yet. Everything on your device looks fine.</p>';
-  FS.amend.filter(function(a){ return a.user === FS.user; }).forEach(function(a){ var sm = amSummary(a); out += '<button class="row" data-act="amtrack" data-id="' + a.id + '"><span class="b"><b>Amendment ' + a.id + '</b><small>' + esc(a.missionName) + ' · ' + esc(a.kind) + '</small></span><span class="pill ' + sm[0] + '">' + sm[1] + '</span></button>'; });
-  evs.forEach(function(e){ var s = stageOf(e); out += '<button class="row" data-act="track" data-id="' + e.id + '"><span class="b"><b>' + esc(s.title) + '</b><small>' + esc(e.kind) + ' · ' + e.id + ' · ' + T(e.detectedAt) + '</small></span><span class="pill ' + s.tone + '">' + (e.reportedBy && e.reportedBy.indexOf(meName()) === 0 ? 'You' : 'Control') + '</span></button>'; });
+  FS.amend.filter(function(a){ return a.user === FS.user; }).forEach(function(a){ var sm = amSummary(a); out += '<button class="row" data-act="amtrack" data-id="' + a.id + '"><span class="b"><b>Amendment ' + a.id + '</b><small>' + esc(a.missionName) + ' ' + esc(a.kind) + '</small></span><span class="pill ' + sm[0] + '">' + sm[1] + '</span></button>'; });
+  evs.forEach(function(e){ var s = stageOf(e); out += '<button class="row" data-act="track" data-id="' + e.id + '"><span class="b"><b>' + esc(s.title) + '</b><small>' + esc(e.kind) + ' ' + e.id + ' ' + T(e.detectedAt) + '</small></span><span class="pill ' + s.tone + '">' + (e.reportedBy && e.reportedBy.indexOf(meName()) === 0 ? 'You' : 'Control') + '</span></button>'; });
   return out;
 }
 
@@ -989,7 +1002,7 @@ function vTrack(){
   out += '<div class="card"><dl class="kv"><dt>Device</dt><dd class="mono">' + e.device + '</dd><dt>Reported</dt><dd>' + T(e.detectedAt) + '</dd><dt>Source</dt><dd>' + (e.source === 'manual' ? (e.field ? 'You (field)' : 'Control center') : 'System detected') + '</dd>' + (e.urgent ? '<dt>Priority</dt><dd>Need help now</dd>' : '') + '</dl></div>';
   out += '<div class="btns">';
   if (s.swap) out += '<button class="btn primary" data-act="swapresume" data-id="' + e.id + '">' + ic('swap') + 'Start swap steps</button>';
-  if (e.status === 'pending' || e.status === 'unresolved') out += '<button class="btn" data-act="tab" data-v="inbox">Message control center</button>';
+  if (e.status === 'pending' || e.status === 'unresolved') out += '<button class="btn" data-act="to" data-v="inbox">Message control center</button>';
   return out + '</div>';
 }
 
@@ -1004,16 +1017,16 @@ function cardHTML(c){
   return out + '</div>';
 }
 function vInbox(){
-  var u = me(), out = topbar('Control center', 'Paired with your ' + u.group + ' desk for this shift', {}) + '<div style="height:6px"></div>';
+  var u = me(), out = topbar('Control center', 'Paired with your ' + u.group + ' desk for this shift', {back: stack.length > 0}) + '<div style="height:6px"></div>';
   var asks = myCards().filter(function(c){ return c.kind === 'ask' && !c.answered; });
   if (asks.length) out += '<h2>Needs your answer</h2>' + asks.map(cardHTML).join('');
   out += '<h2>Your contacts</h2>' + CONTACTS.map(function(c){
     var l = myChat(c.id).slice(-1)[0];
-    return '<div class="card ct"><div class="ctr"><span class="av">' + c.init + '</span><div><b>' + c.name + '</b><small>' + c.role + ' · <span class="online">Online</span></small><small>Handles: ' + c.what + '</small></div></div>' +
+    return '<div class="card ct"><div class="ctr"><span class="av">' + c.init + '</span><div><b>' + c.name + '</b><small>' + c.role + ' <span class="online">Online</span></small><small>Handles: ' + c.what + '</small></div></div>' +
       '<div class="pv' + (l ? '' : ' empty') + '">' + (l ? (l.from === 'me' ? 'You: ' : '') + esc(l.text) : 'No messages yet') + '</div>' +
       '<div class="btns h" style="margin:10px 0 0"><button class="btn sm" data-act="call" data-w="' + c.id + '">' + ic('phone') + 'Call</button><button class="btn sm primary" data-act="thread" data-w="' + c.id + '">' + ic('msg') + 'Message</button></div></div>'; }).join('');
   var ch = chanFor(), ur = unackedUrgent().length;
-  out += '<h2>Group channel</h2><button class="row" data-act="channel"><span class="ico" style="' + (ur ? 'background:var(--alert);color:#fff' : '') + '">' + ic('mega') + '</span><span class="b"><b>' + esc(u.group) + ' channel</b><small>' + (ch.length ? esc(ch[0].text) : 'No group messages') + '</small></span>' + (ur ? '<span class="pill red">' + ur + ' urgent</span>' : '') + '</button>';
+  out += '<h2>Group channel</h2><button class="row" data-act="channel"><span class="ico" style="' + (ur ? 'background:var(--alert-dark);color:#fff' : '') + '">' + ic('mega') + '</span><span class="b"><b>' + esc(u.group) + ' channel</b><small>' + (ch.length ? esc(ch[0].text) : 'No group messages') + '</small></span>' + (ur ? '<span class="pill red">' + ur + ' urgent</span>' : '') + '</button>';
   var info = myCards().filter(function(c){ return c.kind !== 'ask'; });
   if (info.length) out += '<h2>Updates on your reports</h2>' + info.slice().reverse().map(cardHTML).join('');
   return out + '<p class="hint">Emergencies are triggered on your radio or camera. This app makes sure urgent messages reach you and lets you answer.</p>';
@@ -1025,20 +1038,20 @@ function vThread(){
     out += '<div class="empty"><div class="eic">' + ic('msg') + '</div><b>No messages with ' + c.name.split(' ')[0] + ' yet</b><p>Tap a quick message or type your own. ' + c.name.split(' ')[0] + ' handles: ' + c.what.toLowerCase() + '. Emergencies go on the radio.</p><div class="chips">' +
       QUICK.map(function(q){ return '<button class="chip" data-act="csend" data-t="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div></div><div style="height:260px"></div>';
   } else {
-    out += '<div style="height:12px"></div>' + l.map(function(m){ return '<div class="bub ' + (m.from === 'me' ? 'me' : 'cc') + '">' + esc(m.text) + '<small>' + T(m.at) + (m.from === 'me' ? ' · ' + (m.st === 'queued' ? 'Queued' : 'Delivered') : '') + '</small></div>'; }).join('') + '<div style="height:12px"></div>';
+    out += '<div style="height:12px"></div>' + l.map(function(m){ return '<div class="bub ' + (m.from === 'me' ? 'me' : 'cc') + '">' + esc(m.text) + '<small>' + T(m.at) + (m.from === 'me' ? ' ' + (m.st === 'queued' ? 'Queued' : 'Delivered') : '') + '</small></div>'; }).join('') + '<div style="height:12px"></div>';
     out += '<div class="qrow">' + QUICK.map(function(q){ return '<button class="chip" data-act="csend" data-t="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
   }
   return out + '<div class="composer"><input id="cin" placeholder="Message ' + esc(c.name.split(' ')[0]) + '…"><button class="send" data-act="csend" aria-label="Send">' + ic('send') + '</button></div>';
 }
 function vChannel(){
   var u = me(), ch = chanFor();
-  var out = topbar(u.group + ' channel', 'Read-only · reply to your operator', {back:true}) + '<div style="height:14px"></div>';
+  var out = topbar(u.group + ' channel', 'Read-only reply to your operator', {back:true}) + '<div style="height:14px"></div>';
   var bl = myBcs();
-  var bh = bl.map(function(b){ var r = myResp(b); return '<div class="msg ' + (b.status === 'open' && !r ? 'open' : '') + '"><div class="h"><b><span style="color:var(--alert-dark)">URGENT</span> · ' + esc(b.from) + '</b><span>' + T(b.at) + '</span></div><p>' + esc(b.text) + '</p><div class="ans">' + (b.status === 'closed' ? 'Closed' : 'Open') + ' · ' + (r ? 'You: ' + esc(respLabel(r)) : 'No answer from you yet') + '</div></div>'; }).join('');
+  var bh = bl.map(function(b){ var r = myResp(b); return '<div class="msg ' + (b.status === 'open' && !r ? 'open' : '') + '"><div class="h"><b><span style="color:var(--alert-dark)">URGENT</span> ' + esc(b.from) + '</b><span>' + T(b.at) + '</span></div><p>' + esc(b.text) + '</p><div class="ans">' + (b.status === 'closed' ? 'Closed' : 'Open') + ' ' + (r ? 'You: ' + esc(respLabel(r)) : 'No answer from you yet') + '</div></div>'; }).join('');
   if (!ch.length && !bl.length) return out + '<div class="empty"><div class="eic">' + ic('mega') + '</div><b>No group messages</b><p>Important team messages from the control center show up here and in a banner on your On duty page.</p></div>';
   return out + bh + ch.map(function(m){
     var acked = m.ack && m.ack[FS.user], ur = m.level === 'urgent';
-    return '<div class="msg ' + (ur && !acked ? 'open' : '') + '" style="' + (ur && !acked ? 'border-color:var(--alert);box-shadow:0 0 0 3px var(--alert-tint)' : '') + '"><div class="h"><b>' + (ur ? '<span style="color:var(--alert-dark)">URGENT</span> · ' : '') + esc(m.from) + '</b><span>' + T(m.at) + '</span></div><p>' + esc(m.text) + '</p>' +
+    return '<div class="msg ' + (ur && !acked ? 'open' : '') + '" style="' + (ur && !acked ? 'border-color:var(--alert);box-shadow:0 0 0 3px var(--alert-tint)' : '') + '"><div class="h"><b>' + (ur ? '<span style="color:var(--alert-dark)">URGENT</span> ' : '') + esc(m.from) + '</b><span>' + T(m.at) + '</span></div><p>' + esc(m.text) + '</p>' +
       (ur ? (acked ? '<div class="ans">✓ You acknowledged at ' + T(acked) + '</div>' : '<div class="opts"><button class="p" style="background:var(--alert);border-color:var(--alert)" data-act="ack" data-id="' + m.id + '">Acknowledge</button></div>') : '') + '</div>'; }).join('');
 }
 
@@ -1063,9 +1076,9 @@ function vResync(){
   var r = FS.resync[id] || {state:'idle', tries:0};
   var out = topbar('Resync', id, {back:true}) + '<div class="card" style="margin-top:14px">';
   if (r.state === 'idle') out += '<b>Restart upload from this device</b><p class="hint" style="margin:6px 0 0">Takes about 6 seconds. Keep the device powered on.</p>';
-  if (r.state === 'run') out += '<div class="step run"><span class="m"><span class="spin"></span></span><div><b>Resyncing…</b><div style="font-size:12.5px;color:var(--muted)">Attempt ' + r.tries + '</div></div></div>';
-  if (r.state === 'ok') out += '<div class="step ok"><span class="m">' + ic('check') + '</span><div><b>Resync complete</b><div style="font-size:12.5px;color:var(--muted)">Device is uploading again.</div></div></div>';
-  if (r.state === 'fail') out += '<div class="step bad"><span class="m">' + ic('x') + '</span><div><b>Resync failed</b><div style="font-size:12.5px;color:var(--muted)">Device did not respond after ' + r.tries + ' attempt' + (r.tries > 1 ? 's' : '') + '.</div></div></div>';
+  if (r.state === 'run') out += '<div class="step run"><span class="m"><span class="spin"></span></span><div><b>Resyncing…</b><div style="font-size:13px;color:var(--muted)">Attempt ' + r.tries + '</div></div></div>';
+  if (r.state === 'ok') out += '<div class="step ok"><span class="m">' + ic('check') + '</span><div><b>Resync complete</b><div style="font-size:13px;color:var(--muted)">Device is uploading again.</div></div></div>';
+  if (r.state === 'fail') out += '<div class="step bad"><span class="m">' + ic('x') + '</span><div><b>Resync failed</b><div style="font-size:13px;color:var(--muted)">Device did not respond after ' + r.tries + ' attempt' + (r.tries > 1 ? 's' : '') + '.</div></div></div>';
   out += '</div><div class="btns">';
   if (r.state === 'idle') out += '<button class="btn primary" data-act="resync">Start resync</button>';
   if (r.state === 'fail') out += '<button class="btn" data-act="resync">Try again</button><button class="btn danger" data-act="resyncesc">Escalate to control center</button>';
@@ -1087,13 +1100,13 @@ function vSwap(){
     out += statusCard(s.tone, (e && e.status === 'pending' ? 'Waiting for approval' : esc(s.title)), (e && e.status === 'pending' ? 'Request ' + S.eventId + ' is in the control center queue.' : esc(s.sub))) +
       '<p class="hint">This screen moves on by itself when the control center approves. Keep working meanwhile.</p><div class="btns"><button class="btn" data-act="gohome">Back to home</button></div>';
   }
-  if (S.step === 'approved') out += '<div class="banner normal"><div class="dot">' + ic('check') + '</div><div><b>Swap approved</b><small>Meet at the equipment desk, ' + esc(me().area) + '. ETA 6 min.</small></div></div><div class="btns"><button class="btn primary" data-act="swnext" data-to="scanOld">I’m at the desk · scan old device</button></div>';
+  if (S.step === 'approved') out += '<div class="banner normal"><div class="dot">' + ic('check') + '</div><div><b>Swap approved</b><small>Meet at the equipment desk, ' + esc(me().area) + '. ETA 6 min.</small></div></div><div class="btns"><button class="btn primary" data-act="swnext" data-to="scanOld">I’m at the desk scan old device</button></div>';
   if (S.step === 'scanOld') out += '<h2>Scan the OLD device</h2>' + scanWidget('old');
   if (S.step === 'scanNew') out += '<h2>Scan the NEW device</h2>' + scanWidget('new');
   if (S.step === 'check') {
     var h = health(S.new), items = [['Battery', h.bat.t, h.bat.v], ['Recording test', h.rec.t, h.rec.v], ['Upload test', h.sync.t, h.sync.v]], st = S.pre || 0;
     out += '<div class="card">' + items.map(function(it, i){ var cls = i < st ? (it[1] === 'bad' ? 'bad' : 'ok') : i === st ? 'run' : '';
-      return '<div class="step ' + cls + '"><span class="m">' + (i < st ? ic(it[1] === 'bad' ? 'x' : 'check') : i === st ? '<span class="spin"></span>' : '') + '</span><div><b>' + it[0] + '</b><div style="font-size:12.5px;color:var(--muted)">' + (i < st ? esc(it[2]) : 'Checking…') + '</div></div></div>'; }).join('') + '</div>';
+      return '<div class="step ' + cls + '"><span class="m">' + (i < st ? ic(it[1] === 'bad' ? 'x' : 'check') : i === st ? '<span class="spin"></span>' : '') + '</span><div><b>' + it[0] + '</b><div style="font-size:13px;color:var(--muted)">' + (i < st ? esc(it[2]) : 'Checking…') + '</div></div></div>'; }).join('') + '</div>';
   }
   if (S.step === 'done') out += '<div class="banner normal"><div class="dot">' + ic('check') + '</div><div><b>Swap complete</b><small>' + S.new + ' is now yours. ' + S.old + ' is flagged for recovery. Logged to the control center.</small></div></div><div class="btns"><button class="btn primary" data-act="swapfinish">Done</button></div>';
   return out;
@@ -1108,7 +1121,7 @@ function vMore(){
     '<button class="row" data-act="to" data-v="scan"><span class="ico">' + ic('scan') + '</span><span class="b"><b>Find a device</b><small>Scan the QR on a camera that was not assigned to you</small></span></button>' +
     '<button class="row" data-act="to" data-v="activity"><span class="ico">' + ic('doc') + '</span><span class="b"><b>My activity</b><small>Check-outs, reports, swaps</small></span></button>' +
     '<button class="row" data-act="to" data-v="settings"><span class="ico">' + ic('gear') + '</span><span class="b"><b>Settings</b><small>Biometric sign-in, password</small></span>' + (FS.bio === FS.user && bioOf() ? '' : '<span class="pill red">Set up</span>') + ic('chev').replace('<svg', '<svg class="chev"') + '</button>' +
-    '<div class="card"><dl class="kv"><dt>Signed in as</dt><dd>' + esc(u.name) + '</dd><dt>Last login</dt><dd>' + (lg.prev ? MR.fmtStamp(lg.prev) : 'First sign-in on this phone') + '</dd><dt>This session</dt><dd>' + (lg.cur ? MR.fmtStamp(lg.cur) : '—') + '</dd><dt>Role</dt><dd>Field officer · ' + esc(u.group) + '</dd><dt>Device</dt><dd class="mono">' + (lockedId() || 'none') + '</dd></dl></div>' +
+    '<div class="card"><dl class="kv"><dt>Signed in as</dt><dd>' + esc(u.name) + '</dd><dt>Last login</dt><dd>' + (lg.prev ? MR.fmtStamp(lg.prev) : 'First sign-in on this phone') + '</dd><dt>This session</dt><dd>' + (lg.cur ? MR.fmtStamp(lg.cur) : '—') + '</dd><dt>Role</dt><dd>Field officer ' + esc(u.group) + '</dd><dt>Device</dt><dd class="mono">' + (lockedId() || 'none') + '</dd></dl></div>' +
     '<div class="btns"><button class="btn" data-act="logout">Sign out</button></div>';
 }
 function vSettings(){
@@ -1128,7 +1141,7 @@ function vSettings(){
 function vActivity(){
   var n = meName(), rows = MR.audit().filter(function(a){ return (a.actor || '').indexOf(n) === 0; }).slice(0, 30);
   return topbar('My activity', 'Your actions in the shared audit log', {back:true}) + '<div style="height:14px"></div>' +
-    (rows.length ? rows.map(function(a){ return '<div class="card" style="padding:10px 14px;margin-bottom:8px"><b style="font-size:14px">' + esc(a.action) + '</b><div style="font-size:12px;color:var(--muted)">' + T(a.ts) + (a.just ? ' · ' + esc(a.just) : '') + '</div></div>'; }).join('') : '<p class="hint" style="text-align:center">Nothing yet.</p>');
+    (rows.length ? rows.map(function(a){ return '<div class="card" style="padding:10px 14px;margin-bottom:8px"><b style="font-size:15px">' + esc(a.action) + '</b><div style="font-size:13px;color:var(--muted)">' + T(a.ts) + (a.just ? ' ' + esc(a.just) : '') + '</div></div>'; }).join('') : '<p class="hint" style="text-align:center">Nothing yet.</p>');
 }
 
 var VIEWS = {login:vLogin, missions:function(){ return vMissions(false); }, home:vHome, check:vCheck, past:vPast, mrec:vMrec, addrec:vAddrec, amend:vAmend, amtrack:vAmtrack, pause:vPause, thread:vThread, channel:vChannel, scan:vScan, device:vDevice, pre:vPre, report:vReport, sent:vSent, reports:vReports, track:vTrack, inbox:vInbox, actions:vActions, battery:vBattery, resync:vResync, swap:vSwap, more:vMore, settings:vSettings, activity:vActivity};
@@ -1150,7 +1163,8 @@ function render(){
   $('screen').innerHTML = f();
   var tb = $('tabbar');
   var showTabs = FS.user && ['login', 'pre', 'sent'].indexOf(V.name) < 0 && !(V.name === 'swap' && FS.swap && FS.swap.step !== 'done');
-  tb.className = 'tabbar' + (showTabs ? ' show' : ''); tb.innerHTML = showTabs ? tabbar() : '';
+  var bar = showTabs && V.name === 'device';
+  tb.className = (bar ? 'actbar' : 'tabbar') + (showTabs ? ' show' : ''); tb.innerHTML = bar ? deviceBar() : showTabs ? tabbar() : '';
   $('offlineBtn').textContent = FS.offline ? 'Go back online' : 'Go offline';
   $('nomBtn').classList.toggle('on', FS.noMission);
   $('hwBtn').classList.toggle('on', !!(lockedId() && hwState(lockedId()) === 'off'));
@@ -1201,7 +1215,7 @@ function sigOf(){
 
 function logCheck(){
   var id = lockedId(), h = health(id), bad = h.rec.t === 'bad' || h.save.t === 'bad' || h.bat.t === 'bad', warn = h.conn.t !== 'ok' || h.sync.t !== 'ok' || h.bat.t === 'warn';
-  log('Manual device check — ' + id + ': ' + (bad ? 'needs attention' : warn ? 'recording safe, sync behind' : 'all good'), bad ? 'failed' : 'success', 'Local link · recording ' + h.rec.v + ' · local save ' + h.save.v + ' · battery ' + h.bat.v + ' · connection ' + h.conn.v + ' · data sync ' + h.sync.v);
+  log('Manual device check: ' + id + ': ' + (bad ? 'needs attention' : warn ? 'recording safe, sync behind' : 'all good'), bad ? 'failed' : 'success', 'Local link recording ' + h.rec.v + ' local save ' + h.save.v + ' battery ' + h.bat.v + ' connection ' + h.conn.v + ' data sync ' + h.sync.v);
 }
 function seedChat(u){
   if (FS.chatSeeded[u]) return; FS.chatSeeded[u] = 1;
@@ -1232,13 +1246,13 @@ function startCall(w){
 }
 function endCall(){
   clearInterval(callT); var c = contact(callWho), secs = callStart ? Math.floor((Date.now() - callStart) / 1000) : 0;
-  log('Call ' + (callStart ? 'ended' : 'cancelled') + ' — ' + c.name, 'success', callStart ? secs + ' s' : ''); $('overlay').className = 'overlay'; callWho = null; callStart = null;
+  log('Call ' + (callStart ? 'ended' : 'cancelled') + ': ' + c.name, 'success', callStart ? secs + ' s' : ''); $('overlay').className = 'overlay'; callWho = null; callStart = null;
 }
 function startFace(){
   var o = $('overlay'); o.className = 'overlay show';
   var bm = bioOf() || BIO.face;
-  o.innerHTML = '<div class="faceic">' + ic(bm.ic) + '</div><b style="font-size:18px;margin-top:16px">' + bm.label + '</b><small>' + bm.verb + '</small>';
-  setTimeout(function(){ o.innerHTML = '<div class="faceic" style="animation:none;border-color:var(--green);color:var(--green)">' + ic('check') + '</div><b style="font-size:18px;margin-top:16px">Recognised</b>'; setTimeout(function(){ o.className = 'overlay'; doLogin(FS.bio, bm.label); }, 600); }, 1300);
+  o.innerHTML = '<div class="faceic">' + ic(bm.ic) + '</div><b style="font-size:20px;margin-top:16px">' + bm.label + '</b><small>' + bm.verb + '</small>';
+  setTimeout(function(){ o.innerHTML = '<div class="faceic" style="animation:none;border-color:var(--green);color:var(--green)">' + ic('check') + '</div><b style="font-size:20px;margin-top:16px">Recognised</b>'; setTimeout(function(){ o.className = 'overlay'; doLogin(FS.bio, bm.label); }, 600); }, 1300);
 }
 
 function lockDevice(id){ FS.lock[FS.user] = id; save(); }
@@ -1261,7 +1275,7 @@ function finishSwap(){
   var S = FS.swap; if (!S) return;
   FS.holders[S.old] = null; delete FS.out[S.old]; FS.holders[S.new] = meName(); FS.out[S.new] = meName(); FS.lock[FS.user] = S.new;
   MR.registerDevice(S.new, {officer:meName(), area:me().area});
-  log('Swap completed — ' + S.old + ' → ' + S.new, 'success', 'Old device flagged for recovery', S.eventId);
+  log('Swap completed: ' + S.old + ' → ' + S.new, 'success', 'Old device flagged for recovery', S.eventId);
   if (S.eventId) MR.addMemo(S.eventId, actor(), 'Swap done in the field: ' + S.old + ' replaced by ' + S.new + '.');
   S.step = 'done'; save(); render();
 }
@@ -1282,6 +1296,7 @@ document.addEventListener('click', function(ev){
   var id = g('id');
   switch (a) {
     case 'back': back(); break;
+    case 'moreact': V.p.more = !V.p.more; render(); break;
     case 'to': nav(g('v')); break;
     case 'tab': stack = []; nav(g('v'), {}, true); break;
     case 'gohome': stack = []; V = {name:'home', p:{}}; FS.rep = null; render(); break;
@@ -1334,8 +1349,8 @@ document.addEventListener('click', function(ev){
       var tx2 = $('rtext'); if (tx2) FS.rep.text = tx2.value;
       var dev = V.p.id || lockedId(), ty = TYPES.filter(function(t){ return t.k === FS.rep.type; })[0];
       var note = (FS.rep.notes.concat(FS.rep.text ? [FS.rep.text.trim()] : [])).join('. ') || ty.short;
-      if (ty.k === 'pause') { FS.notes.push({user:FS.user, dev:dev, text:note, at:MR.now()}); log('Intentional pause noted — ' + dev, 'success', note); var le = MR.latestEvent(dev); if (le) MR.addMemo(le.id, actor(), 'Intentional pause: ' + note); save(); FS.rep = null; nav('sent', {pause:true}, true); break; }
-      var res = sendReport({device:dev, note:(FS.rep.urgent ? '[Need help now] ' : '') + note, kind:'Field report · ' + ty.short, urgent:FS.rep.urgent});
+      if (ty.k === 'pause') { FS.notes.push({user:FS.user, dev:dev, text:note, at:MR.now()}); log('Intentional pause noted: ' + dev, 'success', note); var le = MR.latestEvent(dev); if (le) MR.addMemo(le.id, actor(), 'Intentional pause: ' + note); save(); FS.rep = null; nav('sent', {pause:true}, true); break; }
+      var res = sendReport({device:dev, note:(FS.rep.urgent ? '[Need help now] ' : '') + note, kind:'Field report ' + ty.short, urgent:FS.rep.urgent});
       FS.rep = null; save(); stack = []; nav('sent', res, true); break; }
     case 'track': nav('track', {id:id}); break;
     case 'check': V.p.step = 0; V.p.logged = false; render(); break;
@@ -1348,7 +1363,7 @@ document.addEventListener('click', function(ev){
       var mm = missionsFor(me()).filter(function(x){ return x.id === V.p.id; })[0];
       if (leftMs(mm) <= 0) { toast('This record just locked. File an amendment report.'); break; }
       FS.adds.push({user:FS.user, mission:mm.id, kind:FS.add.kind, text:FS.add.text.trim(), at:MR.now()});
-      log('Added to past mission record — ' + mm.n, 'success', FS.add.kind + ': ' + FS.add.text.trim()); FS.add = null; save(); stack.pop(); V = {name:'mrec', p:{id:mm.id}}; render(); toast('Added to the record.'); break; }
+      log('Added to past mission record: ' + mm.n, 'success', FS.add.kind + ': ' + FS.add.text.trim()); FS.add = null; save(); stack.pop(); V = {name:'mrec', p:{id:mm.id}}; render(); toast('Added to the record.'); break; }
     case 'amend': nav('amend', {id:id}); break;
     case 'amkind': FS.am.kind = g('k'); { var t1 = $('amtext'); if (t1) FS.am.what = t1.value; } render(); break;
     case 'amwhy': FS.am.why = g('w'); { var t2 = $('amtext'); if (t2) FS.am.what = t2.value; } render(); break;
@@ -1357,7 +1372,7 @@ document.addEventListener('click', function(ev){
     case 'amsend': {
       var A = FS.am, mm2 = missionsFor(me()).filter(function(x){ return x.id === A.mission; })[0], n = FS.amend.length + 1;
       var am = {id:'AM-' + (100 + n), user:FS.user, mission:A.mission, missionName:mm2.n, kind:A.kind, what:A.what.trim(), why:A.why, dev:A.dev, photo:A.photo, voice:A.voice, at:MR.now(), status:'review', chain:amendChain(A.dev)};
-      FS.amend.push(am); FS.am = null; log('Filed amendment report ' + am.id + ' — ' + mm2.n, 'pending', am.kind + ': ' + am.what + ' (why now: ' + am.why + ')'); save(); stack.pop(); V = {name:'amtrack', p:{id:am.id}}; render(); toast('Submitted for review.'); break; }
+      FS.amend.push(am); FS.am = null; log('Filed amendment report ' + am.id + ': ' + mm2.n, 'pending', am.kind + ': ' + am.what + ' (why now: ' + am.why + ')'); save(); stack.pop(); V = {name:'amtrack', p:{id:am.id}}; render(); toast('Submitted for review.'); break; }
     case 'amtrack': nav('amtrack', {id:id}); break;
     case 'recpause': FS.pz = {reason:null, remind:10}; nav('pause'); break;
     case 'pzreason': FS.pz.reason = g('r'); render(); break;
@@ -1365,13 +1380,14 @@ document.addEventListener('click', function(ev){
     case 'pzok': {
       var did2 = lockedId(), Z = FS.pz;
       FS.rec[did2] = {paused:true, since:MR.now(), reason:Z.reason, remind:Z.remind};
-      log('Recording paused — ' + did2, 'success', Z.reason + ' · reminder ' + Z.remind + ' min');
+      MR.setStop(did2, 'paused');
+      log('Recording paused: ' + did2, 'success', Z.reason + ' reminder ' + Z.remind + ' min');
       var le3 = MR.latestEvent(did2); if (le3) MR.addMemo(le3.id, actor(), 'Recording paused: ' + Z.reason);
       FS.notes.push({user:FS.user, dev:did2, text:Z.reason, at:MR.now()}); FS.pz = null; save(); stack = []; V = {name:'home', p:{}}; render(); toast('Recording paused. The control center can see it.'); break; }
     case 'resume': {
       var did3 = lockedId(), rp3 = FS.rec[did3]; if (!rp3) break;
       if (hwState(did3) === 'off') { toast('The camera switch is OFF. Flip it on the camera first.'); break; }
-      var mins = Math.round((MR.now() - rp3.since) / 60000); delete FS.rec[did3]; log('Recording resumed — ' + did3, 'success', 'Paused ' + mins + ' min'); save(); render(); toast('Recording resumed.'); break; }
+      var mins = Math.round((MR.now() - rp3.since) / 60000); delete FS.rec[did3]; MR.setStop(did3, null); log('Recording resumed: ' + did3, 'success', 'Paused ' + mins + ' min'); save(); render(); toast('Recording resumed.'); break; }
     case 'ack': { var gm = FS.chan.filter(function(x){ return x.id === id; })[0]; if (gm) { gm.ack = gm.ack || {}; gm.ack[FS.user] = MR.now(); log('Acknowledged group message: ' + gm.text, 'success'); save(); toast('Acknowledged. The control center can see it.'); render(); } break; }
     case 'ug_go': UG.eta = true; paintUrgent(); break;
     case 'ug_back': UG.eta = false; paintUrgent(); break;
@@ -1396,17 +1412,17 @@ document.addEventListener('click', function(ev){
     case 'swapresume': startSwap(id, 'approved'); break;
     case 'swreason': FS.swap.reason = g('r'); save(); render(); break;
     case 'swsend': {
-      var r2 = sendReport({device:FS.swap.old, note:'Swap request: ' + FS.swap.reason, kind:'Field report · swap request (' + FS.swap.reason + ')', urgent:false});
+      var r2 = sendReport({device:FS.swap.old, note:'Swap request: ' + FS.swap.reason, kind:'Field report swap request (' + FS.swap.reason + ')', urgent:false});
       if (r2.queued) { toast('Queued. Will send when online.'); stack = []; V = {name:'home', p:{}}; render(); break; }
       FS.swap.eventId = r2.eid; FS.swap.step = 'wait'; save(); render(); break; }
     case 'swnext': FS.swap.step = g('to'); save(); render(); break;
     case 'swapfinish': FS.swap = null; save(); stack = []; V = {name:'home', p:{}}; render(); break;
-    case 'batreq': { var rb = sendReport({device:lockedId(), note:'Battery will not last the shift. Requesting battery pack or swap.', kind:'Field report · battery low', urgent:false}); FS.rep = null; stack = []; nav('sent', rb, true); break; }
+    case 'batreq': { var rb = sendReport({device:lockedId(), note:'Battery will not last the shift. Requesting battery pack or swap.', kind:'Field report battery low', urgent:false}); FS.rep = null; stack = []; nav('sent', rb, true); break; }
     case 'resync': {
       var did = lockedId(), rs = FS.resync[did] || {state:'idle', tries:0}; rs.state = 'run'; rs.tries++; FS.resync[did] = rs; save(); render();
       setTimeout(function(){ var x = FS.resync[did]; x.state = x.tries >= 2 ? 'ok' : 'fail'; log('Resync ' + did + (x.state === 'ok' ? ' completed' : ' failed'), x.state === 'ok' ? 'success' : 'failed', 'Attempt ' + x.tries); if (x.state === 'ok') x.tries = 0; save(); if (V.name === 'resync') render(); }, 3500);
       break; }
-    case 'resyncesc': { var rr = sendReport({device:lockedId(), note:'Resync failed twice. Escalating.', kind:'Field report · resync failed', urgent:true}); delete FS.resync[lockedId()]; save(); stack = []; nav('sent', rr, true); break; }
+    case 'resyncesc': { var rr = sendReport({device:lockedId(), note:'Resync failed twice. Escalating.', kind:'Field report resync failed', urgent:true}); delete FS.resync[lockedId()]; save(); stack = []; nav('sent', rr, true); break; }
   }
 });
 document.addEventListener('input', function(ev){
@@ -1427,7 +1443,8 @@ function demo(k){
   if (k === 'hw') {
     if (!id) { toast('Scan a device on the phone first.'); return; }
     FS.hw[id] = hwState(id) === 'off' ? 'on' : 'off';
-    MR.log('System (Device)', 'Camera physical switch turned ' + hwState(id).toUpperCase() + ' — ' + id, hwState(id) === 'off' ? 'failed' : 'success', '');
+    MR.setStop(id, hwState(id) === 'off' ? 'off' : recState(id) ? 'paused' : null);
+    MR.log('System (Device)', 'Camera physical switch turned ' + hwState(id).toUpperCase() + ': ' + id, hwState(id) === 'off' ? 'failed' : 'success', '');
     save(); render(); toast('Physical switch is now ' + hwState(id).toUpperCase() + '.'); return; }
   if (k === 'sign' || k === 'reject') {
     var am = FS.amend.filter(function(a){ return a.user === FS.user && a.status === 'review'; }).slice(-1)[0];
@@ -1436,7 +1453,7 @@ function demo(k){
     if (k === 'sign') { sg.st = 'approved'; sg.at = MR.now(); MR.log(sg.who, 'Signed amendment ' + am.id + ' (' + sg.role + ')', 'success', ''); if (!am.chain.some(function(c){ return c.st === 'pending'; })) { am.status = 'approved'; MR.log('System (Auto)', 'Amendment ' + am.id + ' approved and attached to the record', 'success', ''); } toast(sg.role + ' signed.'); }
     else { sg.st = 'rejected'; sg.at = MR.now(); sg.note = 'Please add more detail.'; am.status = 'rejected'; MR.log(sg.who, 'Rejected amendment ' + am.id + ' (' + sg.role + ')', 'failed', sg.note); toast(sg.role + ' rejected it.'); }
     save(); render(); return; }
-  if (k === 'broadcast') { MR.sendBroadcast({group:me().group, area:'L3 – OB', text:'Officer down · 2F OB · Blue code. Nearest units respond.', from:'Tanya Sipowitz (CC)', kind:'respond'}); UG.show = false; UG.eta = false; paintUrgent(); render(); toast('Urgent broadcast sent. The phone is taken over.'); return; }
+  if (k === 'broadcast') { MR.sendBroadcast({group:me().group, area:'L3 – OB', text:'Officer down, 2F OB, Blue code. Nearest units respond.', from:'Tanya Sipowitz (CC)', kind:'respond'}); UG.show = false; UG.eta = false; paintUrgent(); render(); toast('Urgent broadcast sent. The phone is taken over.'); return; }
   if (k === 'mate') { var bo = openBcs()[0]; if (!bo) { toast('Send a broadcast first.'); return; } MR.respondBroadcast(bo.id, 'Marcus Webb', {state:'going', eta:2}); paintUrgent(); toast('Marcus Webb says he is going, ETA 2 min.'); return; }
   if (k === 'bcradio') { var br = openBcs()[0]; if (!br) { toast('Send a broadcast first.'); return; } MR.respondBroadcast(br.id, meName(), {state:'going', eta:2, src:'radio', by:'Tanya Sipowitz (CC)'}); UG.show = false; paintUrgent(); render(); toast('Control center logged your radio reply. The takeover closed by itself.'); return; }
   if (k === 'bcenough' || k === 'bcclose') { var bc = openBcs()[0]; if (!bc) { toast('No open broadcast.'); return; } MR.broadcastAction(bc.id, 'Tanya Sipowitz (CC)', k === 'bcenough' ? 'enough' : 'close'); paintUrgent(); render(); toast(k === 'bcenough' ? 'Marked: enough units.' : 'Broadcast closed.'); return; }
@@ -1445,7 +1462,7 @@ function demo(k){
   if (k === 'cmsg') { var w = (V.name === 'thread' && V.p.w) || (myChat().slice(-1)[0] || {}).with || 'op'; FS.chat.push({user:FS.user, with:w, from:'cc', text:'Got it. We’re looking at it now. Stay on this channel.', at:MR.now(), st:'delivered'}); save(); render(); if (V.name === 'thread') $('screen').scrollTop = 1e6; toast(contact(w).name + ' replied.'); return; }
   if (k === 'ask') {
     if (!id) { toast('Scan a device on the phone first.'); return; }
-    var e = MR.addManualReport({device:id, by:'Tanya Sipowitz (CC)', note:'Live view looks dark. Asked officer to check the lens.', kind:'Manual report · lens check', snapshot:snapshot(id)});
+    var e = MR.addManualReport({device:id, by:'Tanya Sipowitz (CC)', note:'Live view looks dark. Asked officer to check the lens.', kind:'Manual report lens check', snapshot:snapshot(id)});
     addCard({kind:'ask', title:'Is your camera on and the lens clear?', body:'We see a dark live view on ' + id + '.', options:['Yes, all good', 'No, fixing it', 'Need help'], eventId:e.id});
     toast('Request card sent to the phone.'); render(); return;
   }

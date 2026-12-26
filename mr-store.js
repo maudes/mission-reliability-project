@@ -27,6 +27,9 @@ var DIRECTORY = {
   'BWC-C06': {officer:'Aiko Sato',        group:'GROUP C', area:'B03'}
 };
 
+/* Deployment site per group, shared by the dashboard and the field app. */
+var SITES = {'GROUP A':'Ayala Ave.', 'GROUP B':'Central Hospital', 'GROUP C':'Olympic Stadium', 'GROUP D':'City College', 'GROUP E':'Pentagon'};
+
 var S = null;
 var memoryOnly = null;
 
@@ -39,11 +42,15 @@ function fmtStamp(ms){ return new Date(ms).toISOString().replace('T', ' ').slice
 function ev(o){
   var d = DIRECTORY[o.device] || {officer:'Unknown', group:'GROUP ?', area:'—'};
   var t = SIM_START;
+  /* the failure began when the first track went bad; without tracks, use the stated lag */
+  var starts = [].concat.apply([], ['hb','rec','up'].map(function(k){ return ((o.tracks || {})[k] || []).map(function(r){ return t - r[0] * MIN; }); }));
+  var onset = starts.length ? Math.min.apply(null, starts) : t - (o.age + o.lag) * MIN;
+  var lag = Math.max(0, Math.round((t - o.age * MIN - onset) / MIN));
   return {
     id: o.id, device: o.device, officer: d.officer, group: d.group, area: d.area,
     source: o.source || 'auto', kind: o.kind, summary: o.summary || '',
     confidence: o.confidence == null ? null : o.confidence,
-    detectedAt: t - o.age * MIN, onsetAt: t - (o.age + o.lag) * MIN, lagMin: o.lag,
+    detectedAt: t - o.age * MIN, onsetAt: onset, lagMin: lag,
     tracks: o.tracks || {hb:[], rec:[], up:[]},
     hints: o.hints || [], memos: (o.memos || []).map(function(m){ return {at: t - m[0] * MIN, by: m[1], text: m[2]}; }),
     snapshot: o.snapshot || null,
@@ -53,23 +60,23 @@ function ev(o){
 
 function seed(){
   var events = [
-    ev({id:'VQ-2041', device:'BWC-B04', kind:'Fake online · recording stuck', confidence:0.93, age:6, lag:6,
-      summary:'Heartbeat says online, but the frame counter has not advanced and no payload has uploaded for 40 min.',
+    ev({id:'VQ-2041', device:'BWC-B04', kind:'Fake online recording stuck', confidence:0.93, age:6, lag:6,
+      summary:'Heartbeat says online, but the frame counter has not advanced and no payload has uploaded since 05:45.',
       tracks:{hb:[], rec:[[40,0]], up:[[40,0]]},
       snapshot:{battery:41, channel:'Channel 4', lastUpload:'40 min ago', lastFrame:'#118,204 (frozen)'},
       hints:[
-        {w:'for', t:'Heartbeat present while upload bytes = 0 for 40 min (classic fake-online pattern)'},
+        {w:'for', t:'Heartbeat present while upload bytes = 0 since 05:45 (classic fake-online pattern)'},
         {w:'for', t:'Frame counter frozen at #118,204 since 05:45'},
         {w:'for', t:'Same signature on this unit on 06-28 (confirmed hardware fault)'},
         {w:'against', t:'Officer radioed “all good” 14 min ago (cannot see own camera state)'}
       ],
-      memos:[[21,'Sammy Leung (CC)','Memo to Group B leader: C03 coverage is thin, watch ER cams.'],[44,'System','Anomaly alert: sync failure, 40 min.']]}),
-    ev({id:'VQ-2042', device:'BWC-B07', kind:'Disconnected · low battery', confidence:0.97, age:9, lag:3,
-      summary:'No heartbeat for 9 min. Battery was 12% and falling about 4% per 10 min.',
+      memos:[[21,'Sammy Leung (CC)','Memo to Group B leader: C03 coverage is thin, watch ER cams.'],[39,'System','Anomaly alert: sync failure.']]}),
+    ev({id:'VQ-2042', device:'BWC-B07', kind:'Disconnected low battery', confidence:0.97, age:9, lag:3,
+      summary:'No heartbeat since 06:16. Battery was 12% and falling about 4% per 10 min.',
       tracks:{hb:[[9,0]], rec:[[9,0]], up:[[9,0]]},
       snapshot:{battery:12, channel:'Channel 2', lastUpload:'9 min ago', lastFrame:'n/a'},
       hints:[
-        {w:'for', t:'Last heartbeat 9 min ago, no reconnect attempts since'},
+        {w:'for', t:'Last heartbeat at 06:16, no reconnect attempts since'},
         {w:'for', t:'Battery 12% and falling, consistent with power-off'},
         {w:'for', t:'Auto Force Sync on Channel 2 failed at 06:14'}
       ],
@@ -85,35 +92,35 @@ function seed(){
         {w:'against', t:'Device log shows the pause button pressed twice, exactly at both gaps'}
       ],
       memos:[[33,'Alex Muller (Leader)','OB ward is sensitive, officers may lower cameras during exams.']]}),
-    ev({id:'VQ-2044', device:'BWC-A09', kind:'Fake online · no sync 40 min', confidence:0.88, age:7, lag:5,
-      summary:'Reports online but nothing has synced for 40 min. Last action: swap requested, pending.',
+    ev({id:'VQ-2044', device:'BWC-A09', kind:'Fake online no sync', confidence:0.88, age:7, lag:5,
+      summary:'Reports online but nothing has synced since 05:45. Last action: swap requested, pending.',
       tracks:{hb:[], rec:[], up:[[40,0]]},
       snapshot:{battery:76, channel:'Channel 1', lastUpload:'40 min ago', lastFrame:'live (local only)'},
       hints:[
-        {w:'for', t:'Recording locally but 0 bytes uploaded in 40 min'},
+        {w:'for', t:'Recording locally but 0 bytes uploaded since 05:45'},
         {w:'for', t:'Manual swap already requested by command center at 06:22'},
         {w:'against', t:'Wi-Fi AP A-02 shows 18% packet loss; may be network, not the device'}
       ],
       memos:[[3,'Tanya Sipowitz (CC)','Swap of BWC-A09 requested, pending dispatch.']]}),
-    ev({id:'VQ-2045', device:'BWC-D03', kind:'Sync delay · east wing', confidence:0.62, age:11, lag:4,
-      summary:'Upload backlog of 18 min while recording is normal.',
+    ev({id:'VQ-2045', device:'BWC-D03', kind:'Sync delay east wing', confidence:0.62, age:11, lag:4,
+      summary:'Upload backlog since 06:07 while recording is normal.',
       tracks:{hb:[], rec:[], up:[[18,0]]},
       snapshot:{battery:55, channel:'Channel 1', lastUpload:'18 min ago', lastFrame:'live'},
       hints:[
-        {w:'for', t:'Upload backlog growing for 18 min'},
+        {w:'for', t:'Upload backlog growing since 06:07'},
         {w:'against', t:'BWC-D08 (same AP E-2) shows the identical pattern, which suggests the network, not the unit'},
         {w:'against', t:'Recording and heartbeat both healthy'}
       ]}),
-    ev({id:'VQ-2046', device:'BWC-D08', kind:'Sync delay · east wing', confidence:0.55, age:15, lag:4, status:'unresolved',
-      summary:'Upload backlog of 22 min. Shares access point E-2 with BWC-D03.',
+    ev({id:'VQ-2046', device:'BWC-D08', kind:'Sync delay east wing', confidence:0.55, age:15, lag:4, status:'unresolved',
+      summary:'Upload backlog since 06:03. Shares access point E-2 with BWC-D03.',
       tracks:{hb:[], rec:[], up:[[22,0]]},
       snapshot:{battery:62, channel:'Channel 1', lastUpload:'22 min ago', lastFrame:'live'},
       hints:[
-        {w:'for', t:'Upload backlog growing for 22 min'},
+        {w:'for', t:'Upload backlog growing since 06:03'},
         {w:'against', t:'Same AP as BWC-D03; recording and heartbeat healthy'}
       ],
       decision:{by:'Tanya Sipowitz (CC)', status:'unresolved', at:SIM_START - 11 * MIN, note:'Same AP as BWC-D03. Waiting for the network team to check E-2.', nextCheckAt:SIM_START + 4 * MIN, nextCheckMin:15, reviewSec:74}}),
-    ev({id:'VQ-2047', device:'BWC-C06', source:'manual', kind:'Manual report · lens covered', confidence:null, age:3, lag:10,
+    ev({id:'VQ-2047', device:'BWC-C06', source:'manual', kind:'Manual report lens covered', confidence:null, age:3, lag:10,
       reportedBy:'Tanya Sipowitz (CC)',
       summary:'Command center saw a black live view and the officer did not answer on channel 1 for 2 min. The system still shows this unit as normal.',
       tracks:{hb:[], rec:[], up:[]},
@@ -203,21 +210,123 @@ function latestEvent(device){
 }
 function deviceSnapshot(device){
   var e = latestEvent(device);
-  if (e && e.snapshot) return e.snapshot;
+  if (e && e.snapshot) {
+    var snap = {}; for (var k in e.snapshot) snap[k] = e.snapshot[k];
+    var c = covering(ranges(device, 'up'), now());
+    snap.lastUpload = c ? Math.round((now() - c.from) / MIN) + ' min ago' : '1 min ago';
+    return snap;
+  }
   var i = DEVICE_INFO[device] || {battery: 80, channel: 'Channel 1'};
   return {battery: i.battery, channel: i.channel, lastUpload: '1 min ago', lastFrame: 'live'};
 }
+/* ---------- one source for device state ----------
+   Every screen (field app, group pages, dashboard, signal history) reads these.
+   Times are absolute, so "stopped since 05:45" does not drift as the clock runs. */
+function anchorOf(e){ return e.seeded ? SIM_START : e.detectedAt; }
+function fixedAt(e){ return e.followup && e.followup.status === 'success' ? e.followup.doneAt : null; }
+function isLive(e){ return !!e && e.status !== 'false_alarm' && !fixedAt(e); }
+function ranges(device, key){
+  var e = latestEvent(device), out = [];
+  if (e && e.status !== 'false_alarm') (e.tracks[key] || []).forEach(function(r){
+    var from = anchorOf(e) - r[0] * MIN, to = r[1] === 0 ? fixedAt(e) : anchorOf(e) - r[1] * MIN;
+    out.push({from: from, to: to});
+  });
+  /* recording stopped on the device itself: paused by the officer, or the camera switch */
+  if (key === 'rec') ((S.stops || {})[device] || []).forEach(function(r){ out.push({from: r.from, to: r.to, why: r.why}); });
+  return out.sort(function(x, y){ return x.from - y.from; });
+}
+function covering(list, t){ return list.filter(function(r){ return t >= r.from && (r.to == null || t < r.to); })[0] || null; }
+function setStop(device, why){
+  S.stops = S.stops || {};
+  var l = S.stops[device] = S.stops[device] || [], open = l.filter(function(r){ return r.to == null; })[0];
+  if (open && open.why === why) return;
+  if (open) open.to = now();
+  if (why) l.push({from: now(), to: null, why: why});
+  save();
+}
+function deviceState(device){
+  var e = latestEvent(device), live = isLive(e), t = now();
+  var st = {battery: deviceSnapshot(device).battery};
+  ['hb', 'rec', 'up'].forEach(function(k){ var list = ranges(device, k), c = covering(list, t); st[k] = {bad: !!c, since: c ? c.from : null, why: c ? c.why || null : null, ranges: list}; });
+  st.conn = st.hb.bad ? 'Disconnected' : live && /fake online/i.test(e.kind) ? 'Fake online' : 'Online';
+  st.recording = st.hb.bad ? 'Unknown' : st.rec.why === 'paused' ? 'Paused' : st.rec.why === 'off' ? 'Off' : st.rec.bad ? 'Stuck' : live && /omission/i.test(e.kind) ? 'Susp. omission' : 'Filming';
+  st.sync = st.hb.bad || st.up.bad ? 'Sync delay' : 'Normal';
+  return st;
+}
+/* Sample clips, with the minutes that were not recorded cut out of them. */
+function clips(device){
+  var t = now(), gaps = ranges(device, 'rec').concat(ranges(device, 'hb')), up = deviceState(device).up, out = [];
+  [[10, 14], [52, 31], [118, 47]].forEach(function(x){
+    var end = t - x[0] * MIN, parts = [{start: end - x[1] * MIN, end: end}];
+    gaps.forEach(function(g){
+      var to = g.to == null ? t : g.to, next = [];
+      parts.forEach(function(c){
+        if (to <= c.start || g.from >= c.end) { next.push(c); return; }
+        if (g.from - c.start >= MIN) next.push({start: c.start, end: g.from});
+        if (c.end - to >= MIN) next.push({start: to, end: c.end});
+      });
+      parts = next;
+    });
+    parts.reverse().forEach(function(c){ c.dur = Math.round((c.end - c.start) / MIN); c.up = !(up.bad && c.end > up.since); out.push(c); });
+  });
+  return out;
+}
+/* When each currently flagged device in a group started failing (used by the dashboard trace). */
+function onsets(group){
+  var seen = {}, out = [];
+  S.events.forEach(function(e){
+    if (e.history || e.group !== group || seen[e.device]) return;
+    seen[e.device] = 1;
+    var x = latestEvent(e.device);
+    if (!isLive(x) || (x.source === 'manual' && x.status !== 'confirmed')) return;
+    var f = ['hb', 'rec', 'up'].reduce(function(all, k){ return all.concat(ranges(e.device, k)); }, []).map(function(r){ return r.from; });
+    out.push(f.length ? Math.min.apply(null, f) : x.onsetAt);
+  });
+  return out;
+}
+/* Group pages ship static rows; overwrite them with the current state. */
+function paintGroupPage(){
+  if (!document.querySelectorAll) return;
+  var code = document.querySelector('.banner-id .group-code'), trace = document.querySelector('.gb .v1-trace:not(.is-off)');
+  if (code && trace) {
+    var group = code.textContent.trim(), starts = onsets(group), t = now(), bars = trace.children;
+    var total = document.querySelectorAll('.dt-row').length, num = document.querySelector('.abnormal-stat .num');
+    var flagged = num ? parseInt(num.textContent, 10) : starts.length;
+    var m = /\/\s*(\d+)/.exec((document.querySelector('.abnormal-stat') || {}).textContent || ''); if (m) total = +m[1];
+    var cls = document.querySelector('.dt-row.risk-high') ? 'm' : 'w';
+    for (var i = 0; i < bars.length; i++) {
+      var at = t - (bars.length - 1 - i) * MIN;
+      var bad = i === bars.length - 1 ? flagged : Math.min(flagged, starts.filter(function(x){ return x <= at; }).length);
+      var f = total ? 1 - bad / total : 1;
+      bars[i].className = f < 1 ? cls : ''; bars[i].style.height = Math.round(f * 100) + '%';
+    }
+    trace.setAttribute('aria-label', 'Devices without a flagged problem, last 30 minutes');
+  }
+  function cell(c, v, ok){ if (!c) return; c.textContent = ''; if (v === ok) { c.textContent = v; return; } var f = document.createElement('span'); f.className = 'field-flag'; f.textContent = v; f.title = v; c.appendChild(f); }
+  document.querySelectorAll('.dt-row').forEach(function(row){
+    var c = row.querySelectorAll('.dt-cell'); if (c.length < 8) return;
+    var id = c[0].textContent.trim();
+    if (!latestEvent(id) && !(S.stops || {})[id]) return;
+    var st = deviceState(id);
+    cell(c[3], st.conn, 'Online'); cell(c[7], st.sync, 'Normal');
+    var rec = c[5].querySelector('.rec-link'); if (rec) { rec.textContent = st.recording; rec.classList.toggle('flagged', st.recording !== 'Filming'); }
+    var dot = document.querySelector('.officer-dot[data-id="' + id + '"]');
+    if (dot) { dot.setAttribute('data-conn', st.conn); dot.setAttribute('data-rec', st.recording); dot.setAttribute('data-sync', st.sync); }
+  });
+}
+
 /* 45 one-minute cells per track, oldest first. Each cell: {s:'ok'|'bad'|'nodata', v:short value, t:detail}. */
 function signals(device){
   var e = latestEvent(device);
-  var tr = e ? e.tracks : {hb: [], rec: [], up: []};
+  var rg = {hb: ranges(device, 'hb'), rec: ranges(device, 'rec'), up: ranges(device, 'up')};
   var slowUp = e && /sync delay/i.test(e.kind);
-  var gapNote = e && /omission/i.test(e.kind) ? ' · audio still recording' : e && /stuck/i.test(e.kind) ? ' · frame counter frozen' : '';
-  function inR(rs, m){ return rs.some(function(r){ return m <= r[0] && m >= r[1]; }); }
+  var gapNote = e && /omission/i.test(e.kind) ? ' audio still recording' : e && /stuck/i.test(e.kind) ? ' frame counter frozen' : '';
+  var t0 = now();
   var out = {hb: [], rec: [], up: []};
   for (var i = 0; i < 45; i++) {
     var m = 44 - i;
-    var hbBad = inR(tr.hb, m);
+    var at = t0 - m * MIN;
+    var hbBad = !!covering(rg.hb, at);
     var jit = hash(device, m);
     if (hbBad) {
       out.hb.push({s:'bad', v:'0 of 4', t:'0 of 4 expected heartbeats received (device pings every 15 s)'});
@@ -226,9 +335,9 @@ function signals(device){
       continue;
     }
     out.hb.push({s:'ok', v:'4 of 4', t:'4 of 4 expected heartbeats received (device pings every 15 s)'});
-    if (inR(tr.rec, m)) out.rec.push({s:'bad', v:'0 fps', t:'0 fps (expected 30)' + gapNote});
+    if (covering(rg.rec, at)) out.rec.push({s:'bad', v:'0 fps', t:'0 fps (expected 30)' + gapNote});
     else { var fps = jit > 0.85 ? 29 : 30; out.rec.push({s:'ok', v:fps + ' fps', t:fps + ' fps'}); }
-    if (inR(tr.up, m)) {
+    if (covering(rg.up, at)) {
       var kb = slowUp ? Math.round(6 + jit * 14) : 0;
       out.up.push({s:'bad', v:kb + ' KB/s', t:kb + ' KB/s (expected ~200)'});
     } else { var u = Math.round(170 + jit * 90); out.up.push({s:'ok', v:u + ' KB/s', t:u + ' KB/s'}); }
@@ -254,7 +363,7 @@ function tickFollowups(){
     var f = e.followup;
     if (f && f.status === 'pending' && Date.now() - f.startedReal >= f.dur) {
       f.status = fuOutcome(e); f.doneAt = now(); changed = true;
-      log('System (Auto)', f.action + ' — ' + e.device + (f.status === 'success' ? ' completed' : ' failed'), f.status === 'success' ? 'success' : 'failed',
+      log('System (Auto)', f.action + ': ' + e.device + (f.status === 'success' ? ' completed' : ' failed'), f.status === 'success' ? 'success' : 'failed',
         f.status === 'failed' ? 'Device did not respond after ' + f.attempts + ' attempt' + (f.attempts > 1 ? 's' : '') + '. Retry or escalate.' : '', e.id);
     }
   });
@@ -265,7 +374,7 @@ function retryFollowup(id, action){
   var e = byId(id); if (!e || !e.followup) return null;
   var prev = e.followup;
   e.followup = startFollowup(e, action || prev.action, prev.attempts + 1);
-  log('Sammy Leung (CC)', (action && action !== prev.action ? 'Escalated after failed ' + prev.action : 'Retry ' + prev.action) + ' — ' + e.device, 'pending', '', id);
+  log('Sammy Leung (CC)', (action && action !== prev.action ? 'Escalated after failed ' + prev.action : 'Retry ' + prev.action) + ': ' + e.device, 'pending', '', id);
   save();
   return e;
 }
@@ -286,15 +395,15 @@ function injectSigCSS(){
   if (document.getElementById('mr-sig-css')) return;
   var st = document.createElement('style'); st.id = 'mr-sig-css';
   st.textContent =
-    '.mrs-row{display:grid;grid-template-columns:92px 1fr 62px;gap:8px;align-items:center;margin-bottom:7px;font-size:11.5px;color:#5B6472}' +
-    '.mrs-row small{display:block;font-size:9.5px;color:#8A93A1}' +
+    '.mrs-row{display:grid;grid-template-columns:92px 1fr 62px;gap:8px;align-items:center;margin-bottom:7px;font-size:11px;color:#5B6472}' +
+    '.mrs-row small{display:block;font-size:11px;color:#626A78}' +
     '.mrs-cells{display:grid;grid-template-columns:repeat(45,1fr);gap:1px}' +
     '.mrs-cells i{height:16px;border-radius:1px;background:#CFEBDC;cursor:crosshair}' +
     '.mrs-cells i.bad{background:#FF3838}' +
     '.mrs-cells i.nodata{background:repeating-linear-gradient(45deg,#DDE1E8,#DDE1E8 2px,#F1F3F6 2px,#F1F3F6 5px)}' +
-    '.mrs-now{font-family:"IBM Plex Mono",monospace;text-align:right;font-size:10.5px;color:#111827}' +
-    '.mrs-now.bad{color:#D62828;font-weight:600}.mrs-now.nodata{color:#8A93A1}' +
-    '.mrs-axis{display:grid;grid-template-columns:92px 1fr 62px;gap:8px;font-size:9.5px;color:#8A93A1}' +
+    '.mrs-now{font-variant-numeric:tabular-nums;text-align:right;font-size:11px;color:#111827}' +
+    '.mrs-now.bad{color:#D62828;font-weight:600}.mrs-now.nodata{color:#626A78}' +
+    '.mrs-axis{display:grid;grid-template-columns:92px 1fr 62px;gap:8px;font-size:11px;color:#626A78}' +
     '.mrs-axis div{display:flex;justify-content:space-between}' +
     '.mrs-foot{font-size:11px;color:#5B6472;min-height:16px;margin-top:6px}';
   document.head.appendChild(st);
@@ -319,11 +428,20 @@ function bindSignal(root){
   root.addEventListener('mouseover', function(ev){
     var c = ev.target.closest && ev.target.closest('i[data-sig]'); if (!c) return;
     var p = c.getAttribute('data-sig').split('|'), f = root.querySelector('.mrs-foot'); if (!f) return;
-    f.textContent = (p[1] === '0' ? 'now' : '−' + p[1] + ' min') + ' · ' + p[0] + ': ' + p.slice(2).join('|');
+    f.textContent = (p[1] === '0' ? 'now' : '−' + p[1] + ' min') + ' ' + p[0] + ': ' + p.slice(2).join('|');
   });
 }
 
 /* ---------- persistence ---------- */
+/* Saved browser data keeps old wording and start times; refresh them without touching decisions or memos added since. */
+function refreshSeedText(){
+  var fresh = {}; seed().events.forEach(function(e){ if (!e.history) fresh[e.id] = e; });
+  S.events.forEach(function(e){
+    var f = fresh[e.id]; if (!f || !e.seeded || e.history) return;
+    ['kind','summary','hints','tracks','onsetAt','lagMin'].forEach(function(k){ e[k] = f[k]; });
+    (e.memos || []).forEach(function(m){ if (m.text === 'Anomaly alert: sync failure, 40 min.') m.text = 'Anomaly alert: sync failure.'; });
+  });
+}
 function load(){
   var raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e) { memoryOnly = true; }
@@ -334,6 +452,7 @@ function load(){
     S = parsed;
     var d = Math.min(Date.now() - S.lastSeen, 120000);   // sim clock only advances while pages are open
     S.simNow += d; S.rt = Date.now();
+    refreshSeedText();
   }
   save();
 }
@@ -430,9 +549,9 @@ function trend(){
 
 /* Failure-mode status from the sensitivity test thresholds. */
 function phase(m){
-  if ((m.manualFrac != null && m.manualFrac > 0.15) || (m.autoRate != null && m.autoRate < 0.85)) return {n:2, label:'Phase 2 · accuracy degrading', tone:'red'};
-  if (m.slowFrac != null && m.slowFrac > 0.30) return {n:1, label:'Phase 1 · speed degrading', tone:'amber'};
-  if (m.manualFrac != null && m.manualFrac > 0.12) return {n:0, label:'Watch · manual catches rising', tone:'amber'};
+  if ((m.manualFrac != null && m.manualFrac > 0.15) || (m.autoRate != null && m.autoRate < 0.85)) return {n:2, label:'Phase 2 accuracy degrading', tone:'red'};
+  if (m.slowFrac != null && m.slowFrac > 0.30) return {n:1, label:'Phase 1 speed degrading', tone:'amber'};
+  if (m.manualFrac != null && m.manualFrac > 0.12) return {n:0, label:'Watch manual catches rising', tone:'amber'};
   return {n:0, label:'Healthy', tone:'green'};
 }
 
@@ -464,9 +583,9 @@ function decide(id, d){
     nextCheckMin: d.nextCheckMin || null, nextCheckAt: d.nextCheckMin ? t + d.nextCheckMin * MIN : null,
     verified: !!d.verified
   };
-  var extra = d.status === 'confirmed' ? ' → ' + d.action : d.status === 'false_alarm' ? ' (' + d.category + ')' : ' · re-check in ' + d.nextCheckMin + ' min';
+  var extra = d.status === 'confirmed' ? ' → ' + d.action : d.status === 'false_alarm' ? ' (' + d.category + ')' : ' re-check in ' + d.nextCheckMin + ' min';
   if (d.status === 'confirmed' && d.action) e.followup = startFollowup(e, d.action, 1);
-  log(e.decision.by, STATUS_LABEL[d.status] + ' — ' + e.device + extra, d.status === 'false_alarm' ? 'success' : d.status === 'unresolved' ? 'pending' : 'success', d.note, id);
+  log(e.decision.by, STATUS_LABEL[d.status] + ': ' + e.device + extra, d.status === 'false_alarm' ? 'success' : d.status === 'unresolved' ? 'pending' : 'success', d.note, id);
   save();
   return e;
 }
@@ -484,7 +603,7 @@ function addManualReport(o){
     urgent: !!o.urgent, field: !!o.field
   };
   S.events.unshift(e);
-  log(e.reportedBy, 'Manual anomaly report — ' + o.device, 'pending', o.note, e.id);
+  log(e.reportedBy, 'Manual anomaly report: ' + o.device, 'pending', o.note, e.id);
   save();
   return e;
 }
@@ -493,7 +612,7 @@ function addManualReport(o){
 function addMemo(id, by, text){
   var e = byId(id); if (!e) return null;
   e.memos.push({at: now(), by: by, text: text});
-  log(by, 'Memo — ' + e.device + ': ' + text, 'success', '', id);
+  log(by, 'Memo: ' + e.device + ': ' + text, 'success', '', id);
   save();
   return e;
 }
@@ -507,7 +626,7 @@ function reopenAsMissed(id){
 
 var POOL = [
   {device:'BWC-B09', kind:'Battery drain anomaly', confidence:0.71, lag:4, summary:'Battery fell 18% in 10 min, about 3x the unit baseline.', hints:[{w:'for', t:'Drain rate 3x baseline'},{w:'against', t:'Unit was uploading a large backlog, which also drains power'}]},
-  {device:'BWC-B02', kind:'Recording gap · 90 s', confidence:0.52, lag:7, summary:'One 90 s video gap with continuous audio.', hints:[{w:'for', t:'Unexplained 90 s video gap'},{w:'against', t:'Audio continuous, pause button pressed once'}]},
+  {device:'BWC-B02', kind:'Recording gap 90 s', confidence:0.52, lag:7, summary:'One 90 s video gap with continuous audio.', hints:[{w:'for', t:'Unexplained 90 s video gap'},{w:'against', t:'Audio continuous, pause button pressed once'}]},
   {device:'BWC-D01', kind:'Sync delay', confidence:0.66, lag:4, summary:'Upload backlog of 9 min.', hints:[{w:'for', t:'Backlog growing'},{w:'against', t:'Recording and heartbeat healthy'}]},
   {device:'BWC-A12', kind:'Fake online suspected', confidence:0.81, lag:5, summary:'Heartbeat OK but upload bytes dropped to zero for 12 min.', hints:[{w:'for', t:'Zero upload bytes for 12 min while heartbeat OK'}]},
   {device:'BWC-C04', kind:'Recording stuck', confidence:0.9, lag:3, summary:'Frame counter has not advanced for 6 min.', hints:[{w:'for', t:'Frame counter frozen for 6 min'},{w:'for', t:'Pattern matches known firmware bug'}]},
@@ -550,7 +669,7 @@ function sendBroadcast(o){
   var b = {id: 'BC-' + (1001 + bcList().length), group: o.group, area: o.area || '', text: o.text, from: o.from,
            kind: o.kind === 'info' ? 'info' : 'respond', at: now(), status: 'open', enough: false, reminds: 0, resp: {}};
   bcList().unshift(b);
-  log(o.from, 'Urgent broadcast to ' + b.group + ': ' + b.text, 'success', (b.kind === 'respond' ? 'Needs responders' : 'Information only') + (b.area ? ' · ' + b.area : ''));
+  log(o.from, 'Urgent broadcast to ' + b.group + ': ' + b.text, 'success', (b.kind === 'respond' ? 'Needs responders' : 'Information only') + (b.area ? ' ' + b.area : ''));
   save();
   return b;
 }
@@ -591,8 +710,11 @@ setInterval(function(){
 window.addEventListener('beforeunload', save);
 window.addEventListener('storage', function(){ reload(); });
 
+if (document.addEventListener) document.addEventListener('DOMContentLoaded', paintGroupPage);
+
 window.MR = {
-  DIRECTORY: DIRECTORY, STATUS_LABEL: STATUS_LABEL, MIN: MIN,
+  deviceState: deviceState, ranges: ranges, setStop: setStop, clips: clips, onsets: onsets,
+  DIRECTORY: DIRECTORY, SITES: SITES, STATUS_LABEL: STATUS_LABEL, MIN: MIN,
   now: now, fmtTime: fmtTime, fmtStamp: fmtStamp,
   events: events, byId: byId, isOpen: isOpen, isRecheckDue: isRecheckDue,
   pendingCount: pendingCount, openCount: openCount, groupSummary: groupSummary,

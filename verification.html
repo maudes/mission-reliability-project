@@ -9,16 +9,16 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#F5F7FA; --text:#111827; --text-muted:#5B6472; --text-faint:#8A93A1;
+    --bg:#F5F7FA; --text:#111827; --text-muted:#5B6472; --text-faint:#626A78;
     --primary:#005FBE; --primary-dark:#00468D; --primary-tint:#EAF2FC;
     --alert:#FF3838; --alert-dark:#D62828; --alert-tint:#FFF0F0;
-    --amber:#C97A12; --amber-tint:#FFF6E8; --amber-border:#F0B854;
-    --green:#1A9E5C; --green-tint:#E9F8F0;
+    --amber:#8F560A; --amber-tint:#FFF6E8; --amber-border:#F0B854;
+    --green:#127545; --green-tint:#E9F8F0;
     --grey-tint:#F0F2F5; --surface:#FFFFFF; --border:#E2E6EC; --border-strong:#D2D8E0;
     --radius:12px;
   }
   *{ box-sizing:border-box; }
-  body{ margin:0; min-width:1080px; background:var(--bg); color:var(--text); font-family:'IBM Plex Sans',sans-serif; -webkit-font-smoothing:antialiased; }
+  body{ margin:0; min-width:960px; background:var(--bg); color:var(--text); font-family:'IBM Plex Sans',sans-serif; -webkit-font-smoothing:antialiased; }
   .mono{ font-family:'IBM Plex Mono',monospace; }
   button{ font-family:inherit; }
   .page{ max-width:1320px; margin:0 auto; padding:28px 32px 90px; }
@@ -31,7 +31,7 @@
   .page-header h1{ font-size:20px; margin:0; font-weight:700; letter-spacing:-.01em; }
   .page-header .subtitle{ font-size:13px; color:var(--text-muted); margin-top:4px; }
   .hdr-right{ display:flex; align-items:center; gap:22px; }
-  .reviewer{ font-size:12px; color:var(--text-muted); text-align:right; line-height:1.5; }
+  .reviewer{ font-size:13px; color:var(--text-muted); text-align:right; line-height:1.5; }
   .reviewer b{ color:var(--text); font-weight:600; }
 
   /* KPI strip */
@@ -41,14 +41,14 @@
   .kpi[data-tone=amber]::before{ background:var(--amber); }
   .kpi[data-tone=red]::before{ background:var(--alert); }
   .kpi[data-tone=blue]::before{ background:var(--primary); }
-  .kpi-label{ font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-faint); }
+  .kpi-label{ font-size:11px; font-weight:700; color:var(--text-faint); }
   .kpi-val{ font-size:26px; font-weight:700; margin:4px 0 2px; letter-spacing:-.02em; }
   .kpi[data-tone=amber] .kpi-val{ color:var(--amber); }
   .kpi[data-tone=red] .kpi-val{ color:var(--alert-dark); }
-  .kpi-sub{ font-size:11.5px; color:var(--text-muted); }
+  .kpi-sub{ font-size:11px; color:var(--text-muted); }
 
-  .phase-row{ display:flex; align-items:center; gap:10px; margin-bottom:16px; font-size:12px; color:var(--text-muted); }
-  .phase-pill{ display:inline-flex; align-items:center; gap:7px; font-weight:700; font-size:12px; padding:5px 12px; border-radius:100px; }
+  .phase-row{ display:flex; align-items:center; gap:10px; margin-bottom:16px; font-size:13px; color:var(--text-muted); }
+  .phase-pill{ display:inline-flex; align-items:center; gap:7px; font-weight:700; font-size:13px; padding:5px 12px; border-radius:100px; }
   .phase-pill[data-tone=green]{ background:var(--green-tint); color:var(--green); }
   .phase-pill[data-tone=amber]{ background:var(--amber-tint); color:var(--amber); }
   .phase-pill[data-tone=red]{ background:var(--alert-tint); color:var(--alert-dark); }
@@ -57,7 +57,7 @@
   .fatigue{ display:none; background:var(--amber-tint); border:1px solid var(--amber-border); border-radius:var(--radius); padding:12px 16px; margin-bottom:16px; font-size:13px; line-height:1.55; }
   .fatigue.show{ display:flex; gap:14px; align-items:flex-start; }
   .fatigue b{ color:var(--amber); }
-  .fatigue button{ margin-left:auto; flex-shrink:0; font-size:12px; font-weight:600; background:transparent; border:1px solid var(--amber-border); color:var(--amber); border-radius:7px; padding:6px 12px; cursor:pointer; }
+  .fatigue button{ margin-left:auto; flex-shrink:0; font-size:13px; font-weight:600; background:transparent; border:1px solid var(--amber-border); color:var(--amber); border-radius:7px; padding:6px 12px; cursor:pointer; }
 
   /* tabs */
   .tabs{ display:flex; gap:4px; border-bottom:1px solid var(--border-strong); margin-bottom:16px; }
@@ -71,12 +71,13 @@
   .qlayout{ display:grid; grid-template-columns:400px 1fr; gap:16px; align-items:start; }
   .qlist-wrap{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; position:sticky; top:12px; }
   .qfilters{ padding:12px 12px 10px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-  .chip{ font-size:12px; font-weight:600; padding:5px 11px; border-radius:100px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text-muted); cursor:pointer; }
+  .chip{ font-size:13px; font-weight:600; padding:5px 11px; border-radius:100px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text-muted); cursor:pointer; }
   .chip.active{ background:var(--text); border-color:var(--text); color:#fff; }
   .chip .n{ opacity:.65; margin-left:4px; font-weight:500; }
-  select.sel{ font-family:inherit; font-size:12px; padding:5px 8px; border:1px solid var(--border-strong); border-radius:7px; background:var(--surface); color:var(--text); margin-left:auto; }
+  select.sel{ font-family:inherit; font-size:13px; padding:5px 8px; border:1px solid var(--border-strong); border-radius:7px; background:var(--surface); color:var(--text); margin-left:auto; }
   .qlist{ max-height:calc(100vh - 330px); min-height:200px; overflow-y:auto; }
   .qitem{ display:grid; grid-template-columns:12px 1fr auto; gap:11px; padding:13px 14px; border-bottom:1px solid var(--border); cursor:pointer; align-items:start; }
+  .qitem:focus-visible, .qmini:focus-visible, .qpin:focus-visible{ outline:2px solid var(--primary); outline-offset:-2px; }
   .qitem:hover{ background:#FAFBFC; }
   .qitem.sel{ background:var(--primary-tint); box-shadow:inset 3px 0 0 var(--primary); }
   .qdot{ width:10px; height:10px; border-radius:50%; margin-top:5px; background:var(--alert); }
@@ -84,16 +85,16 @@
   .qdot[data-s=confirmed]{ background:var(--alert-dark); opacity:.45; }
   .qdot[data-s=false_alarm]{ background:var(--green); opacity:.6; }
   .qitem .dev{ font-size:13px; font-weight:600; }
-  .qitem .kind{ font-size:12px; color:var(--text-muted); margin-top:2px; }
+  .qitem .kind{ font-size:13px; color:var(--text-muted); margin-top:2px; }
   .qitem .meta{ font-size:11px; color:var(--text-faint); margin-top:4px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .qitem .right{ text-align:right; font-size:11px; color:var(--text-faint); white-space:nowrap; }
-  .tag{ display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:100px; letter-spacing:.02em; }
+  .tag{ display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:100px; letter-spacing:.02em; }
   .tag.manual{ background:#F3EEFF; color:#6B3FD1; }
   .tag.auto{ background:var(--grey-tint); color:var(--text-muted); }
   .tag.due{ background:var(--amber-tint); color:var(--amber); }
   .tag.wait{ background:var(--grey-tint); color:var(--text-muted); }
   .tag.reopen{ background:var(--alert-tint); color:var(--alert-dark); }
-  .res-pill{ font-size:10px; font-weight:700; padding:2px 8px; border-radius:100px; }
+  .res-pill{ font-size:11px; font-weight:700; padding:2px 8px; border-radius:100px; }
   .res-pill.confirmed{ background:var(--alert-tint); color:var(--alert-dark); }
   .res-pill.false_alarm{ background:var(--green-tint); color:var(--green); }
   .res-pill.unresolved{ background:var(--amber-tint); color:var(--amber); }
@@ -104,28 +105,28 @@
   /* detail */
   .detail{ display:flex; flex-direction:column; gap:14px; }
   .card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; }
-  .card h3{ margin:0 0 12px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--text-faint); }
+  .card h3{ margin:0 0 12px; font-size:11px; font-weight:700; color:var(--text-faint); }
   .d-head{ display:flex; justify-content:space-between; gap:20px; align-items:flex-start; }
-  .d-head .t1{ font-size:18px; font-weight:700; }
+  .d-head .t1{ font-size:20px; font-weight:700; }
   .d-head .t2{ font-size:13px; color:var(--text-muted); margin-top:3px; }
-  .d-head .sum{ font-size:14px; line-height:1.55; margin-top:12px; max-width:720px; }
-  .d-head .sidemeta{ text-align:right; font-size:12px; color:var(--text-muted); line-height:1.8; white-space:nowrap; }
+  .d-head .sum{ font-size:15px; line-height:1.55; margin-top:12px; max-width:720px; }
+  .d-head .sidemeta{ text-align:right; font-size:13px; color:var(--text-muted); line-height:1.8; white-space:nowrap; }
   .d-head .sidemeta b{ color:var(--text); }
   .snap{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:16px; }
   .snap > div{ background:var(--grey-tint); border-radius:8px; padding:9px 12px; }
-  .snap .l{ font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-faint); }
+  .snap .l{ font-size:11px; font-weight:700; color:var(--text-faint); }
   .snap .v{ font-size:13px; line-height:1.35; font-weight:600; margin-top:2px; }
 
-  .track{ display:grid; grid-template-columns:130px 1fr; align-items:center; gap:12px; margin-bottom:8px; font-size:12px; color:var(--text-muted); }
+  .track{ display:grid; grid-template-columns:130px 1fr; align-items:center; gap:12px; margin-bottom:8px; font-size:13px; color:var(--text-muted); }
   .cells{ display:grid; grid-template-columns:repeat(45,1fr); gap:2px; }
   .cells i{ height:18px; border-radius:2px; background:#CFEBDC; }
   .cells i.bad{ background:var(--alert); }
-  .axis{ display:grid; grid-template-columns:130px 1fr; gap:12px; font-size:10.5px; color:var(--text-faint); }
+  .axis{ display:grid; grid-template-columns:130px 1fr; gap:12px; font-size:11px; color:var(--text-faint); }
   .axis div{ display:flex; justify-content:space-between; }
 
   .hints{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; }
   .hints li{ display:flex; gap:10px; font-size:13px; line-height:1.5; align-items:flex-start; }
-  .hints .w{ flex-shrink:0; font-size:10px; font-weight:700; padding:2px 8px; border-radius:100px; margin-top:2px; min-width:70px; text-align:center; }
+  .hints .w{ flex-shrink:0; font-size:11px; font-weight:700; padding:2px 8px; border-radius:100px; margin-top:2px; min-width:70px; text-align:center; }
   .hints .w.for{ background:var(--alert-tint); color:var(--alert-dark); }
   .hints .w.against{ background:var(--green-tint); color:var(--green); }
 
@@ -133,7 +134,7 @@
   .memo{ font-size:13px; line-height:1.5; padding-left:12px; border-left:2px solid var(--border-strong); }
   .memo .mh{ font-size:11px; color:var(--text-faint); }
   .row-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
-  .btn{ font-size:12.5px; font-weight:600; padding:8px 14px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn{ font-size:13px; font-weight:600; padding:8px 14px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); cursor:pointer; text-decoration:none; display:inline-block; }
   .btn:hover{ background:var(--grey-tint); }
   .btn.primary{ background:var(--primary); border-color:var(--primary); color:#fff; }
   .btn.primary:hover{ background:var(--primary-dark); }
@@ -144,9 +145,9 @@
   .choices{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
   .choice{ border:1.5px solid var(--border-strong); border-radius:10px; padding:12px 14px; cursor:pointer; background:var(--surface); text-align:left; }
   .choice:hover{ border-color:#B2BBC9; }
-  .choice .ct{ font-size:14px; font-weight:700; display:flex; align-items:center; gap:8px; }
+  .choice .ct{ font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; }
   .choice .ct i{ width:10px; height:10px; border-radius:50%; display:inline-block; }
-  .choice .cd{ font-size:12px; color:var(--text-muted); margin-top:5px; line-height:1.45; }
+  .choice .cd{ font-size:13px; color:var(--text-muted); margin-top:5px; line-height:1.45; }
   .choice[data-c=confirmed] .ct i{ background:var(--alert); }
   .choice[data-c=unresolved] .ct i{ background:var(--amber); }
   .choice[data-c=false_alarm] .ct i{ background:var(--green); }
@@ -154,66 +155,67 @@
   .choice.on[data-c=unresolved]{ border-color:var(--amber); background:var(--amber-tint); }
   .choice.on[data-c=false_alarm]{ border-color:var(--green); background:var(--green-tint); }
   .form-row{ margin-top:14px; }
-  .form-row label.fl{ display:block; font-size:12px; font-weight:600; margin-bottom:6px; }
+  .form-row label.fl{ display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
   .form-row select, .form-row textarea{ width:100%; font-family:inherit; font-size:13px; padding:9px 11px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); }
   .form-row textarea{ min-height:70px; resize:vertical; }
   .seg{ display:flex; gap:6px; }
   .seg button{ flex:1; padding:8px 0; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface); font-size:13px; font-weight:600; cursor:pointer; color:var(--text-muted); }
   .seg button.on{ background:var(--amber); border-color:var(--amber); color:#fff; }
-  .check{ display:flex; gap:9px; align-items:flex-start; font-size:12.5px; line-height:1.5; background:var(--amber-tint); border:1px solid var(--amber-border); padding:10px 12px; border-radius:8px; }
+  .check{ display:flex; gap:9px; align-items:flex-start; font-size:13px; line-height:1.5; background:var(--amber-tint); border:1px solid var(--amber-border); padding:10px 12px; border-radius:8px; }
   .check input{ margin-top:3px; }
-  .needs{ font-size:12px; color:var(--text-muted); margin-top:14px; }
+  .needs{ font-size:13px; color:var(--text-muted); margin-top:14px; }
   .needs b{ color:var(--alert-dark); font-weight:600; }
   .submit-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:14px; }
-  .rule-note{ font-size:11.5px; color:var(--text-faint); }
+  .rule-note{ font-size:11px; color:var(--text-faint); }
   .result{ display:flex; gap:16px; align-items:flex-start; }
   .result .big{ font-size:15px; font-weight:700; }
   .result .small{ font-size:13px; color:var(--text-muted); margin-top:4px; line-height:1.55; }
 
   /* metrics */
   .charts{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-  .chart-title{ font-size:14px; font-weight:700; margin-bottom:2px; }
-  .chart-sub{ font-size:12px; color:var(--text-muted); margin-bottom:10px; line-height:1.5; }
-  .chart-cap{ font-size:11.5px; color:var(--text-muted); margin-top:8px; display:flex; gap:16px; }
+  .chart-title{ font-size:15px; font-weight:700; margin-bottom:2px; }
+  .chart-sub{ font-size:13px; color:var(--text-muted); margin-bottom:10px; line-height:1.5; }
+  .chart-cap{ font-size:11px; color:var(--text-muted); margin-top:8px; display:flex; gap:16px; }
   .chart-cap span::before{ content:''; display:inline-block; width:14px; height:0; border-top:2px dashed; margin-right:6px; vertical-align:middle; }
-  .chart-cap .base::before{ border-color:#8A93A1; }
+  .chart-cap .base::before{ border-color:#626A78; }
   .chart-cap .red::before{ border-color:var(--alert); }
   .rules{ margin:0; padding-left:18px; font-size:13px; line-height:1.8; }
-  .defs{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  .defs{ width:100%; border-collapse:collapse; font-size:13px; }
   .defs td{ padding:8px 10px; border-top:1px solid var(--border); vertical-align:top; line-height:1.5; }
   .defs td:first-child{ font-weight:600; width:210px; }
 
   /* log */
   .audit{ list-style:none; margin:0; padding:0; }
-  .audit li{ display:grid; grid-template-columns:150px 170px 1fr auto; gap:14px; padding:12px 4px; border-top:1px solid var(--border); font-size:12.5px; align-items:start; }
+  .audit li{ display:grid; grid-template-columns:150px 170px 1fr auto; gap:14px; padding:12px 4px; border-top:1px solid var(--border); font-size:13px; align-items:start; }
   .audit li:first-child{ border-top:none; }
-  .audit .ts{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--text-faint); }
-  .audit .just{ display:block; color:var(--text-muted); margin-top:4px; font-size:12px; }
+  .audit .ts{ font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-faint); }
+  .audit .just{ display:block; color:var(--text-muted); margin-top:4px; font-size:13px; }
 
   /* demo bar + toast */
-  .demobar{ position:fixed; left:0; right:0; bottom:0; background:#111827; color:#C9D1DD; padding:10px 32px; display:flex; align-items:center; gap:12px; font-size:12px; z-index:50; }
+  .demobar{ position:fixed; left:0; right:0; bottom:0; background:#111827; color:#C9D1DD; padding:10px 32px; display:flex; align-items:center; gap:12px; font-size:13px; z-index:50; }
   .demobar b{ color:#fff; }
-  .demobar button{ font-size:12px; font-weight:600; background:#1F2937; border:1px solid #374151; color:#fff; border-radius:7px; padding:6px 12px; cursor:pointer; }
+  .demobar button{ font-size:13px; font-weight:600; background:#1F2937; border:1px solid #374151; color:#fff; border-radius:7px; padding:6px 12px; cursor:pointer; }
   .demobar button:hover{ background:#374151; }
   .demobar .sp{ flex:1; }
-  .toast{ position:fixed; bottom:62px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; font-size:12.5px; font-weight:600; padding:9px 18px; border-radius:8px; z-index:99; opacity:0; transition:opacity .25s; pointer-events:none; }
+  .toast{ position:fixed; bottom:62px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; font-size:13px; font-weight:600; padding:9px 18px; border-radius:8px; z-index:99; opacity:0; transition:opacity .25s; pointer-events:none; }
   .toast.show{ opacity:1; }
 
   /* status bar (replaces KPI tiles at top) */
   .statusbar{ display:flex; align-items:center; gap:18px; margin-bottom:14px; font-size:13px; flex-wrap:wrap; }
   .statusbar button.phase-pill{ border:none; cursor:pointer; font-family:inherit; }
   .sb-stat b{ font-size:15px; }
-  .sb-muted{ color:var(--text-faint); font-size:12px; }
+  .sb-muted{ color:var(--text-faint); font-size:13px; }
   .collapse-btn{ width:28px; height:28px; border-radius:7px; border:1px solid var(--border-strong); background:var(--surface); cursor:pointer; font-size:15px; line-height:1; color:var(--text-muted); flex-shrink:0; }
   .collapse-btn:hover{ background:var(--grey-tint); }
-  .qlayout{ grid-template-columns:340px 1fr; }
-  .qlayout.collapsed{ grid-template-columns:56px 1fr; }
+  .qlayout{ grid-template-columns:340px minmax(0,1fr); }
+  @media (max-width:1100px){ .qlayout{ grid-template-columns:280px minmax(0,1fr); } }
+  .qlayout.collapsed{ grid-template-columns:56px minmax(0,1fr); }
   .qlayout.collapsed .qfilters{ flex-direction:column; padding:10px 0; align-items:center; border-bottom:1px solid var(--border); }
-  .qmini{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:11px 0; border-bottom:1px solid var(--border); cursor:pointer; font-size:9.5px; color:var(--text-faint); font-weight:600; }
+  .qmini{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:11px 0; border-bottom:1px solid var(--border); cursor:pointer; font-size:11px; color:var(--text-faint); font-weight:600; }
   .qmini:hover{ background:#FAFBFC; }
   .qmini.sel{ background:var(--primary-tint); box-shadow:inset 3px 0 0 var(--primary); }
-  .dnav{ display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-bottom:10px; }
-  .dnav .btn{ padding:5px 11px; font-size:12px; margin-left:6px; }
+  .dnav{ display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--text-muted); margin-bottom:10px; }
+  .dnav .btn{ padding:5px 11px; font-size:13px; margin-left:6px; }
   .dgrid{ display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:14px; align-items:start; }
   .dmain{ display:flex; flex-direction:column; gap:14px; min-width:0; }
   .dside{ position:sticky; top:12px; max-height:calc(100vh - 80px); overflow-y:auto; }
@@ -222,32 +224,32 @@
   .dside .choice .cd{ margin-top:3px; }
   .dside .card{ border-color:var(--border-strong); box-shadow:0 2px 10px rgba(17,24,39,.07); padding:16px; }
   .d-head{ flex-direction:column; gap:0; }
-  .metaline{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--text-muted); margin-top:8px; align-items:center; }
+  .metaline{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; color:var(--text-muted); margin-top:8px; align-items:center; }
   .metaline b{ color:var(--text); font-weight:600; }
   .snap > div.alert{ background:var(--alert-tint); box-shadow:inset 0 0 0 1px rgba(255,56,56,.4); }
   .snap > div.alert .v{ color:var(--alert-dark); }
   .snap > div.warn{ background:var(--amber-tint); box-shadow:inset 0 0 0 1px var(--amber-border); }
   .snap > div.warn .v{ color:var(--amber); }
-  .snap .flag{ font-size:10px; font-weight:700; margin-left:6px; text-transform:uppercase; letter-spacing:.04em; }
+  .snap .flag{ font-size:11px; font-weight:700; margin-left:6px; }
   .track{ grid-template-columns:110px 1fr; } .axis{ grid-template-columns:110px 1fr; }
-  .rec-line{ font-size:12.5px; padding:7px 0; border-top:1px solid var(--border); display:flex; justify-content:space-between; gap:10px; }
+  .rec-line{ font-size:13px; padding:7px 0; border-top:1px solid var(--border); display:flex; justify-content:space-between; gap:10px; }
   .rec-line:first-of-type{ border-top:none; }
   @media (max-width:1280px){ .dgrid{ grid-template-columns:1fr; } .dside{ position:static; max-height:none; order:-1; } .dgrid .dside{ grid-row:1; } }
 
   .track{ grid-template-columns:110px 1fr 84px; }
   .axis{ grid-template-columns:110px 1fr 84px; }
-  .track > span:first-child small{ display:block; font-size:10.5px; color:var(--text-faint); margin-top:1px; }
-  .track .now{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; text-align:right; color:var(--text); }
+  .track > span:first-child small{ display:block; font-size:11px; color:var(--text-faint); margin-top:1px; }
+  .track .now{ font-variant-numeric:tabular-nums; font-size:11px; text-align:right; color:var(--text); }
   .track .now.bad{ color:var(--alert-dark); font-weight:600; }
   .track .now.nodata{ color:var(--text-faint); }
   .cells i.nodata{ background:repeating-linear-gradient(45deg,#DDE1E8,#DDE1E8 2px,#F1F3F6 2px,#F1F3F6 5px); }
   .cells i{ cursor:crosshair; }
   .cells i:hover{ outline:2px solid var(--text); outline-offset:1px; }
-  .sig-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:12px; color:var(--text-muted); min-height:20px; }
+  .sig-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:13px; color:var(--text-muted); min-height:20px; }
   .sig-legend{ display:flex; gap:14px; font-size:11px; color:var(--text-faint); }
   .sig-legend i{ display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
-  .devchip{ display:flex; align-items:center; justify-content:space-between; background:var(--primary-tint); border:1px solid #BCD6F3; color:var(--primary-dark); border-radius:10px; padding:9px 14px; font-size:12.5px; margin-bottom:10px; }
-  .devchip button{ border:none; background:none; color:var(--primary-dark); font-weight:600; cursor:pointer; font-size:12.5px; }
+  .devchip{ display:flex; align-items:center; justify-content:space-between; background:var(--primary-tint); border:1px solid #BCD6F3; color:var(--primary-dark); border-radius:10px; padding:9px 14px; font-size:13px; margin-bottom:10px; }
+  .devchip button{ border:none; background:none; color:var(--primary-dark); font-weight:600; cursor:pointer; font-size:13px; }
 .crumbs{ display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:14px; color:var(--text-faint); }
   .crumbs a{ color:var(--primary); font-weight:600; text-decoration:none; }
   .crumbs a:hover{ color:var(--primary-dark); text-decoration:underline; }
@@ -256,12 +258,12 @@
   .qpin{ display:grid; grid-template-columns:12px 1fr auto; gap:11px; padding:12px 14px; border-bottom:2px solid #BCD6F3; background:#F4F9FF; cursor:pointer; align-items:start; }
   .qpin.sel{ background:var(--primary-tint); box-shadow:inset 3px 0 0 var(--primary); }
   .qpin .pdot{ width:10px; height:10px; border-radius:50%; margin-top:5px; background:var(--green); }
-  .qpin .dev{ font-size:13px; font-weight:600; } .qpin .kind{ font-size:12px; color:var(--text-muted); margin-top:2px; }
-  .qpin button{ border:none; background:none; color:var(--text-faint); cursor:pointer; font-size:14px; padding:0 2px; }
+  .qpin .dev{ font-size:13px; font-weight:600; } .qpin .kind{ font-size:13px; color:var(--text-muted); margin-top:2px; }
+  .qpin button{ border:none; background:none; color:var(--text-faint); cursor:pointer; font-size:15px; padding:0 2px; }
   .qpin button:hover{ color:var(--text); }
 
   .fu{ margin-top:14px; padding:12px 14px; border-radius:10px; border:1px solid var(--border-strong); background:var(--grey-tint); font-size:13px; line-height:1.5; }
-  .fu .fh{ font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-faint); margin-bottom:4px; }
+  .fu .fh{ font-size:11px; font-weight:700; color:var(--text-faint); margin-bottom:4px; }
   .fu.pending{ background:var(--amber-tint); border-color:var(--amber-border); }
   .fu.success{ background:var(--green-tint); border-color:#BFE6D1; }
   .fu.failed{ background:var(--alert-tint); border-color:#FFC4C4; }
@@ -269,15 +271,15 @@
   .fu.pending .st{ color:var(--amber); } .fu.success .st{ color:var(--green); } .fu.failed .st{ color:var(--alert-dark); }
   .fu .btns{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
   .logbar{ display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
-  .logbar input[type=search], .logbar select{ font-family:inherit; font-size:12.5px; padding:7px 10px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); }
+  .logbar input[type=search], .logbar select{ font-family:inherit; font-size:13px; padding:7px 10px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); }
   .logbar input[type=search]{ width:260px; }
   .logbar .sp{ flex:1; }
-  .logmeta{ font-size:12px; color:var(--text-faint); }
+  .logmeta{ font-size:13px; color:var(--text-faint); }
   /* ---- KPI tiles v1: quiet when on target, tinted on watch, solid on breach, blue when it needs a decision ---- */
   .kpi{ border-radius:14px; padding:16px 18px 15px; overflow:hidden; border:1px solid var(--border); background:var(--surface); }
   .kpi::before{ display:none; }
   .kpi-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .kpi-chip{ display:inline-flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--text-faint); white-space:nowrap; }
+  .kpi-chip{ display:inline-flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums; font-size:11px; font-weight:600; color:var(--text-faint); white-space:nowrap; }
   .kpi-chip i{ width:9px; height:9px; background:currentColor; display:inline-block; border-radius:50%; }
   .kpi[data-tone=amber]{ background:var(--amber-tint); border:1.5px solid var(--amber-border); }
   .kpi[data-tone=amber] .kpi-label, .kpi[data-tone=amber] .kpi-val, .kpi[data-tone=amber] .kpi-chip, .kpi[data-tone=amber] .kpi-sub{ color:#9A5A00; }
@@ -290,18 +292,18 @@
   .kpi[data-tone=blue] .kpi-label, .kpi[data-tone=blue] .kpi-chip{ color:var(--primary-dark,#00468D); }
   .kpi[data-tone=blue] .kpi-val{ color:var(--primary-dark,#00468D); }
   .kpi[data-tone=blue] .kpi-chip i{ border-radius:1px; transform:rotate(45deg) scale(.85); }
-  .kpi-val{ font-family:'IBM Plex Mono',monospace; font-size:30px; margin:10px 0 4px; }
+  .kpi-val{ font-variant-numeric:tabular-nums; font-size:26px; margin:10px 0 4px; }
 
   /* header summary + tab-row tools */
   .page-header{ align-items:center; gap:24px; flex-wrap:wrap; padding-bottom:16px; margin-bottom:8px; }
-  .whoami{ font-size:12px; color:var(--text-faint); margin-top:8px; }
+  .whoami{ font-size:13px; color:var(--text-faint); margin-top:8px; }
   .whoami b{ color:var(--text); font-weight:600; }
   .statusbar{ display:flex; align-items:stretch; gap:0; margin:0; flex-wrap:nowrap; background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; overflow:hidden; }
   .sb-cell{ display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:112px; padding:10px 16px; border:0; border-left:1px solid var(--border); background:none; font-family:inherit; text-align:left; }
   .sb-cell:first-child{ border-left:0; }
-  .sb-l{ font-size:10px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--text-faint); white-space:nowrap; }
-  .sb-v{ font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:600; line-height:1.2; color:var(--text); white-space:nowrap; }
-  .sb-v small{ font-size:12px; font-weight:500; color:var(--text-muted); }
+  .sb-l{ font-size:11px; font-weight:700; color:var(--text-faint); white-space:nowrap; }
+  .sb-v{ font-variant-numeric:tabular-nums; font-size:20px; font-weight:600; line-height:1.2; color:var(--text); white-space:nowrap; }
+  .sb-v small{ font-size:13px; font-weight:500; color:var(--text-muted); }
   .sb-todo{ background:var(--primary-tint); } .sb-todo .sb-l, .sb-todo .sb-v{ color:var(--primary-dark); }
   .sb-health{ cursor:pointer; }
   .sb-health .sb-v{ font-family:inherit; font-size:15px; line-height:1.75; display:flex; align-items:center; gap:8px; }
@@ -311,7 +313,7 @@
   .tabs{ align-items:flex-end; margin-bottom:14px; }
   .tab-tools{ margin-left:auto; display:none; gap:6px; padding-bottom:6px; }
   .tabs:has(.tab[data-tab=queue].active) .tab-tools{ display:flex; }
-  .tab-tools .btn{ font-size:12px; padding:5px 11px; }
+  .tab-tools .btn{ font-size:13px; padding:5px 11px; }
   .tab-tools .btn[disabled]{ opacity:.4; cursor:default; }
   .detail .devchip{ margin:0; }
 </style>
@@ -324,8 +326,8 @@
   <div class="page-header">
     <div>
       <h1>Verification Queue</h1>
-      <div class="subtitle">Classify every detection as Confirmed, Unresolved or False alarm. Accuracy comes before speed.</div>
-      <div class="whoami">Reviewer: <b>Sammy Leung (CC)</b> · simulated mission time <span class="mono" id="simClock">—</span></div>
+      <div class="subtitle">Classify every detection as Confirmed, Unresolved or False alarm.</div>
+      <div class="whoami">Reviewer: <b>Sammy Leung (CC)</b> simulated mission time <span id="simClock">—</span></div>
     </div>
     <div class="statusbar" id="statusbar"></div>
   </div>
@@ -388,13 +390,13 @@
   <button id="dAlert">+ New alert</button>
   <button id="dBurst">+ Burst of 6 alerts</button>
   <span class="sp"></span>
-  <span>Test data only · stored in this browser</span>
+  <span>Test data only, stored in this browser</span>
   <button id="dReset">Reset test data</button>
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="mr-store.js?v=18"></script>
-<script src="mr-broadcast.js?v=2"></script>
+<script src="mr-store.js?v=23"></script>
+<script src="mr-broadcast.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -482,13 +484,13 @@ function renderKpis(){
     '<div class="sb-cell"><span class="sb-l">Waiting re-check</span><span class="sb-v">' + waiting + '</span></div>' +
     '<div class="sb-cell"><span class="sb-l">Oldest open</span><span class="sb-v">' + (open.length ? Math.round(oldest / MR.MIN) + '<small> min</small>' : '—') + '</span></div>';
   $('kpis').innerHTML =
-    kpi('Auto-detection rate', pct(auto), 'target ≥ 90% · red line < 85%', toneAuto) +
-    kpi('Manual-catch fraction', pct(man), 'baseline 10% · red line > 15%', toneMan) +
-    kpi('Slow detections', pct(slow), 'over 10 min · median ' + (m.medianDetect == null ? '—' : m.medianDetect.toFixed(1) + ' min') + ' · red line > 30%', toneDet) +
+    kpi('Auto-detection rate', pct(auto), 'target ≥ 90% red line < 85%', toneAuto) +
+    kpi('Manual-catch fraction', pct(man), 'baseline 10% red line > 15%', toneMan) +
+    kpi('Slow detections', pct(slow), 'over 10 min median ' + (m.medianDetect == null ? '—' : m.medianDetect.toFixed(1) + ' min') + ' red line > 30%', toneDet) +
     kpi('Open in queue', String(open.length), pend + ' need a decision now', open.length ? 'blue' : 'green');
   $('phaseRow').innerHTML =
     '<span class="phase-pill" data-tone="' + ph.tone + '"><i></i>' + esc(ph.label) + '</span>' +
-    '<span>Rolling 4 h window · ' + m.confirmed + ' confirmed failures (' + m.manual + ' caught by humans) · ' + m.falseAlarms + ' false alarms</span>';
+    '<span>Rolling 4 h window ' + m.confirmed + ' confirmed failures (' + m.manual + ' caught by humans) ' + m.falseAlarms + ' false alarms</span>';
 
   var f = MR.fatigue();
   var fb = $('fatigue');
@@ -544,16 +546,21 @@ function renderFilters(){
 function pinHTML(){
   var d = state.deviceView && MR.DIRECTORY[state.deviceView];
   if (!d || liveEvents().some(function(e){ return e.device === state.deviceView; })) return '';
-  return '<div class="qpin' + (state.showDevice ? ' sel' : '') + '" data-pin="1"><span class="pdot"></span><div><div class="dev">' + esc(state.deviceView) + ' · ' + esc(d.officer) + '</div><div class="kind">Viewing device · no alerts</div></div><button data-unpin="1" title="Remove from list">✕</button></div>';
+  return '<div role="button" tabindex="0" class="qpin' + (state.showDevice ? ' sel' : '') + '" data-pin="1"><span class="pdot"></span><div><div class="dev">' + esc(state.deviceView) + ' ' + esc(d.officer) + '</div><div class="kind">Viewing device no alerts</div></div><button data-unpin="1" title="Remove from list">✕</button></div>';
 }
 var lastListHTML = null;
-function setList(html){ if (html !== lastListHTML) { $('qlist').innerHTML = html; lastListHTML = html; } }
+function setList(html){
+  if (html === lastListHTML) return;
+  var a = document.activeElement, keep = a && $('qlist').contains(a) ? (a.getAttribute('data-id') ? '[data-id="' + a.getAttribute('data-id') + '"]' : '[data-pin]') : null;
+  $('qlist').innerHTML = html; lastListHTML = html;
+  if (keep) { var el = $('qlist').querySelector(keep); if (el) el.focus(); }
+}
 function renderList(){
   var list = filtered();
   if (state.collapsed) {
-    setList((pinHTML() ? '<div class="qmini' + (state.showDevice ? ' sel' : '') + '" data-pin="1" title="' + esc(state.deviceView) + '"><span class="pdot" style="width:10px;height:10px;border-radius:50%;background:var(--green)"></span>' + esc(state.deviceView.slice(-3)) + '</div>' : '') + list.map(function(e){
+    setList((pinHTML() ? '<div role="button" tabindex="0" class="qmini' + (state.showDevice ? ' sel' : '') + '" data-pin="1" title="' + esc(state.deviceView) + '"><span class="pdot" style="width:10px;height:10px;border-radius:50%;background:var(--green)"></span>' + esc(state.deviceView.slice(-3)) + '</div>' : '') + list.map(function(e){
       var due = MR.isRecheckDue(e);
-      return '<div class="qmini' + (state.selected === e.id && !state.showDevice ? ' sel' : '') + '" data-id="' + e.id + '" title="' + esc(e.device + ' · ' + e.kind) + '"><span class="qdot" data-s="' + (due ? 'pending' : e.status) + '" style="margin:0"></span>' + esc(e.device.slice(-3)) + '</div>';
+      return '<div role="button" tabindex="0" class="qmini' + (state.selected === e.id && !state.showDevice ? ' sel' : '') + '" data-id="' + e.id + '" title="' + esc(e.device + ' ' + e.kind) + '"><span class="qdot" data-s="' + (due ? 'pending' : e.status) + '" style="margin:0"></span>' + esc(e.device.slice(-3)) + '</div>';
     }).join(''));
     return;
   }
@@ -567,12 +574,12 @@ function renderList(){
     var right = e.status === 'confirmed' || e.status === 'false_alarm' ? '<span class="res-pill ' + e.status + '">' + MR.STATUS_LABEL[e.status] + '</span>' + fuTag :
       e.status === 'unresolved' ? (due ? '<span class="tag due">Re-check due</span>' : '<span class="tag wait">Re-check ' + inMin(e.decision.nextCheckAt) + '</span>') :
       '<span>' + ago(e.detectedAt) + '</span>';
-    return '<div class="qitem' + (state.selected === e.id && !state.showDevice ? ' sel' : '') + '" data-id="' + e.id + '">' +
+    return '<div role="button" tabindex="0" class="qitem' + (state.selected === e.id && !state.showDevice ? ' sel' : '') + '" data-id="' + e.id + '">' +
       '<span class="qdot" data-s="' + (due ? 'pending' : e.status) + '"></span>' +
-      '<div><div class="dev">' + esc(e.device) + ' · ' + esc(e.officer) + '</div>' +
+      '<div><div class="dev">' + esc(e.device) + ' ' + esc(e.officer) + '</div>' +
       '<div class="kind">' + esc(e.kind) + '</div>' +
       '<div class="meta"><span>' + esc(e.group) + '</span>' +
-        (e.source === 'manual' ? '<span class="tag manual">Manual report</span>' : '<span class="tag auto">Auto</span><span><span class="confbar"><i style="width:' + Math.round(e.confidence * 100) + '%"></i></span> ' + Math.round(e.confidence * 100) + '%</span>') +
+        (e.source === 'manual' ? '<span class="tag manual">Manual report</span>' : '<span><span class="confbar"><i style="width:' + Math.round(e.confidence * 100) + '%"></i></span> ' + Math.round(e.confidence * 100) + '%</span>') +
         (e.reopenedFrom ? '<span class="tag reopen">Missed by review</span>' : '') +
       '</div></div>' +
       '<div class="right">' + right + '</div></div>';
@@ -593,7 +600,7 @@ function trackCells(ranges){
 function sigCard(device, e){
   var sg = MR.signals(device);
   var rows = [['Heartbeat', 'hb', '4 per min expected'], ['Recording', 'rec', '30 fps expected'], ['Payload upload', 'up', '~200 KB/s expected']];
-  var h = '<div class="card"><h3>Signal evidence · last 45 minutes</h3>';
+  var h = '<div class="card"><h3>Signal evidence last 45 minutes</h3>';
   rows.forEach(function(r){
     var a = sg[r[1]], last = a[a.length - 1];
     h += '<div class="track"><span' + (r[1] === 'hb' ? ' title="The device sends a ping every 15 s"' : '') + '>' + r[0] + '<small>' + r[2] + '</small></span><div class="cells">' + a.map(function(c, i){
@@ -623,12 +630,12 @@ function renderDeviceView(dev){
   var d = MR.DIRECTORY[dev];
   var prior = liveEvents().filter(function(x){ return x.device === dev; });
   var earlier = MR.events().filter(function(x){ return x.history && x.device === dev; }).length;
-  var m = '<div class="card"><div class="d-head"><div class="t1 mono">' + esc(dev) + ' <span style="font-family:\'IBM Plex Sans\';font-weight:600"> · ' + esc(d.officer) + '</span></div>' +
-    '<div class="t2">' + esc(d.group) + ' · ' + esc(d.area) + '</div>' +
+  var m = '<div class="card"><div class="d-head"><div class="t1 mono">' + esc(dev) + ' <span style="font-family:\'IBM Plex Sans\';font-weight:600"> ' + esc(d.officer) + '</span></div>' +
+    '<div class="t2">' + esc(d.group) + ' ' + esc(d.area) + '</div>' +
     '<div class="metaline"><span><span class="res-pill false_alarm">No open alerts</span></span></div></div>' + snapHTML(MR.deviceSnapshot(dev)) +
     '<div class="row-actions"><a class="btn" href="' + groupPage(d.group) + '">Open ' + esc(d.group) + ' detail</a><button class="btn" data-act="call">Call officer</button></div></div>';
   m += sigCard(dev, null);
-  m += '<div class="card"><h3>Record for ' + esc(dev) + '</h3>' + prior.map(function(x){ return '<div class="rec-line"><span>' + x.id + ' · ' + esc(x.kind) + '</span><span class="res-pill ' + x.status + '">' + MR.STATUS_LABEL[x.status] + '</span></div>'; }).join('') +
+  m += '<div class="card"><h3>Record for ' + esc(dev) + '</h3>' + prior.map(function(x){ return '<div class="rec-line"><span>' + x.id + ' ' + esc(x.kind) + '</span><span class="res-pill ' + x.status + '">' + MR.STATUS_LABEL[x.status] + '</span></div>'; }).join('') +
     '<div class="rule-note">' + (prior.length ? '' : 'No alerts this shift. ') + earlier + ' earlier alert' + (earlier === 1 ? '' : 's') + ' resolved in the last 12 h.</div></div>';
   var side = '<div class="card"><h3>Something look wrong?</h3><div class="rule-note" style="margin:-4px 0 12px;line-height:1.55">The system sees nothing abnormal on this device. If you or the field crew see a problem, file a manual report and it enters the review queue.</div>' +
     '<div class="form-row" style="margin-top:0"><label class="fl">What did you observe? (min. 10 characters)</label><textarea id="fReport" placeholder="e.g. Officer says the lens is covered."></textarea></div>' +
@@ -650,11 +657,11 @@ function renderDetail(){
 
   var m = '';
   m += '<div class="card"><div class="d-head">' +
-    '<div class="t1 mono">' + esc(e.device) + ' <span style="font-family:\'IBM Plex Sans\';font-weight:600"> · ' + esc(e.officer) + '</span></div>' +
-    '<div class="t2">' + esc(e.group) + ' · ' + esc(e.area) + ' · ' + esc(e.kind) + '</div>' +
+    '<div class="t1 mono">' + esc(e.device) + ' <span style="font-family:\'IBM Plex Sans\';font-weight:600"> ' + esc(e.officer) + '</span></div>' +
+    '<div class="t2">' + esc(e.group) + ' ' + esc(e.area) + ' ' + esc(e.kind) + '</div>' +
     '<div class="metaline"><span class="mono">' + e.id + '</span>' +
-      (e.source === 'manual' ? '<span><span class="tag manual">Manual report</span> by <b>' + esc(e.reportedBy || '') + '</b></span>' : '<span><span class="tag auto">Auto-detected</span> confidence <b>' + Math.round(e.confidence * 100) + '%</b></span>') +
-      '<span>Detected <b>' + MR.fmtTime(e.detectedAt) + ' UTC</b> · ' + ago(e.detectedAt) + '</span><span>Failure began ~' + e.lagMin + ' min earlier</span></div>' +
+      (e.source === 'manual' ? '<span><span class="tag manual">Manual report</span> by <b>' + esc(e.reportedBy || '') + '</b></span>' : '<span>Auto-detected, confidence <b>' + Math.round(e.confidence * 100) + '%</b></span>') +
+      '<span>Detected <b>' + MR.fmtTime(e.detectedAt) + ' UTC</b> ' + ago(e.detectedAt) + '</span><span>Failure began ~' + e.lagMin + ' min earlier</span></div>' +
     '<div class="sum">' + esc(e.summary) + '</div></div>';
   if (e.snapshot) m += snapHTML(e.snapshot);
   m += '<div class="row-actions"><a class="btn" href="' + groupPage(e.group) + '">Open ' + esc(e.group) + ' detail</a>' +
@@ -667,13 +674,13 @@ function renderDetail(){
   }).join('') + '</ul>' : '<div class="rule-note">No reasoning recorded.</div>') + '</div>';
 
   m += '<div class="card"><h3>Memo history</h3>' + (e.memos.length ? '<div class="memos">' + e.memos.slice().sort(function(a, b){ return b.at - a.at; }).map(function(mm){
-    return '<div class="memo"><div class="mh">' + MR.fmtTime(mm.at) + ' UTC · ' + esc(mm.by) + '</div>' + esc(mm.text) + '</div>';
+    return '<div class="memo"><div class="mh">' + MR.fmtTime(mm.at) + ' UTC ' + esc(mm.by) + '</div>' + esc(mm.text) + '</div>';
   }).join('') + '</div>' : '<div class="rule-note">No memos for this device.</div>') + '</div>';
 
   var prior = liveEvents().filter(function(x){ return x.device === e.device && x.id !== e.id; });
   var earlier = MR.events().filter(function(x){ return x.history && x.device === e.device; }).length;
   m += '<div class="card"><h3>Record for ' + esc(e.device) + '</h3>' +
-    prior.map(function(x){ return '<div class="rec-line"><span>' + x.id + ' · ' + esc(x.kind) + '</span><span class="res-pill ' + x.status + '">' + MR.STATUS_LABEL[x.status] + '</span></div>'; }).join('') +
+    prior.map(function(x){ return '<div class="rec-line"><span>' + x.id + ' ' + esc(x.kind) + '</span><span class="res-pill ' + x.status + '">' + MR.STATUS_LABEL[x.status] + '</span></div>'; }).join('') +
     '<div class="rule-note">' + (prior.length ? '' : 'No other alerts this shift. ') + earlier + ' earlier alert' + (earlier === 1 ? '' : 's') + ' resolved in the last 12 h.</div></div>';
 
   $('detail').innerHTML = '<div class="dgrid"><div class="dmain">' + m + '</div><div class="dside"><div class="card" id="decisionCard">' + decisionHTML(e) + '</div></div></div>';
@@ -689,11 +696,11 @@ var CAT_SHORT = ['Known environment', 'Authorised pause', 'Network fault', 'Dupl
 
 function followupHTML(e){
   var f = e.followup, t = function(ms){ return MR.fmtTime(ms) + ' UTC'; };
-  if (f.status === 'monitoring') return '<div class="fu"><div class="fh">Follow-up</div><span class="st">Monitoring</span> · no action dispatched. Keep an eye on ' + esc(e.device) + '.</div>';
-  var att = f.attempts > 1 ? ' · attempt ' + f.attempts : '';
-  if (f.status === 'pending') return '<div class="fu pending"><div class="fh">Follow-up · ' + esc(f.action) + att + '</div><span class="st">● In progress</span> · started ' + t(f.startedAt) + '. The result will appear here.</div>';
-  if (f.status === 'success') return '<div class="fu success"><div class="fh">Follow-up · ' + esc(f.action) + att + '</div><span class="st">✓ Completed</span> at ' + t(f.doneAt) + '.</div>';
-  return '<div class="fu failed"><div class="fh">Follow-up · ' + esc(f.action) + att + '</div><span class="st">✕ Failed</span> at ' + t(f.doneAt) + '. The device did not respond.' +
+  if (f.status === 'monitoring') return '<div class="fu"><div class="fh">Follow-up</div><span class="st">Monitoring</span> no action dispatched. Keep an eye on ' + esc(e.device) + '.</div>';
+  var att = f.attempts > 1 ? ' attempt ' + f.attempts : '';
+  if (f.status === 'pending') return '<div class="fu pending"><div class="fh">Follow-up ' + esc(f.action) + att + '</div><span class="st">● In progress</span> started ' + t(f.startedAt) + '. The result will appear here.</div>';
+  if (f.status === 'success') return '<div class="fu success"><div class="fh">Follow-up ' + esc(f.action) + att + '</div><span class="st">✓ Completed</span> at ' + t(f.doneAt) + '.</div>';
+  return '<div class="fu failed"><div class="fh">Follow-up ' + esc(f.action) + att + '</div><span class="st">✕ Failed</span> at ' + t(f.doneAt) + '. The device did not respond.' +
     '<div class="btns"><button class="btn" data-fu="retry">Retry ' + esc(f.action.toLowerCase()) + '</button>' +
     (f.action !== 'Escalate to support' ? '<button class="btn primary" data-fu="escalate">Escalate to support</button>' : '') + '</div></div>';
 }
@@ -704,7 +711,7 @@ function decisionHTML(e){
   /* resolved: read-only */
   if (e.status === 'confirmed' || e.status === 'false_alarm') {
     var h = '<h3>Decision recorded</h3><div class="result"><span class="res-pill ' + e.status + '">' + MR.STATUS_LABEL[e.status] + '</span><div>' +
-      '<div class="big">' + esc(d.by) + ' · ' + MR.fmtTime(d.at) + ' UTC' + (d.reviewSec != null ? ' · reviewed in ' + d.reviewSec + ' s' : '') + '</div>' +
+      '<div class="big">' + esc(d.by) + ' ' + MR.fmtTime(d.at) + ' UTC' + (d.reviewSec != null ? ' reviewed in ' + d.reviewSec + ' s' : '') + '</div>' +
       '<div class="small">' + (e.status === 'confirmed' ? 'Follow-up: <b>' + esc(d.action) + '</b>. ' : 'Reason: <b>' + esc(d.category) + '</b>. ') + esc(d.note) + '</div></div></div>';
     if (e.status === 'confirmed' && e.followup) h += followupHTML(e);
     if (e.status === 'false_alarm' && d.live) {
@@ -758,7 +765,7 @@ function refreshSubmitState(){
   var m = missingFields(e);
   var btn = $('submitBtn'); if (btn) btn.disabled = !!m.length;
   var n = $('needs'); if (n) n.innerHTML = m.length ? 'Still needed: <b>' + m.join(', ') + '</b>' : 'Ready to record.';
-  var c = $('noteCount'); if (c) c.textContent = '· ' + state.form.note.trim().length + ' chars';
+  var c = $('noteCount'); if (c) c.textContent = ' ' + state.form.note.trim().length + ' chars';
 }
 
 /* ---------- metrics ---------- */
@@ -898,10 +905,14 @@ $('qlist').addEventListener('click', function(ev){
   select(it.getAttribute('data-id')); syncUrl(); renderAll();
 });
 
+$('qlist').addEventListener('keydown', function(ev){
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.getAttribute('role') === 'button') { ev.preventDefault(); ev.target.click(); }
+});
+
 $('detail').addEventListener('mouseover', function(ev){
   var c = ev.target.closest('i[data-sig]'); if (!c) return;
   var p = c.getAttribute('data-sig').split('|'), r = $('sigReadout'); if (!r) return;
-  r.innerHTML = '<b>' + (p[1] === '0' ? 'now' : '−' + p[1] + ' min') + '</b> · ' + esc(p[0]) + ': ' + esc(p.slice(2).join('|'));
+  r.innerHTML = '<b>' + (p[1] === '0' ? 'now' : '−' + p[1] + ' min') + '</b> ' + esc(p[0]) + ': ' + esc(p.slice(2).join('|'));
 });
 $('detail').addEventListener('click', function(ev){
   if (!state.showDevice) return;
@@ -985,7 +996,7 @@ function submit(e){
 }
 
 $('dAlert').addEventListener('click', function(){
-  var m = MR.inject(1)[0]; toast('New alert queued: ' + m.device + ' · ' + m.kind);
+  var m = MR.inject(1)[0]; toast('New alert queued: ' + m.device + ' ' + m.kind);
   state.filter = 'open'; renderAll(true);
 });
 $('dBurst').addEventListener('click', function(){
@@ -1026,7 +1037,7 @@ function syncUrl(){
   var from = params.get('from');
   var cr = '<a href="index.html">Dashboard</a><span>›</span>';
   if (from && /^GROUP [A-Z]$/.test(from)) cr += '<a href="' + groupPage(from) + '">' + esc(from) + '</a><span>›</span>';
-  $('crumbs').innerHTML = cr + '<span class="cur">Verification' + (dev ? ' · ' + esc(dev) : '') + '</span>';
+  $('crumbs').innerHTML = cr + '<span class="cur">Verification' + (dev ? ' ' + esc(dev) : '') + '</span>';
   if (!target && !state.showDevice) target = nextOpen() || (filtered()[0] || {}).id;
   if (target) select(target);
   renderAll();

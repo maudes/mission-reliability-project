@@ -1,7 +1,7 @@
 /* Minimal service worker for the field PWA prototype.
    Network first, so edits show up immediately; falls back to cache when offline. */
-var CACHE = 'mr-field-v1';
-var SHELL = ['field.html', 'mr-store.js?v=18', 'field.webmanifest'];
+var CACHE = 'mr-field-v9';
+var SHELL = ['field.html', 'mr-store.js?v=23', 'field.webmanifest'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
