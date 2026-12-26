@@ -52,6 +52,7 @@
 - 異常解說直接展開（取代上表的收合）；內容不多時不收合。
 - 模擬異常要像真的：新增示範按鈕「Simulate accuracy drop」，數字、趨勢線、System 狀態讀同一批資料一起變。
 - 趨勢圖的刻度隨資料加高，不把超過的點壓在頂端。
+- 修正文字：Manual-catch 從 10% 到 15% 是增加一半，不是「doubles」。
 - 修正：模擬時間走超過 4 小時後，統計區間是空的，「Simulate accuracy drop」會沒有反應。現在會先補一組正常樣本再加入人工發現的故障。
 
 ### 修正：首頁全部異常，Details 卻寫「No interruptions today」
