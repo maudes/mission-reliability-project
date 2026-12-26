@@ -632,6 +632,21 @@ var POOL = [
   {device:'BWC-C04', kind:'Recording stuck', confidence:0.9, lag:3, summary:'Frame counter has not advanced for 6 min.', hints:[{w:'for', t:'Frame counter frozen for 6 min'},{w:'for', t:'Pattern matches known firmware bug'}]},
   {device:'BWC-B12', kind:'Intermittent disconnect', confidence:0.6, lag:6, summary:'Three disconnects of under 30 s in 10 min.', hints:[{w:'for', t:'3 disconnects in 10 min'},{w:'against', t:'VIP floor has known weak coverage in the lift lobby'}]}
 ];
+/* Demo: add already-fixed failures that only a person noticed, until manual catches are a quarter of the last 4 h. */
+function injectMisses(){
+  var m = metrics(240), n = Math.max(0, Math.ceil((0.25 * m.confirmed - m.manual) / 0.75));
+  var ids = ['BWC-B02', 'BWC-B09', 'BWC-B12', 'BWC-B03', 'BWC-B06', 'BWC-A12', 'BWC-D01', 'BWC-C04'];
+  for (var i = 0; i < n; i++) {
+    var id = ids[i % ids.length], d = DIRECTORY[id], det = now() - (i + 1) * 3 * MIN;
+    S.counter++;
+    S.events.push({id: 'VQ-' + S.counter, device: id, officer: d.officer, group: d.group, area: d.area, source: 'manual',
+      kind: 'Resolved failure', summary: 'Demo data: reported by the officer, not detected by the system.', confidence: null,
+      detectedAt: det, onsetAt: det - 4 * MIN, lagMin: 4, tracks: {hb:[], rec:[], up:[]}, hints: [], memos: [], snapshot: null,
+      status: 'confirmed', history: true, decision: {by: 'Shift reviewer', status: 'confirmed', at: det + 60000, note: '', reviewSec: 60}});
+  }
+  if (n) { log('System (Auto)', 'Demo: ' + n + ' failures caught by officers added', 'success', '', null); save(); }
+  return n;
+}
 function inject(count){
   var made = [];
   for (var i = 0; i < count; i++) {
@@ -721,7 +736,7 @@ window.MR = {
   metrics: metrics, trend: trend, phase: phase, fatigue: fatigue,
   registerDevice: registerDevice, tickFollowups: tickFollowups, retryFollowup: retryFollowup, adjustedAbnormal: adjustedAbnormal, signalHTML: signalHTML, bindSignal: bindSignal, signals: signals, deviceSnapshot: deviceSnapshot, latestEvent: latestEvent, DEVICE_INFO: DEVICE_INFO,
   broadcasts: broadcasts, roster: roster, sendBroadcast: sendBroadcast, respondBroadcast: respondBroadcast, broadcastAction: broadcastAction,
-  decide: decide, addManualReport: addManualReport, addMemo: addMemo, log: log, reopenAsMissed: reopenAsMissed, inject: inject, reset: reset,
+  decide: decide, addManualReport: addManualReport, addMemo: addMemo, log: log, reopenAsMissed: reopenAsMissed, inject: inject, injectMisses: injectMisses, reset: reset,
   audit: function(){ return S.audit; }, reload: reload, save: save
 };
 })();

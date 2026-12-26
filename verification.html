@@ -34,25 +34,8 @@
   .reviewer{ font-size:13px; color:var(--text-muted); text-align:right; line-height:1.5; }
   .reviewer b{ color:var(--text); font-weight:600; }
 
-  /* KPI strip */
-  .kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:12px; }
-  .kpi{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px 13px; position:relative; overflow:hidden; }
-  .kpi::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--green); }
-  .kpi[data-tone=amber]::before{ background:var(--amber); }
-  .kpi[data-tone=red]::before{ background:var(--alert); }
-  .kpi[data-tone=blue]::before{ background:var(--primary); }
-  .kpi-label{ font-size:11px; font-weight:700; color:var(--text-faint); }
-  .kpi-val{ font-size:26px; font-weight:700; margin:4px 0 2px; letter-spacing:-.02em; }
-  .kpi[data-tone=amber] .kpi-val{ color:var(--amber); }
-  .kpi[data-tone=red] .kpi-val{ color:var(--alert-dark); }
-  .kpi-sub{ font-size:11px; color:var(--text-muted); }
 
   .phase-row{ display:flex; align-items:center; gap:10px; margin-bottom:16px; font-size:13px; color:var(--text-muted); }
-  .phase-pill{ display:inline-flex; align-items:center; gap:7px; font-weight:700; font-size:13px; padding:5px 12px; border-radius:100px; }
-  .phase-pill[data-tone=green]{ background:var(--green-tint); color:var(--green); }
-  .phase-pill[data-tone=amber]{ background:var(--amber-tint); color:var(--amber); }
-  .phase-pill[data-tone=red]{ background:var(--alert-tint); color:var(--alert-dark); }
-  .phase-pill i{ width:7px; height:7px; border-radius:50%; background:currentColor; display:inline-block; }
 
   .fatigue{ display:none; background:var(--amber-tint); border:1px solid var(--amber-border); border-radius:var(--radius); padding:12px 16px; margin-bottom:16px; font-size:13px; line-height:1.55; }
   .fatigue.show{ display:flex; gap:14px; align-items:flex-start; }
@@ -174,12 +157,21 @@
   /* metrics */
   .charts{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   .chart-title{ font-size:15px; font-weight:700; margin-bottom:2px; }
-  .chart-sub{ font-size:13px; color:var(--text-muted); margin-bottom:10px; line-height:1.5; }
+  .chart-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .chart-val{ font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; margin:4px 0 8px; }
+  .chart-val small{ font-size:13px; font-weight:400; color:var(--text-muted); margin-left:8px; }
+  .tone-chip{ display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600; color:var(--text-faint); white-space:nowrap; }
+  .tone-chip i{ width:9px; height:9px; border-radius:50%; background:currentColor; }
+  .charts .card[data-tone=amber]{ border:2px solid var(--amber-border); }
+  .charts .card[data-tone=red]{ border:2px solid var(--alert-dark); }
+  .charts [data-tone=amber] .chart-val, .charts [data-tone=amber] .tone-chip{ color:#9A5A00; }
+  .charts [data-tone=red] .chart-val, .charts [data-tone=red] .tone-chip{ color:var(--alert-dark); }
+  .charts [data-tone=amber] .tone-chip i{ border-radius:0; clip-path:polygon(50% 0,100% 100%,0 100%); }
+  .charts [data-tone=red] .tone-chip i{ border-radius:1px; }
   .chart-cap{ font-size:11px; color:var(--text-muted); margin-top:8px; display:flex; gap:16px; }
   .chart-cap span::before{ content:''; display:inline-block; width:14px; height:0; border-top:2px dashed; margin-right:6px; vertical-align:middle; }
   .chart-cap .base::before{ border-color:#626A78; }
   .chart-cap .red::before{ border-color:var(--alert); }
-  .rules{ margin:0; padding-left:18px; font-size:13px; line-height:1.8; }
   .defs{ width:100%; border-collapse:collapse; font-size:13px; }
   .defs td{ padding:8px 10px; border-top:1px solid var(--border); vertical-align:top; line-height:1.5; }
   .defs td:first-child{ font-weight:600; width:210px; }
@@ -202,7 +194,6 @@
 
   /* status bar (replaces KPI tiles at top) */
   .statusbar{ display:flex; align-items:center; gap:18px; margin-bottom:14px; font-size:13px; flex-wrap:wrap; }
-  .statusbar button.phase-pill{ border:none; cursor:pointer; font-family:inherit; }
   .sb-stat b{ font-size:15px; }
   .sb-muted{ color:var(--text-faint); font-size:13px; }
   .collapse-btn{ width:28px; height:28px; border-radius:7px; border:1px solid var(--border-strong); background:var(--surface); cursor:pointer; font-size:15px; line-height:1; color:var(--text-muted); flex-shrink:0; }
@@ -275,24 +266,6 @@
   .logbar input[type=search]{ width:260px; }
   .logbar .sp{ flex:1; }
   .logmeta{ font-size:13px; color:var(--text-faint); }
-  /* ---- KPI tiles v1: quiet when on target, tinted on watch, solid on breach, blue when it needs a decision ---- */
-  .kpi{ border-radius:14px; padding:16px 18px 15px; overflow:hidden; border:1px solid var(--border); background:var(--surface); }
-  .kpi::before{ display:none; }
-  .kpi-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .kpi-chip{ display:inline-flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums; font-size:11px; font-weight:600; color:var(--text-faint); white-space:nowrap; }
-  .kpi-chip i{ width:9px; height:9px; background:currentColor; display:inline-block; border-radius:50%; }
-  .kpi[data-tone=amber]{ background:var(--amber-tint); border:1.5px solid var(--amber-border); }
-  .kpi[data-tone=amber] .kpi-label, .kpi[data-tone=amber] .kpi-val, .kpi[data-tone=amber] .kpi-chip, .kpi[data-tone=amber] .kpi-sub{ color:#9A5A00; }
-  .kpi[data-tone=amber] .kpi-chip i{ border-radius:0; clip-path:polygon(50% 0,100% 100%,0 100%); }
-  .kpi[data-tone=red]{ background:var(--alert-dark); border:2px solid var(--alert-dark); box-shadow:0 4px 14px rgba(214,40,40,.18); }
-  .kpi[data-tone=red] .kpi-label, .kpi[data-tone=red] .kpi-val, .kpi[data-tone=red] .kpi-chip{ color:#fff; }
-  .kpi[data-tone=red] .kpi-sub{ color:rgba(255,255,255,.88); }
-  .kpi[data-tone=red] .kpi-chip i{ border-radius:1px; }
-  .kpi[data-tone=blue]{ background:var(--primary-tint,#EAF2FC); border:1.5px solid #9DBFE8; }
-  .kpi[data-tone=blue] .kpi-label, .kpi[data-tone=blue] .kpi-chip{ color:var(--primary-dark,#00468D); }
-  .kpi[data-tone=blue] .kpi-val{ color:var(--primary-dark,#00468D); }
-  .kpi[data-tone=blue] .kpi-chip i{ border-radius:1px; transform:rotate(45deg) scale(.85); }
-  .kpi-val{ font-variant-numeric:tabular-nums; font-size:26px; margin:10px 0 4px; }
 
   /* header summary + tab-row tools */
   .page-header{ align-items:center; gap:24px; flex-wrap:wrap; padding-bottom:16px; margin-bottom:8px; }
@@ -316,6 +289,14 @@
   .tab-tools .btn{ font-size:13px; padding:5px 11px; }
   .tab-tools .btn[disabled]{ opacity:.4; cursor:default; }
   .detail .devchip{ margin:0; }
+  .chart-title, .with-info{ display:flex; align-items:center; gap:6px; }
+  .info{ position:relative; }
+  .info summary{ list-style:none; cursor:pointer; width:20px; height:20px; border-radius:50%; border:1.5px solid var(--border-strong); color:var(--text-muted); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .info summary::-webkit-details-marker{ display:none; }
+  .info[open] summary{ background:var(--text); border-color:var(--text); color:#fff; }
+  .info-body{ position:absolute; z-index:30; top:26px; left:0; width:340px; background:var(--surface); border:1px solid var(--border-strong); border-radius:10px; box-shadow:0 8px 24px rgba(17,24,39,.14); padding:12px 14px; font-size:13px; font-weight:400; line-height:1.55; color:var(--text); text-align:left; }
+  .info-body p{ margin:0 0 8px; } .info-body p:last-child{ margin:0; }
+  .info-body ul{ margin:0; padding-left:18px; }
 </style>
 </head>
 <body>
@@ -354,28 +335,15 @@
 
   <!-- METRICS -->
   <div class="pane" id="pane-metrics">
-    <div class="kpis" id="kpis"></div>
     <div class="phase-row" id="phaseRow"></div>
     <div class="charts" id="charts"></div>
     <div class="card" style="margin-top:14px">
-      <h3>How these two axes fail differently</h3>
+      <h3>How these two fail differently</h3>
       <table class="defs">
         <tr><td>Speed degradation</td><td>Gradual and recoverable. Median detection time can slip from 4 min to about 8 min with no revenue impact; the loss starts (−27%) only when more than 30% of detections are slow (over 10 min) and Phase 1 triggers.</td></tr>
         <tr><td>Accuracy degradation</td><td>A cliff. Auto-detection falling from 90% to 85% doubles the manual-catch share (10% → 15%), which triggers Phase 2 and a −67% revenue hit. Frequent silent failures that humans have to catch deny the product's core value.</td></tr>
-        <tr><td>Auto-detection rate</td><td>Share of confirmed failures that the system found itself. Rolling 4 h. Target ≥ 90%, red line &lt; 85%.</td></tr>
-        <tr><td>Manual-catch fraction</td><td>Share of confirmed failures first caught by a human report. Baseline 10%, red line 15%. This is the failure-monitoring metric for this screen.</td></tr>
         <tr><td>Why a rising manual-catch can mean reviewer fatigue</td><td>If reviewers clear ambiguous alerts as “False alarm” to empty the queue, real failures stay live until a person in the field notices. Those show up here as manual catches.</td></tr>
       </table>
-    </div>
-    <div class="card" style="margin-top:14px">
-      <h3>Design rules enforced on this screen</h3>
-      <ol class="rules">
-        <li>Three explicit outcomes only. There is no one-click pass, and every outcome needs a written note.</li>
-        <li>Full evidence is always on screen: 45-min signal tracks, system reasoning for and against, and the complete memo history.</li>
-        <li>Unresolved is not a way to close. It needs a re-check time and returns to the queue when it is due.</li>
-        <li>Clearing a high-confidence (≥ 80%) detection as False alarm needs a second-source check with the officer or the footage.</li>
-        <li>A fatigue guard warns when several fast False alarms are recorded in a row.</li>
-      </ol>
     </div>
   </div>
 
@@ -389,13 +357,14 @@
   <b>Demo data</b>
   <button id="dAlert">+ New alert</button>
   <button id="dBurst">+ Burst of 6 alerts</button>
+  <button id="dMiss">Simulate accuracy drop</button>
   <span class="sp"></span>
   <span>Test data only, stored in this browser</span>
   <button id="dReset">Reset test data</button>
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="mr-store.js?v=24"></script>
+<script src="mr-store.js?v=25"></script>
 <script src="mr-broadcast.js?v=3"></script>
 <script>
 (function(){
@@ -469,11 +438,6 @@ function select(id){
 function renderKpis(){
   var m = MR.metrics(240);
   var ph = MR.phase(m);
-  var auto = m.autoRate, man = m.manualFrac;
-  var toneAuto = auto == null ? 'green' : auto < 0.85 ? 'red' : auto < 0.9 ? 'amber' : 'green';
-  var toneMan = man == null ? 'green' : man > 0.15 ? 'red' : man > 0.12 ? 'amber' : 'green';
-  var slow = m.slowFrac;
-  var toneDet = slow == null ? 'green' : slow > 0.30 ? 'amber' : 'green';
   var open = liveEvents().filter(function(e){ return MR.isOpen(e); });
   var oldest = open.length ? Math.max.apply(null, open.map(function(e){ return MR.now() - e.detectedAt; })) : 0;
   var pend = MR.pendingCount();
@@ -483,13 +447,7 @@ function renderKpis(){
     '<div class="sb-cell' + (pend ? ' sb-todo' : '') + '"><span class="sb-l">Need a decision</span><span class="sb-v">' + pend + '</span></div>' +
     '<div class="sb-cell"><span class="sb-l">Waiting re-check</span><span class="sb-v">' + waiting + '</span></div>' +
     '<div class="sb-cell"><span class="sb-l">Oldest open</span><span class="sb-v">' + (open.length ? Math.round(oldest / MR.MIN) + '<small> min</small>' : '—') + '</span></div>';
-  $('kpis').innerHTML =
-    kpi('Auto-detection rate', pct(auto), 'target ≥ 90% red line < 85%', toneAuto) +
-    kpi('Manual-catch fraction', pct(man), 'baseline 10% red line > 15%', toneMan) +
-    kpi('Slow detections', pct(slow), 'over 10 min median ' + (m.medianDetect == null ? '—' : m.medianDetect.toFixed(1) + ' min') + ' red line > 30%', toneDet) +
-    kpi('Open in queue', String(open.length), pend + ' need a decision now', open.length ? 'blue' : 'green');
   $('phaseRow').innerHTML =
-    '<span class="phase-pill" data-tone="' + ph.tone + '"><i></i>' + esc(ph.label) + '</span>' +
     '<span>Rolling 4 h window ' + m.confirmed + ' confirmed failures (' + m.manual + ' caught by humans) ' + m.falseAlarms + ' false alarms</span>';
 
   var f = MR.fatigue();
@@ -501,9 +459,18 @@ function renderKpis(){
     fb.classList.remove('show'); fb.innerHTML = '';
   }
 }
-var KPI_WORD = {green:'On target', amber:'Watch', red:'Breach', blue:'Needs decision'};
-function kpi(label, val, sub, tone){
-  return '<div class="kpi" data-tone="' + tone + '"><div class="kpi-top"><div class="kpi-label">' + label + '</div><span class="kpi-chip"><i></i>' + KPI_WORD[tone] + '</span></div><div class="kpi-val">' + val + '</div><div class="kpi-sub">' + sub + '</div></div>';
+var TONE_WORD = {green:'On target', amber:'Watch', red:'Breach'};
+var infoOpen = {};
+function info(key, label, body){
+  return '<details class="info" data-info="' + key + '"' + (infoOpen[key] ? ' open' : '') + '><summary aria-label="' + label + '" title="' + label + '">i</summary><div class="info-body">' + body + '</div></details>';
+}
+document.addEventListener('toggle', function(ev){ var d = ev.target; if (d.classList && d.classList.contains('info')) infoOpen[d.getAttribute('data-info')] = d.open; }, true);
+/* close on a click elsewhere or Escape */
+function closeInfo(keep){ [].forEach.call(document.querySelectorAll('.info[open]'), function(d){ if (d !== keep) { d.open = false; infoOpen[d.getAttribute('data-info')] = false; } }); }
+document.addEventListener('click', function(ev){ closeInfo(ev.target.closest('.info')); }, true);
+document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') closeInfo(null); });
+function chartHead(title, val, note, tone, about){
+  return '<div class="card" data-tone="' + tone + '"><div class="chart-head"><div class="chart-title">' + title + info(title, 'How ' + title.toLowerCase() + ' is calculated', about) + '</div><span class="tone-chip"><i></i>' + TONE_WORD[tone] + '</span></div><div class="chart-val">' + val + '<small>' + note + '</small></div>';
 }
 
 /* ---------- list ---------- */
@@ -719,7 +686,7 @@ function decisionHTML(e){
     }
     return h;
   }
-  var h2 = '<h3>Your decision</h3>';
+  var h2 = '<h3 class="with-info">Your decision' + info('rules', 'Rules for recording a decision', '<ul><li>Three explicit outcomes only. There is no one-click pass, and every outcome needs a written note.</li><li>Full evidence is always on screen: 45-min signal tracks, system reasoning for and against, and the complete memo history.</li><li>Unresolved is not a way to close. It needs a re-check time and returns to the queue when it is due.</li><li>Clearing a high-confidence (80% or more) detection as False alarm needs a second-source check with the officer or the footage.</li><li>A fatigue guard warns when several fast False alarms are recorded in a row.</li></ul>') + '</h3>';
   if (e.status === 'unresolved' && d) {
     h2 += '<div class="rule-note" style="margin:-4px 0 12px">Previously marked Unresolved by ' + esc(d.by) + ' at ' + MR.fmtTime(d.at) + ' UTC: “' + esc(d.note) + '” Re-check ' + inMin(d.nextCheckAt) + '.</div>';
   }
@@ -772,6 +739,8 @@ function refreshSubmitState(){
 function lineChart(opts){
   var W = 560, H = 230, L = 44, R = 16, T = 14, B = 34;
   var data = opts.data, pw = W - L - R, ph = H - T - B;
+  var top = Math.max.apply(null, data.map(function(d){ return d.v || 0; }));
+  if (top > opts.max) opts.max = Math.ceil(top * 10) / 10;
   function x(i){ return L + pw * (i / (data.length - 1)); }
   function y(v){ return T + ph * (1 - (v - opts.min) / (opts.max - opts.min)); }
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(opts.label) + '">';
@@ -792,12 +761,16 @@ function lineChart(opts){
   return s + '</svg>';
 }
 function renderMetrics(){
-  var tr = MR.trend();
+  var tr = MR.trend(), m = MR.metrics(240), man = m.manualFrac, slow = m.slowFrac;
+  var toneMan = man == null ? 'green' : man > 0.15 ? 'red' : man > 0.12 ? 'amber' : 'green';
+  var toneDet = slow == null ? 'green' : slow > 0.30 ? 'amber' : 'green';
   $('charts').innerHTML =
-    '<div class="card"><div class="chart-title">Manual-catch fraction</div><div class="chart-sub">Share of confirmed failures first caught by a human, per 2 h. Rising means silent failures are slipping past the system, or past review.</div>' +
+    chartHead('Manual-catch fraction', pct(man), 'caught by a person, last 4 h', toneMan,
+      '<p>Confirmed failures first reported by a person, divided by all confirmed failures detected in the last 4 h.</p><p>Each dot on the chart covers 2 h, so the last dot can differ from the large number.</p><p>Watch above 12%. Breach above 15%, and System shows Phase 2.</p><p>Auto-detection rate is the rest: 100% minus this number.</p>') +
     lineChart({label:'Manual-catch fraction by 2 hour bucket', data: tr.map(function(t){ return {label:t.label, v:t.manualFrac}; }), min:0, max:0.3, base:0.10, red:0.15, fmt:function(v){ return Math.round(v * 100) + '%'; }}) +
     '<div class="chart-cap"><span class="base">baseline 10%</span><span class="red">red line 15%</span></div></div>' +
-    '<div class="card"><div class="chart-title">Slow detections</div><div class="chart-sub">Share of detections that took over 10 min from failure onset, per 2 h. Slipping here is gradual and recoverable; it only hurts once more than 30% of cases are slow.</div>' +
+    chartHead('Slow detections', pct(slow), 'over 10 min, last 4 h, median ' + (m.medianDetect == null ? 'unknown' : m.medianDetect.toFixed(1) + ' min'), toneDet,
+      '<p>Detections that took more than 10 min from the estimated failure start, divided by all detections in the last 4 h.</p><p>Each dot on the chart covers 2 h, so the last dot can differ from the large number.</p><p>Above 30% shows Watch, and System shows Phase 1 unless accuracy is already in breach.</p><p>Median is the middle detection time.</p>') +
     lineChart({label:'Slow detections by 2 hour bucket', data: tr.map(function(t){ return {label:t.label, v:t.slowFrac}; }), min:0, max:0.5, base:0.05, red:0.30, fmt:function(v){ return Math.round(v * 100) + '%'; }}) +
     '<div class="chart-cap"><span class="base">baseline about 5%</span><span class="red">red line 30%</span></div></div>';
 }
@@ -1002,6 +975,10 @@ $('dAlert').addEventListener('click', function(){
 $('dBurst').addEventListener('click', function(){
   MR.inject(6); toast('6 alerts queued. This is what a high-pressure shift looks like.');
   state.filter = 'open'; renderAll(true);
+});
+$('dMiss').addEventListener('click', function(){
+  var n = MR.injectMisses();
+  toast(n ? n + ' failures caught by officers added.' : 'Accuracy is already in breach.'); renderAll();
 });
 $('dReset').addEventListener('click', function(){
   MR.reset(); state.filter = 'open'; state.group = 'all';

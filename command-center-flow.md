@@ -96,8 +96,10 @@ sequenceDiagram
 ### 4.4 Reliability metrics
 **Purpose.** Show whether detection itself is degrading, not just whether devices are.
 
-- Auto-detection rate: target 90% or more, red line below 85%.
-- Manual-catch fraction: baseline 10%, red line 15%. This is the key monitoring metric for the screen.
+- Manual-catch fraction: baseline 10%, red line 15%. This is the key monitoring metric for the screen. Auto-detection rate is its complement (target 90% or more, red line below 85%), so it is not shown separately.
+- Slow detections (share over 10 min): red line 30%.
+- Each metric appears once: current value and status sit on its trend chart. Queue counts stay in the page header.
+- How each number is calculated sits behind an info button on its chart. The review rules below sit behind one next to "Your decision".
 - Speed degradation is gradual and recoverable (median 4 min can slip to about 8 min with no revenue impact). Accuracy degradation is a cliff (90% to 85% costs about 67% of revenue). The screen explains this so the operator weights the two correctly.
 
 A rising manual-catch fraction has two possible causes: detection is missing failures, or reviewers are clearing too much. Either way, silent failures are reaching people in the field.
