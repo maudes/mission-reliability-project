@@ -34,7 +34,7 @@ var S = null;
 var memoryOnly = null;
 
 /* ---------- clock ---------- */
-function now(){ return S.simNow + (Date.now() - S.rt); }
+function now(){ return S.simNow + Math.min(Date.now() - S.rt, 120000); }   // sleep or a frozen tab does not count
 function fmtTime(ms){ return new Date(ms).toISOString().slice(11, 16); }
 function fmtStamp(ms){ return new Date(ms).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'; }
 

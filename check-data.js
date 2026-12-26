@@ -13,6 +13,7 @@ new Function('window', 'localStorage', 'document', 'setInterval', 'Date', read('
 const MR = win.MR;
 
 const errors = [];
+
 let checks = 0;
 const same = (what, got, want) => { checks++; if (String(got) !== String(want)) errors.push(`${what}: shows "${got}", data says "${want}"`); };
 const text = h => h.replace(/<[^>]*>/g, '').replace(/&ndash;/g, '–').replace(/&emsp;/g, ' ').trim();
@@ -89,6 +90,11 @@ for (const id of Object.keys(MR.DIRECTORY)) {
 const before = JSON.stringify(Object.keys(MR.DIRECTORY).map(id => MR.ranges(id, 'rec').concat(MR.ranges(id, 'up'))));
 clock += 20 * MR.MIN;
 same('start times stay fixed after 20 min', JSON.stringify(Object.keys(MR.DIRECTORY).map(id => MR.ranges(id, 'rec').concat(MR.ranges(id, 'up')))), before);
+
+/* leaving the prototype open overnight must not move the simulated day */
+const t0 = MR.now(); clock += 20 * 3600000;
+same('sim clock after 20 idle hours moves at most 2 minutes', MR.now() - t0 <= 120000, true);
+clock -= 20 * 3600000;
 
 if (errors.length) { console.log(errors.join('\n')); console.log(`\n${errors.length} of ${checks} checks failed`); process.exit(1); }
 console.log(`All ${checks} checks passed`);

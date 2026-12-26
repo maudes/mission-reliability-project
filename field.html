@@ -401,7 +401,7 @@ button.statcard{cursor:pointer}
   <p style="margin:14px 0 0">Prototype scope: QR scanning is simulated with sample codes. The production app will use the real camera.</p>
 </aside>
 
-<script src="mr-store.js?v=23"></script>
+<script src="mr-store.js?v=24"></script>
 <script>
 (function(){
 'use strict';
@@ -578,7 +578,7 @@ function overall(id){
   var rp = recState(id);
   if (hwState(id) === 'off') return {k:'action', title:'Camera switch is OFF', sub:'Flip the physical switch on the camera to record.'};
   if (rp && (MR.now() - rp.since) >= rp.remind * 60000) return {k:'action', title:'Still paused', sub:'Recording has been paused for ' + Math.round((MR.now() - rp.since) / 60000) + ' min. Resume when you can.'};
-  if (tiles.some(function(t){ return t.t === 'bad'; }) || unanswered) return {k:'action', title:'Action needed', sub: unanswered ? 'Control center is waiting for your answer.' : h.rec.t === 'bad' ? 'Your camera is not recording. Request a swap.' : h.conn.t === 'bad' ? 'Your device is offline.' : 'Battery is very low. Request a swap or battery pack.'};
+  if (tiles.some(function(t){ return t.t === 'bad'; }) || unanswered) return {k:'action', title:'Action needed', sub: unanswered ? 'Control center is waiting for your answer.' : h.conn.t === 'bad' ? 'Your device is offline, so recording cannot be confirmed. Request a swap.' : h.rec.t === 'bad' ? 'Your camera is not recording. Request a swap.' : 'Battery is very low. Request a swap or battery pack.'};
   if (tiles.some(function(t){ return t.t === 'warn'; }) || openEvents().length) return {k:'watch', title:'Watch', sub: rp ? 'Recording is paused: ' + rp.reason + '.' : openEvents().length ? 'Control center is checking your device.' : h.sync.t === 'warn' ? 'Your device is not syncing to the cloud.' : 'Battery may not last the shift.'};
   return {k:'normal', title:'All good', sub:'Recording, connected, synced, battery OK.'};
 }
@@ -786,7 +786,7 @@ function dayLog(id){
   var st = MR.deviceState(id), now = MR.now(), day = new Date(now).setUTCHours(0, 0, 0, 0), items = [], open = [];
   [['hb', 'connection', 'Connection lost', 'Connection back'], ['rec', 'recording', 'Recording stopped', 'Recording resumed'], ['up', 'upload', 'Upload stopped', 'Upload resumed']].forEach(function(k){
     st[k[0]].ranges.forEach(function(r){
-      if (r.from < day || r.from > now) return;
+      if (r.from > now || (r.to != null && r.to < day)) return;
       if (k[0] !== 'hb' && st.hb.ranges.some(function(o){ return r.from >= o.from && (o.to == null || r.from < o.to); })) return;
       var cls = k[0] === 'hb' || (k[0] === 'rec' && r.why !== 'paused') ? 'bad' : 'warn';
       items.push({at: r.from, cls: cls, text: r.why === 'paused' ? 'Recording paused' : r.why === 'off' ? 'Camera switched off' : k[2]});
@@ -798,7 +798,7 @@ function dayLog(id){
   if (!items.length) return '<div class="card daylog"><p>No interruptions today</p></div>';
   items.sort(function(x, y){ return x.at - y.at; });
   var still = open.length > 2 ? open.slice(0, -1).join(', ') + ' and ' + open[open.length - 1] : open.join(' and ');
-  return '<div class="card daylog"><ol>' + items.map(function(i){ return '<li class="' + i.cls + '"><time>' + MR.fmtTime(i.at) + '</time><span>' + i.text + '</span></li>'; }).join('') +
+  return '<div class="card daylog"><ol>' + items.map(function(i){ return '<li class="' + i.cls + '"><time>' + (i.at < day ? 'Earlier' : MR.fmtTime(i.at)) + '</time><span>' + i.text + '</span></li>'; }).join('') +
     (open.length ? '<li><time>Now</time><span>' + still.charAt(0).toUpperCase() + still.slice(1) + (open.length > 1 ? ' have' : ' has') + ' not resumed</span></li>' : '') + '</ol></div>';
 }
 function devCard(id){
