@@ -364,7 +364,7 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="mr-store.js?v=25"></script>
+<script src="mr-store.js?v=26"></script>
 <script src="mr-broadcast.js?v=3"></script>
 <script>
 (function(){
@@ -978,7 +978,7 @@ $('dBurst').addEventListener('click', function(){
 });
 $('dMiss').addEventListener('click', function(){
   var n = MR.injectMisses();
-  toast(n ? n + ' failures caught by officers added.' : 'Accuracy is already in breach.'); renderAll();
+  toast(n ? n + ' failures caught by officers added.' : 'Already in breach. Use Reset test data to try again.'); renderAll();
 });
 $('dReset').addEventListener('click', function(){
   MR.reset(); state.filter = 'open'; state.group = 'all';

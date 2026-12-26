@@ -96,5 +96,15 @@ const t0 = MR.now(); clock += 20 * 3600000;
 same('sim clock after 20 idle hours moves at most 2 minutes', MR.now() - t0 <= 120000, true);
 clock -= 20 * 3600000;
 
+/* the accuracy demo must work even when the 4 h window has emptied */
+{
+  let saved = null; const box = w => new Function('window', 'localStorage', 'document', 'setInterval', 'Date', read('mr-store.js'))(
+    w, { getItem: () => saved, setItem(k, v){ saved = v; }, removeItem(){ saved = null; } }, {}, () => 0, FakeDate);
+  box({ addEventListener(){} });
+  const j = JSON.parse(saved); j.simNow += 5 * 3600000; j.rt = j.lastSeen = clock; saved = JSON.stringify(j);
+  const late = { addEventListener(){} }; box(late); late.MR.injectMisses();
+  same('accuracy demo reaches breach 5 h into a session', late.MR.metrics(240).manualFrac > 0.15, true);
+}
+
 if (errors.length) { console.log(errors.join('\n')); console.log(`\n${errors.length} of ${checks} checks failed`); process.exit(1); }
 console.log(`All ${checks} checks passed`);

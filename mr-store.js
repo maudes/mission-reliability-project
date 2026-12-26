@@ -634,16 +634,22 @@ var POOL = [
 ];
 /* Demo: add already-fixed failures that only a person noticed, until manual catches are a quarter of the last 4 h. */
 function injectMisses(){
-  var m = metrics(240), n = Math.max(0, Math.ceil((0.25 * m.confirmed - m.manual) / 0.75));
+  var m = metrics(240);
+  if (m.manualFrac != null && m.manualFrac > 0.15) return 0;   // already in breach
   var ids = ['BWC-B02', 'BWC-B09', 'BWC-B12', 'BWC-B03', 'BWC-B06', 'BWC-A12', 'BWC-D01', 'BWC-C04'];
-  for (var i = 0; i < n; i++) {
+  var add = function(i, source){
     var id = ids[i % ids.length], d = DIRECTORY[id], det = now() - (i + 1) * 3 * MIN;
     S.counter++;
-    S.events.push({id: 'VQ-' + S.counter, device: id, officer: d.officer, group: d.group, area: d.area, source: 'manual',
-      kind: 'Resolved failure', summary: 'Demo data: reported by the officer, not detected by the system.', confidence: null,
+    S.events.push({id: 'VQ-' + S.counter, device: id, officer: d.officer, group: d.group, area: d.area, source: source,
+      kind: 'Resolved failure', summary: source === 'manual' ? 'Demo data: reported by the officer, not detected by the system.' : 'Demo data.', confidence: source === 'auto' ? 0.8 : null,
       detectedAt: det, onsetAt: det - 4 * MIN, lagMin: 4, tracks: {hb:[], rec:[], up:[]}, hints: [], memos: [], snapshot: null,
       status: 'confirmed', history: true, decision: {by: 'Shift reviewer', status: 'confirmed', at: det + 60000, note: '', reviewSec: 60}});
-  }
+  };
+  /* late in a long session the 4 h window can be nearly empty: give it a normal sample first */
+  for (var a = m.confirmed; a < 18; a++) add(a - m.confirmed, 'auto');
+  m = metrics(240);
+  var n = Math.max(0, Math.ceil((0.25 * m.confirmed - m.manual) / 0.75));
+  for (var i = 0; i < n; i++) add(i, 'manual');
   if (n) { log('System (Auto)', 'Demo: ' + n + ' failures caught by officers added', 'success', '', null); save(); }
   return n;
 }
